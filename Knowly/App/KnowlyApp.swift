@@ -6,7 +6,7 @@ struct KnowlyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            PlaceholderShellView()
+            AppShellView()
                 .environmentObject(environment)
         }
     }

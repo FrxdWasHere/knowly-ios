@@ -1,0 +1,9 @@
+{
+  "description": "Synthetic reordered notebook: pageIds order differs from createdAt order. Web bundle export would write pages in createdAt order and lose the reorder on re-import; native Option A exports display order (intentional bug fix).",
+  "pageIds": ["page-c", "page-a", "page-b"],
+  "pages": [
+    { "id": "page-a", "createdAt": 1000 },
+    { "id": "page-b", "createdAt": 2000 },
+    { "id": "page-c", "createdAt": 3000 }
+  ]
+}

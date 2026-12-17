@@ -1,41 +1,151 @@
 import SwiftUI
 
-/// PLACEHOLDER SHELL — navigation is NOT frozen.
-///
-/// Fred has not approved navigation options A/B/C yet
-/// (docs/phase1/02-navigation-options.md). This shell exists only so the
-/// foundation compiles, launches, and can be smoke-tested. The tab set is
-/// configuration, not a decision: changing the ruling changes `tabs`, not
-/// the app structure.
-struct ShellTab: Identifiable {
+/// Navigation Option C — APPROVED by Fred, 18 Dec 2026.
+/// Retain approved web destinations, native iOS presentation:
+/// native tab navigation, More as a searchable logically grouped native
+/// sheet, course contents via native toolbar/sheet (never a second
+/// persistent bar), native tab badges.
+/// Feature screens behind these destinations are later phases; the shell
+/// structure itself is now the approved decision, not a placeholder.
+struct ShellTab: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let systemImage: String
+    var badge: Int = 0
+}
+
+struct MoreDestination: Identifiable, Hashable {
     let id: String
     let title: String
     let systemImage: String
 }
 
-struct ShellConfiguration {
-    var tabs: [ShellTab] = [
-        ShellTab(id: "placeholder-home", title: "Home", systemImage: "house"),
-        ShellTab(id: "placeholder-library", title: "Library", systemImage: "books.vertical"),
-        ShellTab(id: "placeholder-more", title: "More", systemImage: "ellipsis.circle"),
+struct MoreGroup: Identifiable {
+    let id: String
+    let title: String
+    let destinations: [MoreDestination]
+}
+
+enum ShellConfiguration {
+    static let tabs: [ShellTab] = [
+        ShellTab(id: "dashboard", title: "Home", systemImage: "house"),
+        ShellTab(id: "daily-review", title: "Review", systemImage: "rectangle.stack"),
+        ShellTab(id: "deck-library", title: "Library", systemImage: "books.vertical"),
+        ShellTab(id: "chat", title: "Chat", systemImage: "message"),
+    ]
+
+    static let moreGroups: [MoreGroup] = [
+        MoreGroup(id: "study", title: "Study", destinations: [
+            MoreDestination(id: "courses", title: "Courses", systemImage: "graduationcap"),
+            MoreDestination(id: "modules", title: "Modules", systemImage: "square.grid.2x2"),
+            MoreDestination(id: "notebooks", title: "Notebooks", systemImage: "notebook"),
+        ]),
+        MoreGroup(id: "social", title: "Social", destinations: [
+            MoreDestination(id: "friends", title: "Friends", systemImage: "person.2"),
+            MoreDestination(id: "chat-more", title: "Chat", systemImage: "message"),
+            MoreDestination(id: "study-rooms", title: "Study Rooms", systemImage: "person.3"),
+        ]),
+        MoreGroup(id: "account", title: "Account", destinations: [
+            MoreDestination(id: "profile", title: "Profile", systemImage: "person.circle"),
+            MoreDestination(id: "settings", title: "Settings", systemImage: "gearshape"),
+            MoreDestination(id: "achievements", title: "Achievements", systemImage: "trophy"),
+        ]),
     ]
 }
 
-struct PlaceholderShellView: View {
-    var configuration = ShellConfiguration()
+struct AppShellView: View {
+    @State private var selectedTab = "dashboard"
+    @State private var showingMore = false
 
     var body: some View {
-        TabView {
-            ForEach(configuration.tabs) { tab in
+        TabView(selection: $selectedTab) {
+            ForEach(ShellConfiguration.tabs) { tab in
                 NavigationStack {
                     PlaceholderDestinationView(title: tab.title)
                 }
-                .tabItem {
-                    Label(tab.title, systemImage: tab.systemImage)
+                .tabItem { Label(tab.title, systemImage: tab.systemImage) }
+                .badge(tab.badge)
+                .tag(tab.id)
+            }
+            // More is a sheet, not a destination: selecting it presents the
+            // searchable grouped sheet and returns selection to the prior tab.
+            Color.clear
+                .tabItem { Label("More", systemImage: "ellipsis.circle") }
+                .tag("more")
+        }
+        .tint(DesignTokens.ColorToken.coralInk.color)
+        .onChange(of: selectedTab) { newValue in
+            if newValue == "more" {
+                showingMore = true
+                selectedTab = "dashboard"
+            }
+        }
+        .sheet(isPresented: $showingMore) {
+            MoreSheetView()
+        }
+    }
+}
+
+struct MoreSheetView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var searchText = ""
+
+    private var filteredGroups: [MoreGroup] {
+        guard !searchText.isEmpty else { return ShellConfiguration.moreGroups }
+        return ShellConfiguration.moreGroups.compactMap { group in
+            let matches = group.destinations.filter {
+                $0.title.localizedCaseInsensitiveContains(searchText)
+            }
+            return matches.isEmpty ? nil
+                : MoreGroup(id: group.id, title: group.title, destinations: matches)
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(filteredGroups) { group in
+                    Section(group.title) {
+                        ForEach(group.destinations) { destination in
+                            Label(destination.title, systemImage: destination.systemImage)
+                                .frame(minHeight: DesignTokens.minimumTouchTarget)
+                        }
+                    }
+                }
+            }
+            .searchable(text: $searchText, prompt: "Search Knowly")
+            .navigationTitle("More")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
                 }
             }
         }
-        .tint(DesignTokens.ColorToken.coralInk.color)
+        .presentationDetents([.medium, .large])
+    }
+}
+
+/// Course contents entry point: native toolbar button + sheet.
+/// Explicitly not a second persistent bar (Option C).
+struct CourseContentsButton: View {
+    let lessonTitles: [String]
+    @State private var showingContents = false
+
+    var body: some View {
+        Button {
+            showingContents = true
+        } label: {
+            Label("Contents", systemImage: "list.bullet")
+        }
+        .sheet(isPresented: $showingContents) {
+            NavigationStack {
+                List(lessonTitles, id: \.self) { title in
+                    Text(title).frame(minHeight: DesignTokens.minimumTouchTarget)
+                }
+                .navigationTitle("Course contents")
+            }
+            .presentationDetents([.medium, .large])
+        }
     }
 }
 
@@ -48,8 +158,8 @@ private struct PlaceholderDestinationView: View {
                 Text("Knowly")
                     .font(.largeTitle.bold())
                     .foregroundColor(DesignTokens.ColorToken.ink.color)
-                Text("Phase 1 foundation placeholder. Navigation is not frozen; "
-                     + "this screen proves the shell, tokens, and build only.")
+                Text("Phase 1 foundation. Navigation Option C shell; feature "
+                     + "screens land in later phases.")
                     .foregroundColor(DesignTokens.ColorToken.ink.color)
                 Text("CI/simulator success does not establish physical-device "
                      + "iOS 16 operation. Device validation remains outstanding.")

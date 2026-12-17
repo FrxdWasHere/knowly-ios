@@ -1,8 +1,8 @@
 import CoreData
 import Foundation
 
-/// Core Data stack (iOS 16: no SwiftData). Model v1 covers non-notebook
-/// entities only; notebook entities wait for the page-order ruling.
+/// Core Data stack (iOS 16: no SwiftData). Notebook page order is
+/// Option A: sortIndex canonical, createdAt historical (docs/phase1/03).
 /// Large file bytes live outside Core Data (spec section 7.3).
 final class PersistenceController {
     static let shared = PersistenceController()

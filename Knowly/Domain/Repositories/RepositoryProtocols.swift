@@ -1,9 +1,7 @@
 import Foundation
 
 /// Repository protocols (spec section 5). Views never touch Core Data or
-/// Supabase directly; implementations land in Phase 2/3.
-/// Notebook repository is intentionally absent: notebook page ordering is
-/// not approved yet (docs/phase1/03-notebook-order-placeholder.md).
+/// Supabase directly; implementations land in Phase 2/3/5.
 
 protocol DeckRepository {
     func allDeckIDs() async throws -> [String]
@@ -16,6 +14,12 @@ protocol CourseRepository {
 
 protocol ModuleRepository {
     func allModuleIDs() async throws -> [String]
+}
+
+protocol NotebookRepository {
+    func allNotebookIDs() async throws -> [String]
+    /// Pages in canonical sortIndex display order (Option A).
+    func orderedPages(notebookID: String) async throws -> [OrderedNotebookPage]
 }
 
 protocol BackupService {

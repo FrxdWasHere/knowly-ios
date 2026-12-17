@@ -9,13 +9,12 @@ is merged by Muse; Fred merges.
 
 1. Bundle ID: reuse existing Knowly identity, pending Apple verification
    (doc 05). `com.FrxdWasHere.knowly` is a placeholder, not a registration claim.
-2. Navigation: NOT approved. Shell is placeholder/configurable (doc 02).
+2. Navigation: Option C APPROVED (doc 02). Native tabs, searchable grouped More sheet, course contents toolbar/sheet, tab badges.
 3. Deployment target iOS 16.0: APPROVED, enforced in project + CI assertion.
 4. Public repo, standard GitHub macOS runners only, zero spending: APPROVED.
    Physical-device testing deferred until borrowed Mac access.
 5. Bound Edition workspace visual source: APPROVED, tokens in code.
-6. Notebook page ordering: NOT approved. No notebook entities/order fields
-   in Core Data v1 (doc 03).
+6. Notebook page ordering: Option A APPROVED (doc 03). sortIndex seeded from pageIds, createdAt historical, display-order bundle export as intentional bug fix.
 
 Acceptance clarification (Fred): CI compilation and simulator tests do not
 establish successful physical-device operation on iOS 16. Device validation
@@ -27,14 +26,15 @@ is tracked separately in doc 04 and remains outstanding.
   Integrations/Resources/Tests, created as needed; empty feature dirs are
   not committed as noise — they appear with their first real file).
 - XcodeGen `project.yml`; generated `.xcodeproj` is gitignored.
-- SwiftUI app entry, small `AppEnvironment`, placeholder shell with
-  configurable tabs (navigation unfrozen).
+- SwiftUI app entry, small `AppEnvironment`, Option C shell (native tabs +
+  searchable grouped More sheet + course-contents sheet + badges).
 - Bound Edition design tokens: paper/ink/coral/grape/hairline, light+dark,
   dark surface = background (no-box rule), paper sheets light in both modes,
   44pt touch floor, motion tokens, three-state MotionPolicy
   (OS reduce / in-app reduce / Potato).
 - Core Data model v1: Deck, Question, Course, CourseModule, CourseLesson,
-  Module, CheatSheet, SyncMetadata entities. No notebook entities.
+  Module, CheatSheet, SyncMetadata, Notebook, NotebookSection,
+  NotebookPage (sortIndex canonical) entities.
   Hand-authored `.xcdatamodel` XML; compiled by CI (`momc`), which is the
   first real validation of the model file.
 - Repository protocols (deck/course/module/backup), domain enums with exact
@@ -45,13 +45,13 @@ is tracked separately in doc 04 and remains outstanding.
 
 ## 2. Explicitly not in this PR
 
-Navigation freeze; notebook persistence/order; feature screens; Supabase;
+Feature screens behind approved shell; notebook element payloads; Supabase;
 backup import/export implementation; font bundling (licence audit says
 OFL-1.1, bundling is a later PR); app icon artwork; signing/TestFlight.
 
 ## 3. Sequence after this PR
 
-1. Fred rules navigation A/B/C (doc 02) and notebook order A/B/C (doc 03).
+1. Navigation C and notebook order A ruled (docs 02/03) — implemented in shell + model + ordering tests.
 2. Phase 2 data layer: repositories over Core Data, backup-v2 codec +
    fixtures (Phase 0 follow-up doc 03 plan), file storage, recovery points.
 3. Phase 3 core learning with golden tests from the TS suite.
@@ -90,5 +90,5 @@ Chosen: **XcodeGen `project.yml`, project generated in CI / on a borrowed Mac.**
       backgrounding; haptics; VoiceOver feel; signing/install path.
 - [ ] iOS 16.x simulator runtime execution (Tier B experiment, unproven).
 
-Phase 1 foundation exit = CI-verifiable list green + Fred's navigation and
-page-order rulings recorded. Device list stays open until borrowed Mac.
+Phase 1 foundation exit = CI-verifiable list green (navigation/page-order
+rulings recorded and implemented). Device list stays open until borrowed Mac.
