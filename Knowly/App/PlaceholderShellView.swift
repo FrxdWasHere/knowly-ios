@@ -55,13 +55,23 @@ enum ShellConfiguration {
 
 struct AppShellView: View {
     @State private var selectedTab = "dashboard"
+
+    @ViewBuilder
+    private func tabDestination(_ id: String) -> some View {
+        switch id {
+        case "daily-review": ReviewView()
+        case "deck-library": LibraryView()
+        case "chat": SocialView()
+        default: DashboardView()
+        }
+    }
     @State private var showingMore = false
 
     var body: some View {
         TabView(selection: $selectedTab) {
             ForEach(ShellConfiguration.tabs) { tab in
                 NavigationStack {
-                    PlaceholderDestinationView(title: tab.title)
+                    tabDestination(tab.id)
                 }
                 .tabItem { Label(tab.title, systemImage: tab.systemImage) }
                 .badge(tab.badge)
@@ -90,6 +100,20 @@ struct AppShellView: View {
 }
 
 struct MoreSheetView: View {
+    @ViewBuilder
+    private func moreDestination(_ id: String) -> some View {
+        switch id {
+        case "courses": CourseReaderView()
+        case "modules": ModuleReaderView()
+        case "notebooks": NotebooksView()
+        case "friends", "chat-more", "study-rooms": SocialView()
+        case "profile": SignInView()
+        case "settings": SettingsView()
+        case "achievements": ProgressDetailView(name: "Achievements")
+        default: DashboardView()
+        }
+    }
+
     @Environment(\.dismiss) private var dismiss
     @State private var searchText = ""
 
@@ -110,8 +134,12 @@ struct MoreSheetView: View {
                 ForEach(filteredGroups) { group in
                     Section(group.title) {
                         ForEach(group.destinations) { destination in
-                            Label(destination.title, systemImage: destination.systemImage)
-                                .frame(minHeight: DesignTokens.minimumTouchTarget)
+                            NavigationLink {
+                                moreDestination(destination.id)
+                            } label: {
+                                Label(destination.title, systemImage: destination.systemImage)
+                                    .frame(minHeight: DesignTokens.minimumTouchTarget)
+                            }
                         }
                     }
                 }

@@ -17,12 +17,12 @@ enum DesignTokens {
         }
 
         static let paper      = ColorToken(lightHex: "#FCF9F3", darkHex: "#151310")
-        static let ink        = ColorToken(lightHex: "#1B1610", darkHex: "#E7E4DE")
-        static let mutedInk   = ColorToken(lightHex: "#5C554B", darkHex: "#A79E92")
+        static let ink        = ColorToken(lightHex: "#1B1610", darkHex: "#FCF9F3")
+        static let mutedInk   = ColorToken(lightHex: "#6B6157", darkHex: "#A39A8E")
         static let surface    = ColorToken(lightHex: "#FFFFFF", darkHex: "#151310")
         static let surface2   = ColorToken(lightHex: "#F2EDE2", darkHex: "#151310")
-        static let coralInk   = ColorToken(lightHex: "#C1282E", darkHex: "#D8796F")
-        static let grape      = ColorToken(lightHex: "#8A4ADA", darkHex: "#9E80D1")
+        static let coralInk   = ColorToken(lightHex: "#C1282E", darkHex: "#E5565B")
+        static let grape      = ColorToken(lightHex: "#8A4ADA", darkHex: "#B38BEA")
         static let hairline   = ColorToken(lightHex: "#DDD9CF", darkHex: "#433F3A")
 
         /// Papers/prints render as light paper in both modes (Fred rule).
@@ -34,7 +34,8 @@ enum DesignTokens {
         static let paperCoral = ColorToken(lightHex: "#C1282E", darkHex: "#C1282E")
         static let paperGrape = ColorToken(lightHex: "#8A4ADA", darkHex: "#8A4ADA")
         /// Text on a filled coral/grape surface. Dark fills need dark text.
-        static let onAccent   = ColorToken(lightHex: "#FFFFFF", darkHex: "#1B1610")
+        static let onAccent   = ColorToken(lightHex: "#FFFFFF", darkHex: "#151310")
+        static let skeleton   = ColorToken(lightHex: "#EDE7DA", darkHex: "#211D18")
         /// Control-boundary hairline meeting 3:1 where a hairline is the sole
         /// boundary of an interactive element (WCAG 1.4.11).
         static let hairlineStrong = ColorToken(lightHex: "#8A8175", darkHex: "#8A8175")
