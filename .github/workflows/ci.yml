@@ -1,0 +1,78 @@
+name: CI
+
+# Zero-budget guardrails (Fred, 18 Dec 2026):
+# - Public repo + STANDARD GitHub-hosted macOS runners only.
+# - NEVER use -large / -xlarge labels: larger runners are billed even on public repos.
+# - No signing secrets, no certificates, unsigned builds only.
+# - CI compilation + simulator tests do NOT establish physical-device iOS 16
+#   operation. Device validation is a separate outstanding requirement:
+#   docs/phase1/04-device-validation-checklist.md
+
+on:
+  push:
+    branches: [main, "phase1-foundation"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-unit:
+    name: Build (iOS 16 target) + unit tests (iOS 18.6 simulator)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select pinned Xcode 26.3
+        run: |
+          ls /Applications | grep -i xcode || true
+          sudo xcode-select -s /Applications/Xcode_26.3.app
+          xcodebuild -version
+          swift --version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Assert iOS 16.0 deployment target
+        run: |
+          xcodebuild -project Knowly.xcodeproj -scheme Knowly -showBuildSettings \
+            | grep -E "IPHONEOS_DEPLOYMENT_TARGET|PRODUCT_BUNDLE_IDENTIFIER" | sort -u
+          xcodebuild -project Knowly.xcodeproj -scheme Knowly -showBuildSettings \
+            | grep -q "IPHONEOS_DEPLOYMENT_TARGET = 16.0"
+
+      - name: Build for generic iOS device (unsigned, compile/link check)
+        run: |
+          xcodebuild build \
+            -project Knowly.xcodeproj -scheme Knowly \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: List available simulators (honesty log)
+        run: xcrun simctl list devices available
+
+      # NOTE: tests EXECUTE on iOS 18.6, the oldest runtime on this image.
+      # This is not iOS 16 runtime or iPhone 8 Plus device validation.
+      - name: Unit tests on iOS 18.6 simulator (NOT iOS 16 device validation)
+        run: |
+          xcodebuild test \
+            -project Knowly.xcodeproj -scheme Knowly \
+            -destination "platform=iOS Simulator,name=iPhone 16,OS=18.6" \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload test results on failure only
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcresult
+          path: TestResults.xcresult
+          retention-days: 3

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Core Data model v1 (Phase 1 foundation).
+     Notebook entities are DELIBERATELY ABSENT: notebook page ordering is not
+     approved yet (docs/phase1/03-notebook-order-placeholder.md). Do not add
+     page-order fields until Fred rules on options A/B/C.
+     Full field mapping: Phase 0 doc 01 (581 fields). This v1 is the
+     structural skeleton, expanded in Phase 2 with migration stages. -->
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="1" systemVersion="22A400" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
+    <entity name="DeckEntity" representedClassName="DeckEntity" syncable="YES">
+        <attribute name="id" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="title" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="subject" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="deckDescription" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="TRUE" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" optional="TRUE" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="isFavorite" optional="TRUE" attributeType="Boolean" usesScalarValueType="NO"/>
+        <relationship name="questions" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="QuestionEntity" inverseName="deck" inverseEntity="QuestionEntity"/>
+    </entity>
+    <entity name="QuestionEntity" representedClassName="QuestionEntity" syncable="YES">
+        <attribute name="id" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="typeRawValue" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="question" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="answer" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="explanation" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="difficulty" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="concept" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="sortIndex" optional="TRUE" attributeType="Integer 64" usesScalarValueType="NO"/>
+        <relationship name="deck" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="DeckEntity" inverseName="questions" inverseEntity="DeckEntity"/>
+    </entity>
+    <entity name="CourseEntity" representedClassName="CourseEntity" syncable="YES">
+        <attribute name="id" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="title" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="subject" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="TRUE" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" optional="TRUE" attributeType="Date" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="CourseModuleEntity" representedClassName="CourseModuleEntity" syncable="YES">
+        <attribute name="id" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="title" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="sortIndex" optional="TRUE" attributeType="Integer 64" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="CourseLessonEntity" representedClassName="CourseLessonEntity" syncable="YES">
+        <attribute name="id" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="title" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="sortIndex" optional="TRUE" attributeType="Integer 64" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="ModuleEntity" representedClassName="ModuleEntity" syncable="YES">
+        <attribute name="id" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="title" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="subject" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="TRUE" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" optional="TRUE" attributeType="Date" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="CheatSheetEntity" representedClassName="CheatSheetEntity" syncable="YES">
+        <attribute name="id" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="title" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="TRUE" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" optional="TRUE" attributeType="Date" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="SyncMetadataEntity" representedClassName="SyncMetadataEntity" syncable="YES">
+        <attribute name="id" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="lastSyncedAt" optional="TRUE" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="generation" optional="TRUE" attributeType="String" usesScalarValueType="NO"/>
+    </entity>
+    <elements>
+        <element name="DeckEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="QuestionEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="CourseEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="CourseModuleEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="CourseLessonEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="ModuleEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="CheatSheetEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="SyncMetadataEntity" positionX="0" positionY="0" width="0" height="0"/>
+    </elements>
+</model>
