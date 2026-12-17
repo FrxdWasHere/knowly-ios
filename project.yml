@@ -43,13 +43,27 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.FrxdWasHere.knowly.tests
         GENERATE_INFOPLIST_FILE: YES
+  KnowlyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: KnowlyUITests
+    dependencies:
+      - target: Knowly
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.FrxdWasHere.knowly.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Knowly
 schemes:
   Knowly:
     build:
       targets:
         Knowly: all
         KnowlyTests: [test]
+        KnowlyUITests: [test]
     test:
       targets:
         - KnowlyTests
+        - KnowlyUITests
       gatherCoverageData: false
