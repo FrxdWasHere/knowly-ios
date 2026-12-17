@@ -74,6 +74,9 @@ struct AppShellView: View {
                 .tag("more")
         }
         .tint(DesignTokens.ColorToken.coralInk.color)
+        // No-box rule: bars match paper/night exactly, no system material box.
+        .toolbarBackground(DesignTokens.ColorToken.paper.color, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
         .onChange(of: selectedTab) { newValue in
             if newValue == "more" {
                 showingMore = true
@@ -157,19 +160,23 @@ private struct PlaceholderDestinationView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Knowly")
                     .font(.largeTitle.bold())
-                    .foregroundColor(DesignTokens.ColorToken.ink.color)
+                    .accessibilityAddTraits(.isHeader)
+                    .foregroundStyle(DesignTokens.ColorToken.ink.color)
                 Text("Phase 1 foundation. Navigation Option C shell; feature "
                      + "screens land in later phases.")
-                    .foregroundColor(DesignTokens.ColorToken.ink.color)
+                    .foregroundStyle(DesignTokens.ColorToken.ink.color)
                 Text("CI/simulator success does not establish physical-device "
                      + "iOS 16 operation. Device validation remains outstanding.")
                     .font(.footnote)
-                    .foregroundColor(DesignTokens.ColorToken.mutedInk.color)
+                    .foregroundStyle(DesignTokens.ColorToken.mutedInk.color)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
         }
         .background(DesignTokens.ColorToken.paper.color.ignoresSafeArea())
         .navigationTitle(title)
+        .toolbarBackground(DesignTokens.ColorToken.paper.color, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .accessibilityIdentifier("shell.destination.\(title)")
     }
 }

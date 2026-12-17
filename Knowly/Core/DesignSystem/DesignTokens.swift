@@ -26,11 +26,22 @@ enum DesignTokens {
         static let hairline   = ColorToken(lightHex: "#DDD9CF", darkHex: "#433F3A")
 
         /// Papers/prints render as light paper in both modes (Fred rule).
+        /// Sheet content must use the paper* palette only: ordinary dark-mode
+        /// tokens on a white sheet fail contrast catastrophically.
         static let paperSheet = ColorToken(lightHex: "#FFFFFF", darkHex: "#FFFFFF")
         static let paperInk   = ColorToken(lightHex: "#1B1610", darkHex: "#1B1610")
+        static let paperMuted = ColorToken(lightHex: "#5C554B", darkHex: "#5C554B")
+        static let paperCoral = ColorToken(lightHex: "#C1282E", darkHex: "#C1282E")
+        static let paperGrape = ColorToken(lightHex: "#8A4ADA", darkHex: "#8A4ADA")
+        /// Text on a filled coral/grape surface. Dark fills need dark text.
+        static let onAccent   = ColorToken(lightHex: "#FFFFFF", darkHex: "#1B1610")
+        /// Control-boundary hairline meeting 3:1 where a hairline is the sole
+        /// boundary of an interactive element (WCAG 1.4.11).
+        static let hairlineStrong = ColorToken(lightHex: "#8A8175", darkHex: "#8A8175")
     }
 
-    /// 1px hairlines are the Bound Edition separator; no sticking-out boxes.
+    /// Hairlines are the Bound Edition separator; no sticking-out boxes.
+    /// 1pt nominal; use 1/UIScreen.main.scale for a physical-pixel hairline.
     static let hairlineWidth: CGFloat = 1
     static let cornerRadius: CGFloat = 12
     /// 44pt minimum touch target, independent of text scale (PR #92 rule).
@@ -45,7 +56,7 @@ enum DesignTokens {
         static let monoFamily = "JetBrains Mono"     // pending bundling
     }
 
-    /// Motion tokens in milliseconds (Phase 0 doc 07). Exits faster than entrances.
+    /// Motion tokens in milliseconds (Phase 0 doc 07). Entrance is slowest; exits are quicker than entrances.
     enum Motion {
         static let fast: Double = 120
         static let standard: Double = 200

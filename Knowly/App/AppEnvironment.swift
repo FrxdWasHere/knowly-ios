@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 /// App-wide environment. Deliberately small: no global library object.
