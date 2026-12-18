@@ -450,6 +450,7 @@ struct CheatSheetsView: View {
             .frame(height: 200, alignment: .topLeading)
         }
         .overlay(RoundedRectangle(cornerRadius: 6).stroke(K.hairline.color))
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("Cheat sheet: \(sheet.title), "
             + "\(sheet.sections.count) sections, "
             + "\(sheet.filledPointCount) points")

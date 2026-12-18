@@ -86,8 +86,9 @@ final class Phase4ScreenshotTests: XCTestCase {
         let cheatSheets = app.staticTexts["Cheat Sheets"].firstMatch
         XCTAssertTrue(cheatSheets.waitForExistence(timeout: 10))
         cheatSheets.tap()
-        let sheet = app.staticTexts["Trig identities (demo seed)"]
-            .firstMatch
+        let sheet = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS %@",
+                        "Trig identities (demo seed)")).firstMatch
         XCTAssertTrue(sheet.waitForExistence(timeout: 10))
         screenshot(app, name: "phase4-10-cheat-sheets")
         sheet.tap()
