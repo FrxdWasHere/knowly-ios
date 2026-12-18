@@ -225,10 +225,10 @@ enum Gzip {
         }
         let trailer = data.suffix(8)
         let expectedCRC = trailer.prefix(4).withUnsafeBytes {
-            UInt32(littleEndian: $0.load(as: UInt32.self))
+            UInt32(littleEndian: $0.loadUnaligned(as: UInt32.self))
         }
         let expectedSize = trailer.suffix(4).withUnsafeBytes {
-            UInt32(littleEndian: $0.load(as: UInt32.self))
+            UInt32(littleEndian: $0.loadUnaligned(as: UInt32.self))
         }
         let body = data[offset..<(data.count - 8)]
         let inflated = try deflate(Data(body), compress: false,

@@ -406,9 +406,9 @@ final class Phase7GoldenTests: XCTestCase {
         XCTAssertEqual(mock.lastBody()?["p_thread_id"]?.stringValue,
                        "t1")
         _ = try? await social.joinLiveRoom(
-            code: "room42", me: "u1", displayName: "A", token: "at")
+            code: "abc234", me: "u1", displayName: "A", token: "at")
         XCTAssertEqual(mock.lastBody()?["p_code"]?.stringValue,
-                       "ROOM42")
+                       "ABC234")
         XCTAssertEqual(mock.lastBody()?["p_user_id"]?.stringValue,
                        "u1")
         _ = try? await social.lookupByUsername(" Alex ", token: "at")
@@ -540,7 +540,9 @@ final class Phase7GoldenTests: XCTestCase {
             XCTAssertFalse(code.contains("I"))
             XCTAssertFalse(code.contains("L"))
         }
-        XCTAssertEqual(RoomCode.normalize(" room-42 "), "ROOM42")
+        XCTAssertEqual(RoomCode.normalize(" abc-234 "), "ABC234")
+        // O/0/I/1/L are ambiguous and stripped by design.
+        XCTAssertEqual(RoomCode.normalize("ROOM42"), "RM42")
     }
 
     // MARK: Realtime codec
