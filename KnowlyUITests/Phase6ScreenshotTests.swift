@@ -174,8 +174,18 @@ final class Phase6ScreenshotTests: XCTestCase {
             .waitForExistence(timeout: 5) {
             openMore(app, "Focus Timer")
         }
-        XCTAssertTrue(app.navigationBars["Focus timer"]
-            .waitForExistence(timeout: 10), "Focus Timer screen")
+        let focusNav = app.navigationBars["Focus timer"]
+            .waitForExistence(timeout: 10)
+        if !focusNav {
+            screenshot(app, name: "phase6-10-focus-missing")
+        }
+        XCTAssertTrue(focusNav,
+            "Focus Timer screen navbars="
+            + app.navigationBars.allElementsBoundByIndex
+                .map(\.label).joined(separator: "|")
+            + " texts="
+            + app.staticTexts.allElementsBoundByIndex.prefix(25)
+                .map(\.label).joined(separator: "|"))
         XCTAssertTrue(scrollSearch(app, app.buttons["focus.toggle"]
             .firstMatch), "Focus Timer Start")
         screenshot(app, name: "phase6-10-focus")
