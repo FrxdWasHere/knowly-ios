@@ -1,0 +1,143 @@
+name: CI
+
+# Zero-budget guardrails (Fred, 18 Dec 2026):
+# - Public repo + STANDARD GitHub-hosted macOS runners only.
+# - NEVER use -large / -xlarge labels: larger runners are billed even on public repos.
+# - No signing secrets, no certificates, unsigned builds only.
+# - CI compilation + simulator tests do NOT establish physical-device iOS 16
+#   operation. Device validation is a separate outstanding requirement:
+#   docs/phase1/04-device-validation-checklist.md
+
+on:
+  push:
+    branches: [main, "phase1-foundation"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-unit:
+    name: Build (iOS 16 target) + unit tests (iOS 18.6 simulator)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select pinned Xcode 26.3
+        run: |
+          ls /Applications | grep -i xcode || true
+          sudo xcode-select -s /Applications/Xcode_26.3.app
+          xcodebuild -version
+          swift --version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Assert iOS 16.0 deployment target
+        run: |
+          xcodebuild -project Knowly.xcodeproj -scheme Knowly -showBuildSettings \
+            | grep -E "IPHONEOS_DEPLOYMENT_TARGET|PRODUCT_BUNDLE_IDENTIFIER" | sort -u
+          xcodebuild -project Knowly.xcodeproj -scheme Knowly -showBuildSettings \
+            | grep -q "IPHONEOS_DEPLOYMENT_TARGET = 16.0"
+
+      - name: Build for generic iOS device (unsigned, compile/link check)
+        run: |
+          xcodebuild build \
+            -project Knowly.xcodeproj -scheme Knowly \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO
+
+      # Unsigned .ipa for Sideloadly (Fred, 18 Dec 2026). This is just a zip
+      # of Payload/Knowly.app from the unsigned device build above: no
+      # certificate, no provisioning profile, no entitlements. Sideloadly
+      # re-signs it on Fred's computer with his Apple ID. Free-account
+      # signing expires after 7 days and must be refreshed; push/APNs and
+      # other entitlement-gated capabilities do not work. See
+      # docs/phase1/07-sideloadly-unsigned-ipa.md. Packaging an .ipa in CI
+      # still does NOT establish physical-device iOS 16 operation.
+      - name: Package unsigned .ipa (Payload/Knowly.app, for Sideloadly)
+        run: |
+          APP_PATH="DerivedData/Build/Products/Release-iphoneos/Knowly.app"
+          test -d "$APP_PATH"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP_PATH/Info.plist"
+          rm -rf Payload Knowly-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry Knowly-unsigned.ipa Payload
+          unzip -l Knowly-unsigned.ipa > /tmp/ipa-listing.txt
+          head -20 /tmp/ipa-listing.txt
+          ls -lh Knowly-unsigned.ipa
+
+      - name: Upload unsigned .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Knowly-unsigned-ipa
+          path: Knowly-unsigned.ipa
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: List available simulators (honesty log)
+        run: xcrun simctl list devices available
+
+      # NOTE: tests EXECUTE on iOS 18.6, the oldest runtime on this image.
+      # This is not iOS 16 runtime or iPhone 8 Plus device validation.
+      - name: Unit tests on iOS 18.6 simulator (NOT iOS 16 device validation)
+        run: |
+          xcodebuild test \
+            -project Knowly.xcodeproj -scheme Knowly \
+            -destination "platform=iOS Simulator,name=iPhone 16,OS=18.6" \
+            -only-testing:KnowlyTests \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+
+      # UI preview screenshots (Fred's chosen preview method). Simulator
+      # iOS 18.6 / iPhone 16 geometry — NOT physical iPhone 8 Plus iOS 16
+      # validation, which remains outstanding (docs/phase1/04).
+      - name: UI tests + shell screenshots (iOS 18.6 simulator)
+        timeout-minutes: 15
+        run: |
+          xcodebuild test \
+            -project Knowly.xcodeproj -scheme Knowly \
+            -destination "platform=iOS Simulator,name=iPhone 16,OS=18.6" \
+            -only-testing:KnowlyUITests \
+            -resultBundlePath UIResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Export screenshots from UI test results
+        if: always()
+        run: |
+          mkdir -p Screenshots
+          xcrun xcresulttool export attachments \
+            --path UIResults.xcresult --output-path Screenshots || true
+          # Downscale for artifact storage (zero-budget): max 800px wide.
+          find Screenshots -name "*.png" -exec sips --resampleWidth 800 {} \; >/dev/null 2>&1 || true
+          ls -la Screenshots || true
+
+      - name: Upload shell screenshots (simulator preview, not device validation)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shell-screenshots-ios18.6-simulator
+          path: Screenshots
+          retention-days: 3
+          if-no-files-found: warn
+
+      - name: Upload test results on failure only
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcresult
+          path: TestResults.xcresult
+          retention-days: 3

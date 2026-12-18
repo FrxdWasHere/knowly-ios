@@ -1,0 +1,82 @@
+# Knowly iOS — XcodeGen project definition.
+# The .xcodeproj is GENERATED (locally on a Mac, or in CI) and is not committed.
+# Rationale: docs/phase1/01-phase1-plan.md section 4.
+name: Knowly
+options:
+  bundleIdPrefix: com.FrxdWasHere
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  Knowly:
+    type: application
+    platform: iOS
+    sources:
+      - path: Knowly
+    info:
+      path: Knowly/App/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIAppFonts:
+          - SpaceGrotesk-Bold.ttf
+          - SpaceGrotesk-SemiBold.ttf
+          - DMSans-Regular.ttf
+          - DMSans-Medium.ttf
+          - DMSans-SemiBold.ttf
+          - DMSans-Bold.ttf
+          - JetBrainsMono-Medium.ttf
+          - JetBrainsMono-Bold.ttf
+    settings:
+      base:
+        # PLACEHOLDER pending Apple bundle-ID/signing verification.
+        # See docs/phase1/05-bundle-id-and-signing.md. Not a claim of registration.
+        PRODUCT_BUNDLE_IDENTIFIER: com.FrxdWasHere.knowly
+        PRODUCT_NAME: Knowly
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+  KnowlyTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: KnowlyTests
+    dependencies:
+      - target: Knowly
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.FrxdWasHere.knowly.tests
+        GENERATE_INFOPLIST_FILE: YES
+  KnowlyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: KnowlyUITests
+    dependencies:
+      - target: Knowly
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.FrxdWasHere.knowly.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Knowly
+schemes:
+  Knowly:
+    build:
+      targets:
+        Knowly: all
+        KnowlyTests: [test]
+        KnowlyUITests: [test]
+    test:
+      targets:
+        - KnowlyTests
+        - KnowlyUITests
+      gatherCoverageData: false

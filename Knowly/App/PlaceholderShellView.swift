@@ -1,0 +1,215 @@
+import SwiftUI
+
+/// Navigation Option C — APPROVED by Fred, 18 Dec 2026.
+/// Retain approved web destinations, native iOS presentation:
+/// native tab navigation, More as a searchable logically grouped native
+/// sheet, course contents via native toolbar/sheet (never a second
+/// persistent bar), native tab badges.
+/// Feature screens behind these destinations are later phases; the shell
+/// structure itself is now the approved decision, not a placeholder.
+struct ShellTab: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let systemImage: String
+    var badge: Int = 0
+}
+
+struct MoreDestination: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let systemImage: String
+}
+
+struct MoreGroup: Identifiable {
+    let id: String
+    let title: String
+    let destinations: [MoreDestination]
+}
+
+enum ShellConfiguration {
+    static let tabs: [ShellTab] = [
+        ShellTab(id: "dashboard", title: "Home", systemImage: "house"),
+        ShellTab(id: "daily-review", title: "Review", systemImage: "rectangle.stack", badge: 24),
+        ShellTab(id: "deck-library", title: "Library", systemImage: "books.vertical"),
+        ShellTab(id: "chat", title: "Chat", systemImage: "message", badge: 1),
+    ]
+
+    static let moreGroups: [MoreGroup] = [
+        MoreGroup(id: "study", title: "Study", destinations: [
+            MoreDestination(id: "courses", title: "Courses", systemImage: "graduationcap"),
+            MoreDestination(id: "modules", title: "Modules", systemImage: "square.grid.2x2"),
+            MoreDestination(id: "notebooks", title: "Notebooks", systemImage: "notebook"),
+        ]),
+        MoreGroup(id: "social", title: "Social", destinations: [
+            MoreDestination(id: "friends", title: "Friends", systemImage: "person.2"),
+            MoreDestination(id: "chat-more", title: "Chat", systemImage: "message"),
+            MoreDestination(id: "study-rooms", title: "Study Rooms", systemImage: "person.3"),
+        ]),
+        MoreGroup(id: "account", title: "Account", destinations: [
+            MoreDestination(id: "profile", title: "Profile", systemImage: "person.circle"),
+            MoreDestination(id: "settings", title: "Settings", systemImage: "gearshape"),
+            MoreDestination(id: "achievements", title: "Achievements", systemImage: "trophy"),
+        ]),
+    ]
+}
+
+struct AppShellView: View {
+    @State private var selectedTab = "dashboard"
+
+    @ViewBuilder
+    private func tabDestination(_ id: String) -> some View {
+        switch id {
+        case "daily-review": ReviewView()
+        case "deck-library": LibraryView()
+        case "chat": SocialView(title: "Chat", initialSegment: 1)
+        default: DashboardView()
+        }
+    }
+    @State private var showingMore = false
+    @State private var previousTab = "dashboard"
+
+    var body: some View {
+        TabView(selection: $selectedTab) {
+            ForEach(ShellConfiguration.tabs) { tab in
+                NavigationStack {
+                    tabDestination(tab.id)
+                }
+                .tabItem { Label(tab.title, systemImage: tab.systemImage) }
+                .badge(tab.badge)
+                .tag(tab.id)
+            }
+            // More is a sheet, not a destination: selecting it presents the
+            // searchable grouped sheet and returns selection to the prior tab.
+            Color.clear
+                .tabItem { Label("More", systemImage: "ellipsis.circle") }
+                .tag("more")
+        }
+        .tint(DesignTokens.ColorToken.coralInk.color)
+        // No-box rule: bars match paper/night exactly, no system material box.
+        .toolbarBackground(DesignTokens.ColorToken.paper.color, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
+        .onChange(of: selectedTab) { newValue in
+            if newValue == "more" {
+                showingMore = true
+                selectedTab = previousTab
+            } else {
+                previousTab = newValue
+            }
+        }
+        .sheet(isPresented: $showingMore) {
+            MoreSheetView()
+        }
+    }
+}
+
+struct MoreSheetView: View {
+    @ViewBuilder
+    private func moreDestination(_ id: String) -> some View {
+        switch id {
+        case "courses": CourseReaderView()
+        case "modules": ModuleReaderView()
+        case "notebooks": NotebooksView()
+        case "friends": SocialView(title: "Friends", initialSegment: 1)
+        case "chat-more": SocialView(title: "Chat", initialSegment: 1)
+        case "study-rooms": SocialView(title: "Study Rooms", initialSegment: 2)
+        case "profile": SignInView()
+        case "settings": SettingsView()
+        case "achievements": ProgressDetailView(name: "Achievements")
+        default: DashboardView()
+        }
+    }
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var searchText = ""
+
+    private var filteredGroups: [MoreGroup] {
+        guard !searchText.isEmpty else { return ShellConfiguration.moreGroups }
+        return ShellConfiguration.moreGroups.compactMap { group in
+            let matches = group.destinations.filter {
+                $0.title.localizedCaseInsensitiveContains(searchText)
+            }
+            return matches.isEmpty ? nil
+                : MoreGroup(id: group.id, title: group.title, destinations: matches)
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(filteredGroups) { group in
+                    Section(group.title) {
+                        ForEach(group.destinations) { destination in
+                            NavigationLink {
+                                moreDestination(destination.id)
+                            } label: {
+                                Label(destination.title, systemImage: destination.systemImage)
+                                    .frame(minHeight: DesignTokens.minimumTouchTarget)
+                            }
+                        }
+                    }
+                }
+            }
+            .searchable(text: $searchText, prompt: "Search Knowly")
+            .navigationTitle("More")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+/// Course contents entry point: native toolbar button + sheet.
+/// Explicitly not a second persistent bar (Option C).
+struct CourseContentsButton: View {
+    let lessonTitles: [String]
+    @State private var showingContents = false
+
+    var body: some View {
+        Button {
+            showingContents = true
+        } label: {
+            Label("Contents", systemImage: "list.bullet")
+        }
+        .sheet(isPresented: $showingContents) {
+            NavigationStack {
+                List(lessonTitles, id: \.self) { title in
+                    Text(title).frame(minHeight: DesignTokens.minimumTouchTarget)
+                }
+                .navigationTitle("Course contents")
+            }
+            .presentationDetents([.medium, .large])
+        }
+    }
+}
+
+private struct PlaceholderDestinationView: View {
+    let title: String
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Knowly")
+                    .font(.largeTitle.bold())
+                    .accessibilityAddTraits(.isHeader)
+                    .foregroundStyle(DesignTokens.ColorToken.ink.color)
+                Text("Phase 1 foundation. Navigation Option C shell; feature "
+                     + "screens land in later phases.")
+                    .foregroundStyle(DesignTokens.ColorToken.ink.color)
+                Text("CI/simulator success does not establish physical-device "
+                     + "iOS 16 operation. Device validation remains outstanding.")
+                    .font(.footnote)
+                    .foregroundStyle(DesignTokens.ColorToken.mutedInk.color)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+        }
+        .background(DesignTokens.ColorToken.paper.color.ignoresSafeArea())
+        .navigationTitle(title)
+        .toolbarBackground(DesignTokens.ColorToken.paper.color, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .accessibilityIdentifier("shell.destination.\(title)")
+    }
+}
