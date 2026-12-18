@@ -62,6 +62,22 @@ final class Phase6ScreenshotTests: XCTestCase {
         row.tap()
     }
 
+    /// Scroll-search with slow swipes: LazyVStack rows below the
+    /// fold do not exist until scrolled near, and full-velocity
+    /// swipes can jump them past the fold between checks.
+    @discardableResult
+    private func scrollSearch(_ app: XCUIApplication,
+                              _ element: XCUIElement,
+                              maxSwipes: Int = 25) -> Bool {
+        var swipes = 0
+        while !element.exists && swipes < maxSwipes {
+            app.swipeUp(velocity: .slow)
+            Thread.sleep(forTimeInterval: 0.4)
+            swipes += 1
+        }
+        return element.exists
+    }
+
     func testPhase6Screenshots() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-knowly-seed-phase3",
@@ -76,67 +92,76 @@ final class Phase6ScreenshotTests: XCTestCase {
 
         openMore(app, "Progress")
         XCTAssertTrue(app.staticTexts["Analytics"]
-            .waitForExistence(timeout: 10))
+            .waitForExistence(timeout: 10), "Progress Analytics row")
         screenshot(app, name: "phase6-02-progress")
         app.staticTexts["Analytics"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Cards per day"]
-            .waitForExistence(timeout: 10))
+            .waitForExistence(timeout: 10), "Analytics cards per day")
         screenshot(app, name: "phase6-03-analytics")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
+        XCTAssertTrue(scrollSearch(
+            app, app.staticTexts["Achievements"].firstMatch),
+            "Progress Achievements row")
         app.staticTexts["Achievements"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["First Deck"]
-            .waitForExistence(timeout: 10))
+            .waitForExistence(timeout: 10), "Achievements First Deck")
         screenshot(app, name: "phase6-04-achievements")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
+        XCTAssertTrue(scrollSearch(
+            app, app.staticTexts["Journal and mood"].firstMatch),
+            "Progress Journal row")
         app.staticTexts["Journal and mood"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Cells review (demo seed)"]
-            .waitForExistence(timeout: 10))
+            .waitForExistence(timeout: 10), "Journal seed entry")
         screenshot(app, name: "phase6-05-journal")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
+        XCTAssertTrue(scrollSearch(
+            app, app.staticTexts["Timetable"].firstMatch),
+            "Progress Timetable row")
         app.staticTexts["Timetable"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Add block"]
-            .waitForExistence(timeout: 10))
+            .waitForExistence(timeout: 10), "Timetable Add block")
         screenshot(app, name: "phase6-06-timetable")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
+        XCTAssertTrue(scrollSearch(
+            app, app.staticTexts["Gradebook"].firstMatch),
+            "Progress Gradebook row")
         app.staticTexts["Gradebook"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Gradebook"]
-            .waitForExistence(timeout: 10))
+            .waitForExistence(timeout: 10), "Gradebook screen")
         screenshot(app, name: "phase6-07-gradebook")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         closeMore(app)
 
         openMore(app, "Prompt Forge")
         XCTAssertTrue(app.navigationBars["Prompt Forge"]
-            .waitForExistence(timeout: 10))
-        app.swipeUp()
-        app.swipeUp()
-        XCTAssertTrue(app.buttons["forge.copy"]
-            .waitForExistence(timeout: 10))
+            .waitForExistence(timeout: 10), "Prompt Forge screen")
+        XCTAssertTrue(scrollSearch(app, app.buttons["forge.copy"]
+            .firstMatch), "Prompt Forge copy button")
         screenshot(app, name: "phase6-08-prompt-forge")
         closeMore(app)
 
         openMore(app, "Print Studio")
         XCTAssertTrue(app.navigationBars["Print studio"]
-            .waitForExistence(timeout: 10))
-        app.swipeUp()
-        XCTAssertTrue(app.buttons["print.exportPDF"]
-            .waitForExistence(timeout: 10))
+            .waitForExistence(timeout: 10), "Print Studio screen")
+        XCTAssertTrue(scrollSearch(app, app.buttons["print.exportPDF"]
+            .firstMatch), "Print Studio export button")
         screenshot(app, name: "phase6-09-print-studio")
         closeMore(app)
 
         openMore(app, "Focus Timer")
         XCTAssertTrue(app.buttons["Start"]
-            .waitForExistence(timeout: 10))
+            .waitForExistence(timeout: 10), "Focus Timer Start")
         screenshot(app, name: "phase6-10-focus")
         closeMore(app)
 
         openMore(app, "Settings")
         XCTAssertTrue(app.navigationBars["Settings"]
-            .waitForExistence(timeout: 10))
+            .waitForExistence(timeout: 10), "Settings screen")
         // LazyVStack (Phase 8): scroll-search until the section
         // materialises instead of assuming one swipe is enough.
         var potatoSwipes = 0
@@ -149,7 +174,7 @@ final class Phase6ScreenshotTests: XCTestCase {
             potatoSwipes += 1
         }
         XCTAssertTrue(app.staticTexts["Potato Mode"]
-            .waitForExistence(timeout: 10))
+            .waitForExistence(timeout: 10), "Settings Potato Mode")
         screenshot(app, name: "phase6-11-settings")
     }
 }
