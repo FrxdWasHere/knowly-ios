@@ -589,7 +589,7 @@ struct RoomsView: View {
                 HStack {
                     TextField("ROOM42", text: $joinCode)
                         .font(.callout)
-                        .autocapitalization(.characters)
+                        .textInputAutocapitalization(.characters)
                         .frame(minHeight: 44)
                         .accessibilityIdentifier("social.joinCode")
                     Button("Join study") {

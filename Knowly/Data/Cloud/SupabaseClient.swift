@@ -332,19 +332,24 @@ final class SupabaseClient {
             return (try? JSONValue.parse(data)) ?? .null
         }
         let parsed = try? JSONValue.parse(data)
-        let code = parsed?["code"]?.stringValue
+        let code: String? = parsed?["code"]?.stringValue
             ?? parsed?["error_code"]?.stringValue
-        let message = parsed?["message"]?.stringValue
-            ?? parsed?["msg"]?.stringValue
-            ?? parsed?["error_description"]?.stringValue
-            ?? parsed?["error"]?.stringValue
+        var message: String? = parsed?["message"]?.stringValue
+        if message == nil { message = parsed?["msg"]?.stringValue }
+        if message == nil {
+            message = parsed?["error_description"]?.stringValue
+        }
+        if message == nil {
+            message = parsed?["error"]?.stringValue
+        }
+        let finalMessage = message
             ?? "Request failed (\(response.statusCode))."
         if response.statusCode == 401 {
             throw SupabaseError.http(status: 401, code: code,
-                                     message: message)
+                                     message: finalMessage)
         }
         throw SupabaseError.http(status: response.statusCode,
-                                 code: code, message: message)
+                                 code: code, message: finalMessage)
     }
 
     func sendRaw(_ request: URLRequest) async throws -> Data {

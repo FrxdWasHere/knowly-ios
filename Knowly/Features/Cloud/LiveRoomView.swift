@@ -169,14 +169,14 @@ struct LiveRoomView: View {
         }
         let shared = try? await social.readSharedResource(
             identifier: room.deckSnapshotID, token: token)
-        var all = shared??.payload["questions"]?.arrayValue ?? []
-        all.sort {
-            SyncCodec.sha256Hex(Data(
-                (room.seed + ($0["id"]?.stringValue ?? ""))
-                    .utf8))
-                < SyncCodec.sha256Hex(Data(
-                    (room.seed + ($1["id"]?.stringValue ?? ""))
-                        .utf8))
+        var all = shared?.payload["questions"]?.arrayValue ?? []
+        let seed = room.seed
+        all.sort { lhs, rhs in
+            let leftKey = SyncCodec.sha256Hex(Data(
+                (seed + (lhs["id"]?.stringValue ?? "")).utf8))
+            let rightKey = SyncCodec.sha256Hex(Data(
+                (seed + (rhs["id"]?.stringValue ?? "")).utf8))
+            return leftKey < rightKey
         }
         questions = Array(all.prefix(max(1, room.questionCount)))
         if questions.isEmpty {

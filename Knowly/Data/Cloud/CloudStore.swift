@@ -182,7 +182,7 @@ final class CloudStore: ObservableObject {
         session = stored
         do {
             let fresh = try await validSession()
-            await adoptSession(fresh, initialSync: true)
+            await adoptSession(fresh, runInitialSync: true)
         } catch {
             session = nil
             keychain.clear()
@@ -211,7 +211,7 @@ final class CloudStore: ObservableObject {
     }
 
     private func adoptSession(_ newSession: AuthSession,
-                              initialSync: Bool) async {
+                              runInitialSync: Bool) async {
         session = newSession
         keychain.save(newSession)
         let owner = defaults.string(forKey: Keys.activeUserID)
@@ -226,7 +226,7 @@ final class CloudStore: ObservableObject {
         }
         authState = .signedIn(newSession.user)
         connectRealtime()
-        if initialSync {
+        if runInitialSync {
             await initialSync()
         }
         await refreshSocial()
@@ -241,7 +241,7 @@ final class CloudStore: ObservableObject {
                 email: email.trimmingCharacters(in: .whitespaces),
                 password: password)
             notice = nil
-            await adoptSession(newSession, initialSync: true)
+            await adoptSession(newSession, runInitialSync: true)
         } catch let error as SupabaseError {
             notice = error.message
         } catch {
@@ -270,7 +270,7 @@ final class CloudStore: ObservableObject {
                 codeChallenge: pair.challenge)
             if let newSession {
                 notice = nil
-                await adoptSession(newSession, initialSync: true)
+                await adoptSession(newSession, runInitialSync: true)
                 return false
             }
             notice = "Check your email to confirm your account, "
@@ -344,7 +344,7 @@ final class CloudStore: ObservableObject {
                 notice = url.path.contains("reset")
                     ? "Set a new password in Account settings."
                     : nil
-                await adoptSession(newSession, initialSync: true)
+                await adoptSession(newSession, runInitialSync: true)
                 return
             } catch {
                 notice = "That sign-in link could not be used. "
@@ -373,7 +373,7 @@ final class CloudStore: ObservableObject {
                     await adoptSession(AuthSession(
                         accessToken: access, refreshToken: refresh,
                         expiresAt: Date().addingTimeInterval(expires),
-                        user: user), initialSync: true)
+                        user: user), runInitialSync: true)
                     return
                 } catch {
                     notice = "That sign-in link could not be used."
