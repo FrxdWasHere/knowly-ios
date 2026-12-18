@@ -19,15 +19,19 @@ final class Phase6ScreenshotTests: XCTestCase {
 
     private func openMore(_ app: XCUIApplication, _ title: String) {
         app.tabBars.buttons["More"].tap()
+        XCTAssertTrue(app.navigationBars["More"]
+            .waitForExistence(timeout: 10))
+        // Lower rows sit under the sheet detent and are not
+        // hittable; search filters the destination to the top
+        // (Phase 2 pattern).
+        let searchField = app.searchFields.firstMatch
+        if searchField.waitForExistence(timeout: 5) {
+            searchField.tap()
+            searchField.typeText(title)
+        }
         let row = app.staticTexts[title].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10),
                       "More row \(title) missing")
-        // Lower rows sit under the sheet detent: scroll them up.
-        var swipes = 0
-        while !row.isHittable && swipes < 4 {
-            app.swipeUp()
-            swipes += 1
-        }
         row.tap()
     }
 
