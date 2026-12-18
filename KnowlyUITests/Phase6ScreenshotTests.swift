@@ -17,15 +17,24 @@ final class Phase6ScreenshotTests: XCTestCase {
         add(attachment)
     }
 
+    /// Destinations push inside the More sheet; back once returns
+    /// to the sheet root, Done dismisses it to the tab bar.
+    private func closeMore(_ app: XCUIApplication) {
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let done = app.buttons["Done"].firstMatch
+        if done.waitForExistence(timeout: 5) {
+            done.tap()
+        }
+        _ = app.tabBars.buttons["More"].waitForExistence(timeout: 5)
+    }
+
     private func openMore(_ app: XCUIApplication, _ title: String) {
-        app.tabBars.buttons["More"].tap()
-        XCTAssertTrue(app.navigationBars["More"]
-            .waitForExistence(timeout: 10))
-        // Lower rows sit under the sheet detent and are not
-        // hittable; search filters the destination to the top
-        // (Phase 2 pattern).
-        // Scroll the sheet list first (collection view, not the
-        // app: app-level swipes drag the sheet detent instead).
+        // Sheet may already be open (search text retained).
+        if !app.searchFields.firstMatch.exists {
+            app.tabBars.buttons["More"].tap()
+        }
+        XCTAssertTrue(app.searchFields.firstMatch
+            .waitForExistence(timeout: 10), "More sheet missing")
         let row0 = app.staticTexts[title].firstMatch
         var swipes = 0
         while !(row0.exists && row0.isHittable) && swipes < 3 {
@@ -34,10 +43,15 @@ final class Phase6ScreenshotTests: XCTestCase {
         }
         if !(row0.exists && row0.isHittable) {
             let searchField = app.searchFields.firstMatch
-            if searchField.waitForExistence(timeout: 5) {
-                searchField.tap()
-                searchField.typeText(title + "\n")
+            searchField.tap()
+            // Clear any retained search text first.
+            if let value = searchField.value as? String,
+               !value.isEmpty {
+                searchField.typeText(
+                    String(repeating: XCUIKeyboardKey.delete.rawValue,
+                           count: value.count))
             }
+            searchField.typeText(title + "\n")
         }
         let row = app.staticTexts[title].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10),
@@ -90,8 +104,7 @@ final class Phase6ScreenshotTests: XCTestCase {
             .waitForExistence(timeout: 10))
         screenshot(app, name: "phase6-07-gradebook")
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        // Back out of Progress to the tab bar.
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        closeMore(app)
 
         openMore(app, "Prompt Forge")
         XCTAssertTrue(app.navigationBars["Prompt Forge"]
@@ -101,7 +114,7 @@ final class Phase6ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["forge.copy"]
             .waitForExistence(timeout: 10))
         screenshot(app, name: "phase6-08-prompt-forge")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        closeMore(app)
 
         openMore(app, "Print Studio")
         XCTAssertTrue(app.navigationBars["Print Studio"]
@@ -110,13 +123,13 @@ final class Phase6ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["print.exportPDF"]
             .waitForExistence(timeout: 10))
         screenshot(app, name: "phase6-09-print-studio")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        closeMore(app)
 
         openMore(app, "Focus Timer")
         XCTAssertTrue(app.buttons["Start"]
             .waitForExistence(timeout: 10))
         screenshot(app, name: "phase6-10-focus")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        closeMore(app)
 
         openMore(app, "Settings")
         XCTAssertTrue(app.navigationBars["Settings"]
