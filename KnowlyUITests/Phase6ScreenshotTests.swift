@@ -153,7 +153,16 @@ final class Phase6ScreenshotTests: XCTestCase {
         screenshot(app, name: "phase6-09-print-studio")
         closeMore(app)
 
+        // Return to Home first so openMore cannot mistake another
+        // screen's search field for the More sheet's, and retry the
+        // navigation once if the push did not land.
+        app.tabBars.buttons["Home"].tap()
+        Thread.sleep(forTimeInterval: 1)
         openMore(app, "Focus Timer")
+        if !app.navigationBars["Focus timer"]
+            .waitForExistence(timeout: 5) {
+            openMore(app, "Focus Timer")
+        }
         XCTAssertTrue(app.navigationBars["Focus timer"]
             .waitForExistence(timeout: 10), "Focus Timer screen")
         XCTAssertTrue(scrollSearch(app, app.buttons["focus.toggle"]
