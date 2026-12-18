@@ -4,9 +4,8 @@ import UIKit
 /// Settings (UI draft 2.17), complete and real: appearance with the
 /// device-override rule, Potato Mode (device-only), accessibility
 /// status + account switches, study configuration, backup/restore
-/// points, account entry, about/licenses. Social privacy and
-/// account deletion are Phase 7 (account creation does not exist
-/// yet, so there is nothing to delete — stated plainly, not faked).
+/// points, account entry (Phase 7: sync status, social privacy,
+/// account deletion), about/licenses.
 struct SettingsView: View {
     @EnvironmentObject private var environment: AppEnvironment
     @EnvironmentObject private var deviceSettings: DeviceLocalSettings
@@ -238,15 +237,22 @@ struct SettingsView: View {
             .buttonStyle(.plain)
 
             SectionHead(title: "Account")
-            NavigationLink { SignInView() } label: {
+            NavigationLink { AccountView() } label: {
                 DraftRow(title: "Account",
-                         detail: "Sign in · sync status",
+                         detail: "Sign in · sync status · delete account",
                          systemImage: "person.circle")
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.account")
+            NavigationLink { SocialPrivacyView() } label: {
+                DraftRow(title: "Social privacy",
+                         detail: "Presence · typing · read receipts",
+                         systemImage: "hand.raised")
+            }
+            .buttonStyle(.plain)
             Text("Everything except Account and Social works signed "
-                 + "out. Account deletion arrives with accounts "
-                 + "(Phase 7); there is no account to delete yet.")
+                 + "out. Potato Mode and the device theme override "
+                 + "never sync or enter backups.")
                 .font(.footnote).foregroundStyle(K.mutedInk.color)
 
             SectionHead(title: "About")
