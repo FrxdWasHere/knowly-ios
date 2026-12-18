@@ -62,6 +62,12 @@ jobs:
               if "Fixtures" in path.parts: continue
               text = path.read_text(errors="ignore")
               for pat in pats:
+                  # Allowlist: Phase 7 test fixture proving secret
+                  # keys are refused at startup. Fake value, one
+                  # file, one pattern; everything else still scans.
+                  if (str(path) == "KnowlyTests/Phase7GoldenTests.swift"
+                          and pat.startswith("sb_")):
+                      continue
                   if re.search(pat, text):
                       hits.append((str(path), pat))
           print("secret-scan hits:", hits)
