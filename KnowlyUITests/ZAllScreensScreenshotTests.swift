@@ -240,11 +240,11 @@ final class ZAllScreensScreenshotTests: XCTestCase {
                     if tapButton(app, "Submit quiz") {
                         Thread.sleep(forTimeInterval: 1)
                         // Confirmation dialog reuses the label.
-                        let submits = app.buttons.matching(
+                        let confirms = app.buttons.matching(
                             NSPredicate(format: "label == %@",
                                         "Submit quiz"))
-                        let confirm = submits.element(
-                            boundBy: max(0, submits.count - 1))
+                        let confirm = confirms.element(
+                            boundBy: max(0, confirms.count - 1))
                         if confirm.exists, confirm.isHittable {
                             confirm.tap()
                         }
