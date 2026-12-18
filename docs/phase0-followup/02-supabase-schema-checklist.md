@@ -333,14 +333,15 @@ select p.proname as function_name,
 from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
-  and p.prokind in ('f', 'p')
+  and p.prokind in ('f', 'p', 'w')
   and not exists (select 1 from pg_depend d
                   where d.objid = p.oid and d.deptype = 'e' and classid = 'pg_proc'::regclass)
 order by p.proname, arguments;
 ```
 
-The `prokind in ('f', 'p')` filter is load-bearing: `pg_get_functiondef`
-errors on aggregates. Inventory aggregates separately (names/arguments/owner
+The `prokind in ('f', 'p', 'w')` filter is load-bearing: `pg_get_functiondef`
+errors on aggregates (`'a'`), but supports ordinary functions, procedures,
+and window functions (`'w'`), so window-function bodies are included here. Inventory aggregates separately (names/arguments/owner
 only, save as `07c-aggregates.csv`; empty is an answer):
 
 ```sql
@@ -395,10 +396,12 @@ order by n.nspname, p.proname, arguments, grantee, a.privilege_type;
 ### Q8 — Triggers (file: `08-triggers.csv`)
 
 `tgenabled`: `O` = enabled, `D` = disabled (a disabled guard is a finding, send as-is).
-The filter is on the trigger **function's** schema, not the table's: this
-captures triggers whose function is in `public` regardless of table schema —
-including any `auth.users` profile-creation or `storage.objects` triggers —
-while still selecting no `auth` rows, only trigger metadata.
+The filter selects a trigger when **either** its table's schema **or** its
+function's schema is `public`: this captures triggers on public tables that
+call helper functions in another schema, and triggers whose function is in
+`public` regardless of table schema — including any `auth.users`
+profile-creation or `storage.objects` triggers — while still selecting no
+`auth` rows, only trigger metadata.
 
 ```sql
 select table_ns.nspname as table_schema,
@@ -413,7 +416,8 @@ join pg_class c on c.oid = t.tgrelid
 join pg_namespace table_ns on table_ns.oid = c.relnamespace
 join pg_proc p on p.oid = t.tgfoid
 join pg_namespace func_ns on func_ns.oid = p.pronamespace
-where func_ns.nspname = 'public' and not t.tgisinternal
+where (table_ns.nspname = 'public' or func_ns.nspname = 'public')
+  and not t.tgisinternal
 order by table_ns.nspname, c.relname, t.tgname;
 ```
 
@@ -664,19 +668,28 @@ dashboard (Connect → Session pooler or Direct connection). The connection stri
 history if avoidable.
 
 ```bash
-# bash/zsh — type/paste the URI only at the silent prompt, on your machine only
-read -s -p "Connection URI (local only): " DATABASE_URL; echo
-pg_dump "$DATABASE_URL" --schema-only --no-owner --schema=public \
+# bash/zsh — password-free URI only; password at the silent prompt, on your machine only
+printf 'Connection URI without password (local only): '; read -r DATABASE_URL
+printf 'Database password (local only): '; stty -echo; read -r DB_PASSWORD; stty echo; echo
+PGPASSWORD="$DB_PASSWORD" pg_dump "$DATABASE_URL" --schema-only --no-owner --schema=public \
   --file=knowly-schema-public.sql
-unset DATABASE_URL
+unset DATABASE_URL DB_PASSWORD
 ```
 
 ```powershell
-# PowerShell — set it for this terminal session only, then remove it
-$env:DATABASE_URL = "<paste locally, never send>"
-pg_dump $env:DATABASE_URL --schema-only --no-owner --schema=public `
-  --file=knowly-schema-public.sql
-Remove-Item Env:DATABASE_URL
+# PowerShell — password-free URI only; password at the silent prompt, removed after
+$DatabaseUri = Read-Host "Connection URI without password (local only)"
+$DbPassword = Read-Host "Database password (local only)" -AsSecureString
+$Bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($DbPassword)
+try {
+  $env:PGPASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($Bstr)
+  pg_dump $DatabaseUri --schema-only --no-owner --schema=public `
+    --file=knowly-schema-public.sql
+} finally {
+  Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
+  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($Bstr)
+  Remove-Variable DatabaseUri, DbPassword, Bstr -ErrorAction SilentlyContinue
+}
 ```
 
 Rules for Route B:
@@ -687,8 +700,10 @@ Rules for Route B:
   we need, and they contain role names only. `--no-owner` removes owner names
   from the dump (noise for restore purposes), but function owners are still
   needed — a `security definer` function's effective role is its owner — so
-  run the Q7a inventory (which captures `owner_role`) alongside the dump;
-  see the still-needed list below.
+  run Q1 (table/view `owner_role`) and the Q7a inventory (function
+  `owner_role`) alongside the dump — a view without `security_invoker`
+  runs with its owner's rights, so the view audit needs relation owners
+  too; see the still-needed list below.
 - `pg_dump` major version should be ≥ the server major version (Q15); an older client
   against a newer server can fail or silently miss things. If it errors, send the error
   text (URI redacted) and fall back to Route A — do not hunt for flags that widen scope.
@@ -700,8 +715,8 @@ Rules for Route B:
   schema grants for `storage`/`realtime`, the `07d` helper-schema list, `07e`
   extension-function grants, the Q11 extension inventory, or Q14's cluster
   role attributes/memberships, and `--no-owner` strips the function owners
-  Q7a captures. Still needed either way: Q0/Q0b (migration state), Q7a
-  (function owners), Q8 (all of it), `07d`, `07e`, Q9 (buckets), Q10
+  Q7a captures. Still needed either way: Q0/Q0b (migration state), Q1
+  `owner_role` (table and view owners), Q7a (function owners), Q8 (all of it), `07d`, `07e`, Q9 (buckets), Q10
   (realtime), Q11 (extensions), the `storage`/`realtime` rows of Q5 and the
   Q6 storage/realtime RLS-flag query, Q14d, Q14's default-privileges, roles,
   and memberships queries, and all of §5 (dashboard config). Route A alone is
@@ -879,7 +894,7 @@ Blockers found in specialist review; these supersede the sections above where th
 1. **Triggers outside `public` (fixes Q8 blind spot).** Also run a variant selecting triggers whose trigger *function* is in `public` regardless of table schema (captures `auth.users` profile-creation and `storage.objects` triggers; still no auth rows). Include event triggers (`pg_event_trigger`) name/event/function only. *(Folded into Q8 above as runnable SQL — no separate variant to run.)*
 2. **Grants via catalog, not information_schema (fixes Q14).** `information_schema` grant views are privilege-filtered and can silently omit `anon`/`authenticated` grants. Use `aclexplode` over `pg_class.relacl`, `pg_proc.proacl`, `pg_namespace.nspacl` instead. *(Folded into Q14 above, with null ACLs expanded via `acldefault` before `aclexplode` — no separate query to run.)*
 3. **View security options.** Add `reloptions` (`security_invoker`/`security_barrier`) to Q6; capture RLS enabled/forced for `storage.objects` and `realtime.messages`, not only `public`. *(Folded into Q6 above.)*
-4. **Functions.** Filter `prokind in ('f','p')` for `pg_get_functiondef` (aggregates error); inventory aggregates separately. Include non-`public` helper schemas if any exist (names first), and extension execute grants (e.g. `pg_net` callability). *(Folded into the Q7b section above, files `07c`/`07d`/`07e`.)*
+4. **Functions.** Filter `prokind in ('f','p','w')` for `pg_get_functiondef` (aggregates error; window functions included); inventory aggregates separately. Include non-`public` helper schemas if any exist (names first), and extension execute grants (e.g. `pg_net` callability). *(Folded into the Q7b section above, files `07c`/`07d`/`07e`.)*
 5. **Auth config additions (§5.3):** auth hooks (custom access-token/MFA/send-email — presence only), anonymous sign-ins, MFA, manual identity linking.
 6. **Route B credential fix (supersedes §3):** never put the password in argv or shell history. Connection URI without password + password via silent prompt (`read -s` / `Read-Host -AsSecureString` into `PGPASSWORD` for that command only) or `.pgpass`. Dump file: keep outside any repo folder, note location, delete securely after sending.
 7. **Redaction additions (§4):** also search `sb_publishable`, `authorization`, `x-api-key`, `apikey`, `ghp_`, `github_pat_`, `sk-`, `AKIA`, `service-role`, push `p256dh`/`endpoint`, pooler hostnames. Object comments can hide secrets — scan them if Route B. Wrap Route A session: `BEGIN; SET TRANSACTION READ ONLY;` … `ROLLBACK;` as paste-error hardening.

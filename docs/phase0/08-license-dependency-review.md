@@ -14,7 +14,7 @@ the lockfile — so lockfile values are cited as the record, matching
 `THIRD-PARTY-NOTICES.md`'s own caveat. This document flags issues; it is
 **not legal advice**.
 
-## 1. Knowly's own licence — CC BY-NC-SA 4.0 (flag, needs a ruling)
+## 1. Knowly's own licences — web CC BY-NC-SA 4.0, iOS repo MIT (ruled)
 
 - `LICENSE`: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
   International; copyright © 2026 Frederic Liam De Guzman; "Knowly's
@@ -48,20 +48,15 @@ the lockfile — so lockfile values are cited as the record, matching
   4. **Name/logo:** CC licence covers copyright material, not trademark;
      "Knowly" name/logo use in the App Store is a separate question
      (spec §16 decision 1–2: bundle ID/display name still open).
-- **This iOS repo's existing licence (unreconciled):** the
-  `FrxdWasHere/knowly-ios` repo already declares MIT (`LICENSE`: "MIT
-  License, Copyright (c) 2026 Frederic Liam De Guzman"), while the audited
-  web tree is CC BY-NC-SA 4.0 (above). Their intended scopes are
-  unreconciled. **Pending Fred's ruling:** is MIT intended for the iOS repo
-  (code and/or docs), or is it a repo-creation default to be
-  replaced/dual-licensed alongside the pending web licence decision? This
-  records the question only; it does not answer it, and no `LICENSE` change
-  is made here.
-- Recommendation: decide the native app's licence *before* Phase 1
-  (same CC BY-NC-SA, dual-licence own code, or relicense), and record
-  contributor/provenance status. Nothing in the dependency tree (§2)
-  forces this decision — third-party deps are permissive — it is purely
-  Knowly's own licence vs distribution channel.
+- **This iOS repo's licence (ruled):** the `FrxdWasHere/knowly-ios` repo
+  declares MIT (`LICENSE`: "MIT License, Copyright (c) 2026 Frederic Liam
+  De Guzman"). **Fred ruled 18 December 2026: MIT is intended for the
+  knowly-ios repo — keep `LICENSE` unchanged.** Web Knowly remains
+  CC BY-NC-SA 4.0 (above); the two repos intentionally carry different
+  licences. The ShareAlike/provenance questions in points 1–2 above remain
+  open for any web material carried into the native app, and contributor/
+  provenance status should still be recorded; nothing in the dependency
+  tree (§2) forces a change — third-party deps are permissive.
 
 ## 2. Direct dependencies by group (lockfile version / licence)
 
@@ -97,7 +92,7 @@ no native counterpart, **Keep** = same service/concept carries over.
 |---|---|---|---|
 | perfect-freehand | 1.2.3 | MIT | Eq: PencilKit / own stroke rendering (spec §8; stroke-model fidelity is a §16 risk) |
 | react-markdown, remark-gfm, remark-parse, unified | 10.1.0, 4.0.1, 11.0.0, 11.0.5 | MIT | Eq: Markdown rendering (AttributedString is limited; likely a Swift Markdown package — new licence to audit) |
-| katex, rehype-katex, remark-math | 0.19.1, 7.0.1, 6.0.0 | MIT | Eq: math typesetting — no first-party iOS KaTeX; options (bundled KaTeX in WKWebView, Swift math lib, image rendering) each carry licence/perf tradeoffs; KaTeX code is MIT, but KaTeX fonts are SIL Open Font License 1.1 (e.g. `KaTeX_Main-Regular.ttf` name table, Reserved Font Name `KaTeX_Main`; 60 font files in `node_modules/katex/dist/fonts`) — bundling must include the OFL notice, and modified fonts may not use the reserved name |
+| katex, rehype-katex, remark-math | 0.19.1, 7.0.1, 6.0.0 | MIT | Eq: math typesetting — no first-party iOS KaTeX; options (bundled KaTeX in WKWebView, Swift math lib, image rendering) each carry licence/perf tradeoffs; KaTeX code is MIT, but KaTeX fonts are SIL Open Font License 1.1 (60 font files in `node_modules/katex/dist/fonts`, each declaring its own Reserved Font Name in its name table — e.g. `KaTeX_Main` for `KaTeX_Main-Regular.ttf`, `KaTeX_AMS` for `KaTeX_AMS-Regular.ttf`) — bundling must include the OFL notice, check each font's declared reserved name, and modified fonts may not use that font's reserved name |
 | zod | 4.6.7 | MIT | Eq: Codable + validation of import JSON (own code) |
 | idb | 8.0.4 | ISC | Eq: Core Data (spec §7) |
 
@@ -189,10 +184,12 @@ shared.
   redistributed. Map to iOS system faces or bundled OFL families.
 - Astryx's Figtree is intentionally not imported
   (`src/astryx-themes.ts`) — no Figtree licence question unless revived.
-- KaTeX math fonts: SIL Open Font License 1.1 (Reserved Font Name
-  `KaTeX_Main`), distinct from the MIT-licensed KaTeX code; if KaTeX is
-  embedded natively (e.g. WKWebView), include the OFL notice and do not use
-  the reserved name for modified fonts. (Separate from the bundled Knowly
+- KaTeX math fonts: SIL Open Font License 1.1, each font declaring its
+  own Reserved Font Name (e.g. `KaTeX_Main`, `KaTeX_AMS` — check the name
+  table of every font, not just Main), distinct from the MIT-licensed
+  KaTeX code; if KaTeX is embedded natively (e.g. WKWebView), include the
+  OFL notice and do not use a font's reserved name for a modified version
+  of that font. (Separate from the bundled Knowly
   fonts above.)
 
 ## 5. Assets & icons

@@ -14,7 +14,7 @@ Enum/union catalogue in §3. Notebook schema is doc 02.
 
 | Topic | Rule |
 |---|---|
-| IDs | All ids are `string`, **not** UUIDs (formats vary: `pg_…`, `nb_…`, `sc_…`, `el_…`, deck/question ids from `createId`). Native: `String` attribute, unique constraint per entity, keep verbatim on import — **except notebook children**: wire IDs preserved verbatim, but identity is owner-scoped (unique on `(notebook, wireId)` for sections, `(page, wireId)` for elements), or a separate internal ID with wire ID stored as an attribute; **no global unique constraint on section/element wire IDs** (bundle import re-ids notebook/pages but keeps section/element IDs, so importing the same bundle twice would collide — doc 02 §5). Do not convert to `UUID`. |
+| IDs | All ids are `string`, **not** UUIDs (formats vary: `pg_…`, `nb_…`, `sc_…`, `el_…`, deck/question ids from `createId`). Native: `String` attribute, unique constraint per entity, keep verbatim on import — **except notebook children**: wire IDs preserved verbatim, but identity is owner-scoped via Core Data uniqueness constraints over **stored attributes** — `(notebookId, wireId)` for sections, `(pageId, wireId)` for elements, with the owner ID stored as an attribute on the child (Core Data constraints cover attributes, not relationships) — or a separate internal ID with wire ID stored as an attribute; **no global unique constraint on section/element wire IDs** (bundle import re-ids notebook/pages but keeps section/element IDs, so importing the same bundle twice would collide — doc 02 §5). Do not convert to `UUID`. |
 | Timestamps | TS `number` = epoch **milliseconds**. Native domain type `Date`; Core Data `Date` attribute; wire/backup/cloud export must re-emit integer epoch-ms. Fields named `*At`, `due`, `lastReviewed`, `lastSeen`, `date` (SessionSummary), `takenAt`, `exportedAt`. |
 | TS `number` ambiguity | Int vs Double is **not** in the type. Tables assign Int to counts/durations/ms and Double to fractions/percentages/ease/interval. Percentages and `interval` may hold fractional values in the wild — decode tolerantly (Double) even where Int is proposed, or round-trip breaks. |
 | Optionality | `Opt? = yes` means `field?:` — key may be **absent** in JSON. Distinct from `\| null` (key present, null value: `Progress.lastStudyDay`, `Settings.avatarImage/wallpaper`, `QuizConfig` timers). Native Codable must distinguish absent vs null on export for byte-stable round-trip where it matters (timers, avatar). |
@@ -296,7 +296,7 @@ per `normalizeState` behaviour; strict decode would brick import of newer backup
 
 | TS field | TS type | Opt? | Native Swift type | Core Data proposal | Sync/backup | Notes/risks |
 |---|---|---|---|---|---|---|
-| `steps` | `{ label: string; kind?: "start" \| "step" \| "decision" \| "end"; detail?: string; branch?: string; }[]` | no | `[InlineStruct] (see §5)` | Attr String (raw value) | C+B2+v1 | Order is meaningful; persist sortIndex |
+| `steps` | `{ label: string; kind?: "start" \| "step" \| "decision" \| "end"; detail?: string; branch?: string; }[]` | no | `[InlineStruct] (see §5)` | Transformable (Codable JSON Data) | C+B2+v1 | Order is meaningful; persist sortIndex |
 
 #### `BlockChoiceQuestion` — `src/lib/types.ts:274-280` (4 fields)
 
@@ -351,7 +351,7 @@ per `normalizeState` behaviour; strict decode would brick import of newer backup
 | TS field | TS type | Opt? | Native Swift type | Core Data proposal | Sync/backup | Notes/risks |
 |---|---|---|---|---|---|---|
 | `situation` | `string` | no | `String` | Attr String | C+B2+v1 | — |
-| `choices` | `{ label: string; outcome: string; verdict?: "best" \| "okay" \| "poor" }[]` | no | `[InlineStruct] (see §5)` | Attr String (raw value) | C+B2+v1 | Order is meaningful; persist sortIndex |
+| `choices` | `{ label: string; outcome: string; verdict?: "best" \| "okay" \| "poor" }[]` | no | `[InlineStruct] (see §5)` | Transformable (Codable JSON Data) | C+B2+v1 | Order is meaningful; persist sortIndex |
 
 #### `CourseBlock` — `src/lib/types.ts:341-359` (11 fields)
 
@@ -985,7 +985,7 @@ entity only for deck/lesson/module questions. **Snapshot copies (PaperRecord.que
 QuizResult.answers) must not be relationships** — they must survive edits/deletes of the originals.
 Delete rules: cascade deck→questions/path/SRS, course→modules→lessons→blocks, module→blocks; nullify label links
 (labelIds arrays are id lists, not relationships — deleting a label leaves dangling ids today; native should prune on
-label delete or tolerate). Uniqueness: `id` unique per entity; SRS unique on (owner, questionId);
+label delete or tolerate). Uniqueness: `id` unique per entity; SRS unique on stored attributes (ownerId, questionId) — Core Data constraints cover attributes, not relationships;
 progress unique on courseId/moduleId/lessonId. Every ordered relationship carries `sortIndex`.
 
 ## 10. Key findings / gaps / risks

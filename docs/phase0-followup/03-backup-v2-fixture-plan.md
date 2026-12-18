@@ -320,10 +320,15 @@ reached. Where feasible, a second leg feeds captured parts back through
 *passed to* `importState`, i.e. pre-normalization; fields dropped by
 `normalizeState` during import are unobservable there, which is exactly
 what F-09 exists to measure ("record which unknowns survive TS
-apply/re-export", §3). So for F-09, additionally import the fixture into
-the real TS store (`importState` against stubbed storage), then export
-the resulting state and diff unknown-field survival against the fixture;
-record the survivors and drops in the manifest expectation (§6). The
+apply/re-export", §3). So for F-09, additionally drive **every** documented unknown field —
+extra top-level, manifest, and deck fields, plus
+`localContent.skippedEntries` — through the apply path against stubbed
+storage (`importState` for the state-bearing unknowns; the real
+notes/localContent/media write path for the rest), then re-export the
+resulting bundle and diff unknown-field survival against the fixture.
+Record each unknown as surviving or dropped in the manifest expectation
+(§6), including any field already discarded during parsing — a parse-time
+drop is a recorded result, not an untested gap. The
 five-write/apply-result assertions above still run unchanged. The
 stubbing route is covered by the harness-dependency decision already
 open in §11.8 — no new ruling is needed for this leg.

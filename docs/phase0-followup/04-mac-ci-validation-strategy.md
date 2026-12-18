@@ -447,5 +447,5 @@ on-device check before any release claim:
 ## Addendum (hire review, 18 Dec 2026)
 
 - Public-repo artifacts/logs are downloadable: no real or test-account data in UI tests, redact logs, treat unsigned build artifacts as re-signable. Workflow governance (CODEOWNERS, spending limit $0, fork approvals, secret scanning, `persist-credentials: false`) required before CI is implemented — doc 06 decision 21.
-- Add a small-screen simulator destination (SE-class) to the PR gate; label/contrast/trait a11y checks are CI-able and should not all defer to device. YAML sketch fixes: set `-resultBundlePath`, scope `cancel-in-progress` to PRs, unsigned device `.app` not `.ipa`.
+- Add a small-screen simulator destination (SE-class) to the PR gate; label/contrast/trait a11y checks are CI-able and should not all defer to device. YAML sketch fixes: set `-resultBundlePath`, scope `cancel-in-progress` to PRs, and keep the unsigned device `.app` packaged as the `.ipa` (`zip -r Knowly-unsigned.ipa Payload`) that the Windows sideload route in §6.6/§8 requires — do not drop the IPA packaging step.
 - Tier C hygiene: borrowed-Mac separate user, sign-out, revoke Personal Team cert, wipe DerivedData; backup before 7-day profile expiry.

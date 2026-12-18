@@ -33,4 +33,4 @@ Local tree `~/workspace/work/pr90/repo` — Knowly 5.3.0, main `6383465` + pre-f
 
 ## Phase 0 exit status
 
-Not yet met. Blockers: live Supabase dump, Mac access route, backup-v2 fixture generation, notebook page-order ruling, PR #92 re-audit, baseline delta `4232b19 → 7486c0e` itemisation (sync-adjacent conclusions). See doc 09. Static audit only — suite catalogued not run, no Swift compiled, no device tested.
+Not yet met. Blockers: live Supabase dump, Mac access route, backup-v2 fixture generation, PR #92 re-audit, baseline delta `4232b19 → 7486c0e` itemisation (sync-adjacent conclusions). Notebook page-order Option A has since been approved by Fred (follow-up doc 05 §7); its seeding/repair sub-decisions remain open. See doc 09. Static audit only — suite catalogued not run, no Swift compiled, no device tested.

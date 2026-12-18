@@ -20,7 +20,9 @@ code written, Phase 1 navigation not frozen, nothing merged.
   floor-runtime download experiment works.
 - [x] **Notebook page-order question** (doc 05): web behaviour evidenced
   (`pageIds` is display truth; bundle round-trip loses reorder today), options
-  A/B/C with recommendation A. Decision still Fred's.
+  A/B/C with recommendation A. **Option A approved by Fred** (doc 05 §7);
+  bundle-import seeding source, on-open repair replication, and the
+  duplicate-ID/dangling-ID deviations remain open sub-decisions (below).
 
 ## Revised Phase 0 exit checklist
 
@@ -28,7 +30,7 @@ Spec §15 Phase 0 exit: "no critical domain model or persistence area remains
 represented only by assumptions."
 
 - [x] Full AppState field mapping (phase0/01)
-- [x] Complete notebook schema mapping (phase0/02) — except page-order ruling
+- [x] Complete notebook schema mapping (phase0/02); page-order Option A approved
 - [x] Backup-v2 fixture inventory (phase0/03) + acquisition plan (followup/03)
 - [x] Supabase inventory from repo (phase0/04) — live backend still unknown
 - [x] Feature-to-route-to-service map (phase0/05), corrected for #92 (followup/01)
@@ -38,7 +40,11 @@ represented only by assumptions."
 - [ ] **Live Supabase schema dump received and reconciled** (Fred runs doc 02)
 - [ ] **Backup-v2 fixtures generated and TS round-trip verified** (doc 03 plan;
   needs baseline-commit confirmation and harness approval)
-- [ ] **Notebook page-order ruling** (doc 05)
+- [x] **Notebook page-order ruling** (doc 05): Option A approved. Open
+  sub-decisions — bundle-import seeding source, on-open repair replication,
+  duplicate-ID de-duplication and dangling-ID dropping at import — **do not
+  block Phase 0 exit** (the schema question is settled), but must be ruled
+  before the native notebook importer is implemented (Phase 5).
 - [ ] **Mac/device validation route chosen** (doc 04 Tier C decision)
 - [ ] Fred's phone eyeball of merged #92 mobile UI (outstanding since merge;
   also two stale test suites pinning removed strings found in doc 01 — web-repo
@@ -50,8 +56,8 @@ not freeze navigation could be scoped once Fred approves; this PR does not start
 
 ## Every remaining decision requiring Fred's approval
 
-Carried from phase0/09, updated with follow-up findings. Nothing below is decided
-by these docs.
+Carried from phase0/09, updated with follow-up findings. Items ruled by Fred
+since are marked as ruled in place; the rest remain his decisions.
 
 1. **Bundle ID / display name** — reuse Tauri `com.FrxdWasHere.knowly` or new?
 2. **Supabase Swift SDK version** — stable v2 vs v3 (Xcode 26/Swift 6.2); gated on
@@ -66,7 +72,11 @@ by these docs.
 6. **Distribution vs no-app-stores rule** — explicit iOS exception needed for
    TestFlight/App Store + Apple Developer Program fee/eligibility, or the project
    stays a build exercise. Repo staying public is load-bearing for free CI.
-7. **Licence** — CC BY-NC-SA 4.0 vs App Store terms; ruling already pending.
+7. **Licence** — **ruled 18 Dec 2026: MIT is intended for the knowly-ios
+   repo** (keep its `LICENSE`); web Knowly remains CC BY-NC-SA 4.0. The
+   remaining licence questions are the web licence's ShareAlike/
+   NonCommercial interaction with App Store terms and contribution
+   provenance (doc 08 §1), not the iOS repo's licence.
 8. **Visual loudness** — brand guide vs Bound Edition; radius contradiction;
    fontScale vs Dynamic Type; #92 additions: 44px floor overriding preference,
    and the Large-preference phone side effect (doc 01) — intended or bug?
@@ -78,8 +88,10 @@ by these docs.
     improving on web replace-only, `byteSize` semantics, F-17 leniency,
     lying-manifest preview behaviour (doc 03 §11).
 12. **Chat push** — APNs backend work or no chat notifications in v1.
-13. **Notebook page order** — doc 05 options A (recommended) / B / C, plus bundle
-    import seeding source and on-open repair replication.
+13. **Notebook page order sub-decisions** — Option A is approved (doc 05 §7);
+    still open: bundle-import seeding source, on-open repair replication,
+    and explicit confirmation of duplicate-ID de-duplication / dangling-ID
+    dropping at import. These gate the Phase 5 importer, not Phase 0 exit.
 14. **Fixture generation approvals** — baseline commit pin (`6383465` vs tree
     `4232b19` discrepancy in doc 03), harness route, possible `fake-indexeddb`
     devDependency in the web repo.
@@ -115,7 +127,8 @@ The "16 decisions" above were not complete. Added:
 
 Gate split clarification: Phase 0 exit proper = dump reconciled + fixtures
 generated/verified + page-order ruling (ruled: Fred approved notebook Option A
-with its named deviations — doc 05 §7) + baseline delta `4232b19 → 7486c0e`
+and display-order bundle export — doc 05 §7; duplicate-ID/dangling-ID
+deviations pending explicit confirmation, gating Phase 5 import, not exit) + baseline delta `4232b19 → 7486c0e`
 itemised and sync-adjacent conclusions reconciled. Mac route, licence, bundle
 ID, #92 phone eyeball, and security/a11y acceptance bars are Phase 1 entry gates. Baseline
 correction: Phase 0 tree was `4232b19`, not `7486c0e`-equivalent (doc 01 addendum);

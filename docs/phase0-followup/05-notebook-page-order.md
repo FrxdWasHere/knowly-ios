@@ -66,8 +66,11 @@ web app doesn't see a silently changed order.
 - Net effect today: export a reordered notebook from web, re-import it (web), and the pages
   come back in `createdAt` order. The user's reordering — and any mid-notebook insertions —
   silently revert. Bookmarks are remapped by id (`:549-554`), so they survive; order does not.
-- Import write order is pages-then-notebook (`db.ts:430-441`), so a failed import leaves
-  orphans that the editor adopts on next open (§2.1).
+- Import write order is pages-then-notebook (`db.ts:430-441`), so a failed bundle import
+  leaves pages under a new notebook ID that does not exist: there is no notebook to open,
+  so the editor's on-open orphan adoption (§2.1, which applies to pages missing from an
+  *existing* notebook's `pageIds`) cannot recover them (doc 02 §2). Native importer must
+  roll back or surface them explicitly.
 
 ### 2.4 Backup / cloud: both orders preserved verbatim, neither reconciled
 - `exportAllNotes()` returns raw `db.getAll("notebooks")` / `db.getAll("pages")`
@@ -102,7 +105,8 @@ web app doesn't see a silently changed order.
 | 2 | Add page while viewing page 2 of 5 | Inserted at position 3 | Last (newest timestamp) |
 | 3 | Duplicate page 2 of 5 | Copy at position 3 | Copy last |
 | 4 | Bundle export → import (§2.3) | Rebuilt from `pages[]` ⇒ reverts to `createdAt` order | Preserved per page |
-| 5 | Orphan page (failed import, partial write) | Absent until next open adopts it at the end | Wherever its timestamp falls |
+| 5a | Orphan page in an *existing* notebook (partial write) | Absent until next open adopts it at the end | Wherever its timestamp falls |
+| 5b | Pages from a failed bundle import (notebook never written) | No notebook exists to open — not adopted, not recoverable by opening anything | Wherever its timestamp falls |
 | 6 | Dangling `pageIds` entry (page deleted elsewhere) | Cleaned on open (§2.1) | n/a |
 | 7 | Equal `createdAt` on ≥2 pages | Explicit | Id-lexicographic accident (§2.5) |
 | 8 | Cross-section move, then reorder in new section | Global swap with section neighbour; other sections' pages interleaved between them stay put | Unchanged |
@@ -160,7 +164,8 @@ web app itself destroys that order on bundle round-trip today.
 ### A. Explicit order index, seeded from `pageIds`
 Native page entity carries `sortIndex`; on backup/cloud/bundle import it is seeded from
 `pageIds` order, orphans appended in `createdAt` (+id tie-break) order, dangling ids dropped
-(mirroring §2.1). Export writes `pageIds` in index order; bundle `pages[]` also in index
+(mirroring §2.1; this dangling-ID handling and duplicate-ID de-duplication are
+the deviations §7 records as pending Fred's explicit confirmation). Export writes `pageIds` in index order; bundle `pages[]` also in index
 order (rule 2). `createdAt` preserved verbatim, never used for order.
 - Pros: single source of truth; reorder/insert/duplicate behave identically in display, PDF,
   bundle; bundle round-trip stops losing order (native↔native and native→web); matches doc 02.
@@ -201,8 +206,11 @@ as data, with two named deviations: (1) bundle `pages[]` in displayed order, whi
 native bundles open *correctly* in the existing web importer rather than incorrectly; and
 (2) duplicate `pageIds` entries de-duplicated to first occurrence (web displays a duplicated
 entry twice, with no de-duplication on repair), plus dangling IDs dropped at import.
-**Approved by Fred** (recorded in PR #2's body): Option A with those deviations — the
-approval is read as covering the addendum's named deviations. B is the only option
+**Approved by Fred** (recorded in PR #2's body): Option A and deviation (1),
+display-order bundle export as an intentional bug fix. Deviation (2) —
+duplicate-ID de-duplication to first occurrence and dropping dangling IDs at
+import — is **not** mentioned in that approval and remains **pending Fred's
+explicit confirmation**; do not treat it as approved in the exit checklist. B is the only option
 that silently reorders existing notebooks; C is defensible only if bug-for-bug parity
 outranks fixing order loss for v1. Sub-decisions bundled with A, also Fred's: bundle-import
 seeding from `pageIds` vs `pages[]` (rule 3), and whether on-open orphan adoption/dangling
@@ -213,8 +221,11 @@ cleanup (§2.1) is replicated or replaced by import-time repair.
 Fixtures (small synthetic notebooks, ids/timestamps fixed):
 1. Reordered notebook: `pageIds` ≠ `createdAt` order (scenario 1).
 2. Mid-notebook insertion + duplicate (scenarios 2–3).
-3. Orphan page not in `pageIds`; dangling id in `pageIds`; duplicated id in `pageIds`;
-   empty `pageIds` with pages present (scenarios 5–6).
+3. Orphan page in an existing notebook not in `pageIds` (adoptable on open, scenario 5a);
+   pages from a failed bundle import whose notebook was never written (not adoptable,
+   scenario 5b — assert rollback/explicit surfacing, not recovery by opening);
+   dangling id in `pageIds`; duplicated id in `pageIds`; empty `pageIds` with pages
+   present (scenario 6).
 4. Equal `createdAt` on 3+ pages, ids chosen so id order ≠ `pageIds` order (scenario 7).
 5. Multi-section notebook with interleaved global order + cross-section move (scenario 8).
 6. Web-exported bundle of fixture 1 (notebook.pageIds reordered, `pages[]` in `createdAt`
@@ -239,5 +250,5 @@ Tests:
 ## Addendum (hire review, 18 Dec 2026)
 
 - Duplicate `pageIds` entries: web displays the page twice; on-open repair does not de-duplicate. Option A seeding must specify de-duplication (first occurrence recommended) as a named deviation.
-- Option A dropping dangling IDs at import (vs web on-open repair) preserves displayed order but changes re-export-before-first-open; name it in the deviation Fred approves.
+- Option A dropping dangling IDs at import (vs web on-open repair) preserves displayed order but changes re-export-before-first-open; named deviation, pending Fred's explicit confirmation (§7).
 - Option A should specify accessible reorder (VoiceOver custom actions, position announcements, non-drag alternative) and untrusted-bundle limits (duplicate/huge `pageIds`, sort-index collisions).

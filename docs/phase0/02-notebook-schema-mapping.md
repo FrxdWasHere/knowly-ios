@@ -55,7 +55,7 @@ a second Core Data store/configuration or a separate SQLite-backed document stor
 | `defaultTemplate` | `PageTemplate` | no | `PageTemplate (String enum)` | Attr String (raw value) | C (notes) + B2 (notes) + notebook bundle | — |
 | `width` | `number` | no | `Double` | Attr Double | C (notes) + B2 (notes) + notebook bundle | — |
 | `height` | `number` | no | `Double` | Attr Double | C (notes) + B2 (notes) + notebook bundle | — |
-| `sections` | `NotebookSection[]` | yes | `[NotebookSection]` | Relationship → NotebookSectionEntity (ordered, sortIndex) | C (notes) + B2 (notes) + notebook bundle | Order is meaningful; persist sortIndex. Section wire ID is owner-scoped — unique on `(notebook, wireId)`, no global unique constraint (bundle import keeps section IDs) |
+| `sections` | `NotebookSection[]` | yes | `[NotebookSection]` | Relationship → NotebookSectionEntity (ordered, sortIndex) | C (notes) + B2 (notes) + notebook bundle | Order is meaningful; persist sortIndex. Section wire ID is owner-scoped — Core Data uniqueness constraint over stored attributes `(notebookId, wireId)` (owner ID stored on the child; constraints cover attributes, not relationships), no global unique constraint (bundle import keeps section IDs) |
 | `type` | `"notebook" \| "textbook"` | yes | `String enum (notebook/textbook)` | Attr String (raw value) | C (notes) + B2 (notes) + notebook bundle | notebook\|textbook; missing = notebook (legacy) |
 | `moduleIds` | `string[]` | yes | `[String]` | Transformable [String] | C (notes) + B2 (notes) + notebook bundle | Id references; dangling-id risk on delete |
 | `linkedCourseId` | `string` | yes | `String` | Attr String | C (notes) + B2 (notes) + notebook bundle | Id reference; dangling-id risk on delete |
@@ -80,7 +80,7 @@ a second Core Data store/configuration or a separate SQLite-backed document stor
 | `template` | `PageTemplate` | no | `PageTemplate (String enum)` | Attr String (raw value) | C (notes) + B2 (notes) + notebook bundle | — |
 | `width` | `number` | no | `Double` | Attr Double | C (notes) + B2 (notes) + notebook bundle | — |
 | `height` | `number` | no | `Double` | Attr Double | C (notes) + B2 (notes) + notebook bundle | — |
-| `elements` | `NoteElement[]` | no | `[NoteElement]` | Relationship → NoteElementEntity (ordered, zIndex=sortIndex) or per-page Binary blob (see doc 02 §7) | C (notes) + B2 (notes) + notebook bundle | Order is meaningful; persist sortIndex. Element wire ID is owner-scoped — unique on `(page, wireId)`, no global unique constraint (bundle import keeps element IDs) |
+| `elements` | `NoteElement[]` | no | `[NoteElement]` | Relationship → NoteElementEntity (ordered, zIndex=sortIndex) or per-page Binary blob (see doc 02 §7) | C (notes) + B2 (notes) + notebook bundle | Order is meaningful; persist sortIndex. Element wire ID is owner-scoped — Core Data uniqueness constraint over stored attributes `(pageId, wireId)` (owner ID stored on the child; constraints cover attributes, not relationships), no global unique constraint (bundle import keeps element IDs) |
 | `paperMode` | `NotePaperMode` | yes | `NotePaperMode (String enum)` | Attr String (raw value) | C (notes) + B2 (notes) + notebook bundle | Missing = light (legacy); never bulk-rewrite ink |
 | `sectionId` | `string` | yes | `String` | Attr String | C (notes) + B2 (notes) + notebook bundle | Id reference; dangling-id risk on delete |
 | `background` | `string` | yes | `String` | File (managed image) + Attr relative path; data URL only on wire | C (notes) + B2 (notes) + notebook bundle | PDF/image page background data URL (JPEG 0.86 for PDF import) |
@@ -336,11 +336,11 @@ app can play. Duration/waveform/transcript are optional; older elements have non
 
 ## 10. Key findings / gaps / risks
 
-1. **Page order has two sources** (`pageIds` vs `createdAt` sort in listPages/export) — resolve before schema freeze (§6.1).
+1. **Page order has two sources** (`pageIds` vs `createdAt` sort in listPages/export) — **ruled: Option A approved** (explicit `sortIndex` seeded from `pageIds`, follow-up doc 05 §7); seeding/repair sub-decisions open (§6.1).
 2. **Highlighter z-order exception** is render-only; stored order ≠ visual order (§6.3).
 3. **All media inline as data URLs** (image/audio/background) — cloud snapshot and backup size, no dedupe, no mime field (must parse data URL header). Native file extraction + re-encode boundary is the biggest notebook migration risk after strokes.
 4. **No rotation, no element lock/group, no per-element timestamps** — schema is minimal; native features beyond this need wire-compat decisions.
-5. **Bundle import re-ids notebook/pages but keeps section/element ids**; cloud/backup apply preserves all ids. Two identity regimes to implement and test separately. Native identity for sections/elements must therefore be owner-scoped (unique on `(notebook, wireId)` / `(page, wireId)`) or internal-ID-plus-wire-ID-attribute; no global unique constraint on section/element wire IDs.
+5. **Bundle import re-ids notebook/pages but keeps section/element ids**; cloud/backup apply preserves all ids. Two identity regimes to implement and test separately. Native identity for sections/elements must therefore be owner-scoped via uniqueness constraints over stored attributes (`(notebookId, wireId)` / `(pageId, wireId)`, owner ID stored on the child) or internal-ID-plus-wire-ID-attribute; no global unique constraint on section/element wire IDs.
 6. **Search inconsistency**: transcript feeds study text (`types.ts:318-329`) but not note search (`db.ts:195-203`); tape label is searched, shape/image alt/audio label are not.
 7. **Textbook/module/link fields** (`type`, `moduleIds`, `linkedCourseId/LessonId/DeckId`) couple notebooks to AppState entities with dangling-id risk; deleting a module/course does not clean notebook links today (verify in chunk B).
 8. **Sanitize-on-import is lossy by design** (drops invalid elements/pages fields) — native importer must match drop/repair decisions or golden bundle tests will diff.
