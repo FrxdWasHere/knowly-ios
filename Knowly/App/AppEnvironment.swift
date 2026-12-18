@@ -52,7 +52,7 @@ final class AppEnvironment: ObservableObject {
                     .appendingPathComponent(
                         "KnowlyScreenshots-\(UUID().uuidString)"))
             : FileStorageService()
-        let store = CoreDataLibraryStore(persistence: persistence,
+        let store = CoreDataLibraryStore(persistence: self.persistence,
                                          mediaFiles: files)
         libraryStore = store
         fileStorage = files
