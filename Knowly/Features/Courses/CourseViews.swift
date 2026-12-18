@@ -278,8 +278,8 @@ struct CourseContentsSheet: View {
                                 HStack {
                                     Text(lesson.title)
                                     Spacer()
-                                    if progress?["lessons"]?[lesson.id]?
-                                        ["status"]?.stringValue == "completed" {
+                                    if (progress?["lessons"]?[lesson.id]?["status"]?
+                                        .stringValue) == "completed" {
                                         Image(systemName: "checkmark.circle.fill")
                                             .foregroundStyle(K.grape.color)
                                             .accessibilityLabel("Completed")
