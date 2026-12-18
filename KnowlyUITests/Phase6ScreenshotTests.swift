@@ -154,8 +154,8 @@ final class Phase6ScreenshotTests: XCTestCase {
         closeMore(app)
 
         openMore(app, "Focus Timer")
-        XCTAssertTrue(app.buttons["Start"]
-            .waitForExistence(timeout: 10), "Focus Timer Start")
+        XCTAssertTrue(scrollSearch(app, app.buttons["Start"]
+            .firstMatch), "Focus Timer Start")
         screenshot(app, name: "phase6-10-focus")
         closeMore(app)
 
