@@ -38,10 +38,16 @@ final class Phase6ScreenshotTests: XCTestCase {
         }
         XCTAssertTrue(app.searchFields.firstMatch
             .waitForExistence(timeout: 10), "More sheet missing")
-        let row0 = app.staticTexts[title].firstMatch
+        // Scope the row query to the sheet's list: titles such as
+        // "Focus Timer" also appear on the dashboard behind the
+        // sheet, and an unscoped firstMatch can resolve to that
+        // covered element, so the tap never pushes the destination.
+        let list = app.collectionViews.firstMatch
+        let row0 = list.staticTexts[title].firstMatch
         var swipes = 0
         while !(row0.exists && row0.isHittable) && swipes < 3 {
-            app.collectionViews.firstMatch.swipeUp()
+            list.swipeUp()
+            Thread.sleep(forTimeInterval: 0.6)
             swipes += 1
         }
         if !(row0.exists && row0.isHittable) {
@@ -56,9 +62,14 @@ final class Phase6ScreenshotTests: XCTestCase {
             }
             searchField.typeText(title + "\n")
         }
-        let row = app.staticTexts[title].firstMatch
+        let row = list.staticTexts[title].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10),
                       "More row \(title) missing")
+        var hittableWaits = 0
+        while !row.isHittable && hittableWaits < 10 {
+            Thread.sleep(forTimeInterval: 0.5)
+            hittableWaits += 1
+        }
         row.tap()
     }
 
