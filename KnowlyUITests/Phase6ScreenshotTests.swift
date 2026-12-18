@@ -22,6 +22,12 @@ final class Phase6ScreenshotTests: XCTestCase {
         let row = app.staticTexts[title].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10),
                       "More row \(title) missing")
+        // Lower rows sit under the sheet detent: scroll them up.
+        var swipes = 0
+        while !row.isHittable && swipes < 4 {
+            app.swipeUp()
+            swipes += 1
+        }
         row.tap()
     }
 
