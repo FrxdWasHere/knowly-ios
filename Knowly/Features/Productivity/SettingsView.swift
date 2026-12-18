@@ -126,8 +126,7 @@ struct SettingsView: View {
                                 await learning.setDailyNewCardCap(value)
                             }
                         }),
-                    in: SrsEngine.dailyNewCardCapMin
-                        ...SrsEngine.dailyNewCardCapMax)
+                    in: SrsEngine.dailyNewCardCapMin...SrsEngine.dailyNewCardCapMax)
                 .frame(minHeight: 44)
             Text("Leech threshold: 3 lapses (read-only)")
                 .font(.footnote).foregroundStyle(K.mutedInk.color)
