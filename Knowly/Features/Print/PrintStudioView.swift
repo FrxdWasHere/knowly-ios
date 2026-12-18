@@ -307,6 +307,9 @@ struct PrintPagePreview: View {
                     .frame(width: pageSize.width, height: pageSize.height,
                            alignment: .topLeading)
                     .scaleEffect(scale, anchor: .topLeading)
+                    .frame(width: pageSize.width * scale,
+                           height: pageSize.height * scale,
+                           alignment: .topLeading)
             }
             .frame(width: pageSize.width * scale,
                    height: pageSize.height * scale)
