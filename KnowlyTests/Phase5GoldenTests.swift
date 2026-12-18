@@ -349,19 +349,23 @@ final class Phase5GoldenTests: XCTestCase {
             emoji: "📓", template: .lined, width: 794, height: 1123)
         let first = try XCTUnwrap(
             store.pages(notebookID: notebook.id).first)
-        let second = try XCTUnwrap(await store.addPage(
-            notebookID: notebook.id, afterPageID: first.id))
-        let third = try XCTUnwrap(await store.addPage(
-            notebookID: notebook.id, afterPageID: second.id))
+        let secondPage = await store.addPage(
+            notebookID: notebook.id, afterPageID: first.id)
+        let second = try XCTUnwrap(secondPage)
+        let thirdPage = await store.addPage(
+            notebookID: notebook.id, afterPageID: second.id)
+        let third = try XCTUnwrap(thirdPage)
         XCTAssertEqual(store.pages(notebookID: notebook.id).map(\.id),
                        [first.id, second.id, third.id])
         // Insert after first, duplicate, move, delete.
-        let inserted = try XCTUnwrap(await store.addPage(
-            notebookID: notebook.id, afterPageID: first.id))
+        let insertedPage = await store.addPage(
+            notebookID: notebook.id, afterPageID: first.id)
+        let inserted = try XCTUnwrap(insertedPage)
         XCTAssertEqual(store.pages(notebookID: notebook.id).map(\.id),
                        [first.id, inserted.id, second.id, third.id])
-        let duplicate = try XCTUnwrap(await store.duplicatePage(
-            notebookID: notebook.id, pageID: second.id))
+        let duplicatePage = await store.duplicatePage(
+            notebookID: notebook.id, pageID: second.id)
+        let duplicate = try XCTUnwrap(duplicatePage)
         await store.movePage(notebookID: notebook.id,
                              pageID: third.id, offset: -1)
         await store.deletePage(notebookID: notebook.id,
@@ -381,10 +385,11 @@ final class Phase5GoldenTests: XCTestCase {
         XCTAssertEqual(reloadedPages.map(\.sortIndex),
                        Array(0..<pages.count))
         // Bundle export -> import round-trip through the store.
-        let bundleData = try XCTUnwrap(
-            await store.exportBundleData(notebookID: notebook.id))
-        let imported = try XCTUnwrap(
-            await store.importBundleData(bundleData))
+        let exportedData = await store.exportBundleData(
+            notebookID: notebook.id)
+        let bundleData = try XCTUnwrap(exportedData)
+        let importedNotebook = await store.importBundleData(bundleData)
+        let imported = try XCTUnwrap(importedNotebook)
         XCTAssertEqual(store.pages(notebookID: imported.id).count,
                        pages.count)
         XCTAssertTrue(imported.title.hasSuffix("(imported)"))
