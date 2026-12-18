@@ -395,7 +395,7 @@ struct SettingsView: View {
             Toggle(isOn: $deviceSettings.potatoMode) {
                 VStack(alignment: .leading) {
                     Text("Potato Mode")
-                    Text("Turns off animation and texture on this device. Never synced or backed up. This device only.")
+                    Text("Turns off animation and texture on this device. Stored on this device, never synced to your Knowly account.")
                         .font(.footnote).foregroundStyle(K.mutedInk.color)
                 }
             }
@@ -434,29 +434,60 @@ struct SettingsView: View {
 }
 
 struct FocusTimerView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var minutes = 25
     @State private var running = false
     @State private var keepScreenOn = false
     @State private var notify = false
     @State private var secondsLeft = 25 * 60
+    /// End date while running; remaining time is derived from it so
+    /// backgrounding / missed ticks do not stretch the session.
+    @State private var endDate: Date? = nil
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    private func refreshRemaining() {
+        guard running, let endDate else { return }
+        secondsLeft = max(0, Int(ceil(endDate.timeIntervalSinceNow)))
+        if secondsLeft == 0 {
+            running = false
+            self.endDate = nil
+        }
+    }
     var body: some View {
         DraftScreen("Focus timer") {
             DraftRow(title: "Studying: Biology 101 (demo)", detail: "Choose a deck or none",
                      systemImage: "rectangle.stack")
             MonoCount(text: String(format: "%d:%02d", secondsLeft / 60, secondsLeft % 60), size: .largeTitle)
-                .accessibilityLabel("\(minutes) minutes remaining")
-            ProgressRule(fraction: running ? 0.4 : 0)
+                .accessibilityLabel("\(secondsLeft / 60) minutes \(secondsLeft % 60) seconds remaining")
+            ProgressRule(fraction: minutes > 0
+                         ? 1 - Double(secondsLeft) / Double(minutes * 60) : 0)
             Stepper("Length: \(minutes) min", value: $minutes, in: 5...120, step: 5)
                 .frame(minHeight: 44)
-            PrimaryButton(title: running ? "Pause" : "Start") { if !running { secondsLeft = minutes * 60 }; running.toggle() }
-            SecondaryButton(title: "Reset") { running = false }
+                .onChange(of: minutes) { newValue in
+                    if !running { secondsLeft = newValue * 60 }
+                }
+            PrimaryButton(title: running ? "Pause" : "Start") {
+                if running {
+                    refreshRemaining()
+                    endDate = nil
+                    running = false
+                } else {
+                    if secondsLeft <= 0 { secondsLeft = minutes * 60 }
+                    endDate = Date().addingTimeInterval(TimeInterval(secondsLeft))
+                    running = true
+                }
+            }
+            SecondaryButton(title: "Reset") {
+                running = false
+                endDate = nil
+                secondsLeft = minutes * 60
+            }
             Toggle("Keep screen on", isOn: $keepScreenOn).frame(minHeight: 44)
             Toggle("Notify me when done", isOn: $notify).frame(minHeight: 44)
             Text("Counts to an end date, so backgrounding does not stretch it.")
-                .onReceive(ticker) { _ in
-                    if running, secondsLeft > 0 { secondsLeft -= 1 }
-                    if secondsLeft == 0 { running = false }
+                .onReceive(ticker) { _ in refreshRemaining() }
+                .onChange(of: scenePhase) { phase in
+                    if phase == .active { refreshRemaining() }
                 }
                 .font(.footnote).foregroundStyle(K.mutedInk.color)
         }
