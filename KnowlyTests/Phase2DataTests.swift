@@ -43,6 +43,19 @@ final class Phase2DataTests: XCTestCase {
             state.set("settings", settings)
             lhs.set("state", state)
         }
+        // Option A: notes.pages[] exports in display order, which may
+        // differ from web createdAt order; compare pages as an ID set.
+        for side in [0, 1] {
+            var root = side == 0 ? lhs : rhs
+            if var notes = root["notes"],
+               let pages = notes["pages"]?.arrayValue {
+                notes.set("pages", .array(pages.sorted {
+                    ($0["id"]?.stringValue ?? "") < ($1["id"]?.stringValue ?? "")
+                }))
+                root.set("notes", notes)
+            }
+            if side == 0 { lhs = root } else { rhs = root }
+        }
         XCTAssertEqual(lhs, rhs, "semantic round-trip diff", file: file, line: line)
     }
 
