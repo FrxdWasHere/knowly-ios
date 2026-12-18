@@ -74,13 +74,20 @@ final class Phase6ScreenshotTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         openMore(app, "Prompt Forge")
-        XCTAssertTrue(app.buttons["Copy prompt"]
+        XCTAssertTrue(app.navigationBars["Prompt Forge"]
+            .waitForExistence(timeout: 10))
+        app.swipeUp()
+        app.swipeUp()
+        XCTAssertTrue(app.buttons["forge.copy"]
             .waitForExistence(timeout: 10))
         screenshot(app, name: "phase6-08-prompt-forge")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         openMore(app, "Print Studio")
-        XCTAssertTrue(app.buttons["Export PDF"]
+        XCTAssertTrue(app.navigationBars["Print Studio"]
+            .waitForExistence(timeout: 10))
+        app.swipeUp()
+        XCTAssertTrue(app.buttons["print.exportPDF"]
             .waitForExistence(timeout: 10))
         screenshot(app, name: "phase6-09-print-studio")
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -92,6 +99,9 @@ final class Phase6ScreenshotTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         openMore(app, "Settings")
+        XCTAssertTrue(app.navigationBars["Settings"]
+            .waitForExistence(timeout: 10))
+        app.swipeUp()
         XCTAssertTrue(app.staticTexts["Potato Mode"]
             .waitForExistence(timeout: 10))
         screenshot(app, name: "phase6-11-settings")
