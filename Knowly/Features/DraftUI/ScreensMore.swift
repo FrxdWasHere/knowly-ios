@@ -385,7 +385,7 @@ struct ChatThreadView: View {
 
 struct SettingsView: View {
     @EnvironmentObject private var deviceSettings: DeviceLocalSettings
-    @State private var newCards = 20
+    @EnvironmentObject private var learning: LearningStore
     var body: some View {
         DraftScreen("Settings") {
             SectionHead(title: "Appearance")
@@ -404,7 +404,13 @@ struct SettingsView: View {
             DraftRow(title: "Reduce Motion / Increase Contrast / text size",
                      detail: "Follows iOS Settings", systemImage: "person.crop.circle")
             SectionHead(title: "Study configuration")
-            Stepper("New cards per day: \(newCards)", value: $newCards, in: 0...100)
+            Stepper("New cards per day: \(learning.srsConfig.dailyNewCardCap)",
+                    value: Binding(
+                        get: { learning.srsConfig.dailyNewCardCap },
+                        set: { value in
+                            Task { await learning.setDailyNewCardCap(value) }
+                        }),
+                    in: SrsEngine.dailyNewCardCapMin...SrsEngine.dailyNewCardCapMax)
                 .frame(minHeight: 44)
             Text("Leech threshold: 3 lapses (read-only)").font(.footnote)
                 .foregroundStyle(K.mutedInk.color)

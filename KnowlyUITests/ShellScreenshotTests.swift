@@ -66,7 +66,9 @@ final class ShellScreenshotTests: XCTestCase {
         let settings = app.staticTexts["Settings"].firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 5))
         settings.tap()
-        let backup = app.staticTexts["Backup and restore"].firstMatch
+        // Identifier, not text: the section heading shares the title and
+        // tapping it goes nowhere (Phase 2 screenshot failure).
+        let backup = app.buttons["settings.backup"].firstMatch
         if !backup.waitForExistence(timeout: 3) {
             app.swipeUp()
         }

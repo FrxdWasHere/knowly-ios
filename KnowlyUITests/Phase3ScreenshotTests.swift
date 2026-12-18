@@ -48,8 +48,9 @@ final class Phase3ScreenshotTests: XCTestCase {
         app.buttons["Cancel"].firstMatch.tap()
 
         app.tabBars.buttons["Review"].tap()
-        XCTAssertTrue(app.staticTexts["Queue"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["9 due"].waitForExistence(timeout: 10))
         screenshot(app, name: "phase3-05-review-queue")
+        app.swipeUp()
         let weak = app.buttons["Weak spots"].firstMatch
         if weak.waitForExistence(timeout: 5) {
             weak.tap()
