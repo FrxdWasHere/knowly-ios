@@ -137,7 +137,14 @@ final class Phase6ScreenshotTests: XCTestCase {
         openMore(app, "Settings")
         XCTAssertTrue(app.navigationBars["Settings"]
             .waitForExistence(timeout: 10))
-        app.swipeUp()
+        // LazyVStack (Phase 8): scroll-search until the section
+        // materialises instead of assuming one swipe is enough.
+        var potatoSwipes = 0
+        while !app.staticTexts["Potato Mode"].firstMatch.exists
+                && potatoSwipes < 10 {
+            app.swipeUp()
+            potatoSwipes += 1
+        }
         XCTAssertTrue(app.staticTexts["Potato Mode"]
             .waitForExistence(timeout: 10))
         screenshot(app, name: "phase6-11-settings")
