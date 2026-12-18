@@ -178,7 +178,8 @@ final class Phase8GoldenTests: XCTestCase {
     }
 
     func testSessionRecoveryMarkerLifecycle() {
-        let recovery = SessionRecovery(files: tempFiles())
+        let files = tempFiles()
+        let recovery = SessionRecovery(files: files)
         XCTAssertEqual(recovery.previousExit(), .cleanOrFirstLaunch)
         recovery.markActive()
         XCTAssertEqual(recovery.previousExit(), .abnormal,
