@@ -29,9 +29,9 @@ struct MoreGroup: Identifiable {
 enum ShellConfiguration {
     static let tabs: [ShellTab] = [
         ShellTab(id: "dashboard", title: "Home", systemImage: "house"),
-        ShellTab(id: "daily-review", title: "Review", systemImage: "rectangle.stack", badge: 24),
+        ShellTab(id: "daily-review", title: "Review", systemImage: "rectangle.stack"),
         ShellTab(id: "deck-library", title: "Library", systemImage: "books.vertical"),
-        ShellTab(id: "chat", title: "Chat", systemImage: "message", badge: 1),
+        ShellTab(id: "chat", title: "Chat", systemImage: "message"),
     ]
 
     static let moreGroups: [MoreGroup] = [
@@ -54,6 +54,7 @@ enum ShellConfiguration {
 }
 
 struct AppShellView: View {
+    @EnvironmentObject private var learning: LearningStore
     @State private var selectedTab = "dashboard"
 
     @ViewBuilder
@@ -75,7 +76,12 @@ struct AppShellView: View {
                     tabDestination(tab.id)
                 }
                 .tabItem { Label(tab.title, systemImage: tab.systemImage) }
-                .badge(tab.badge)
+                // Native badge = real Daily Review queue size (Phase 3).
+                .badge(tab.id == "daily-review"
+                       ? SrsEngine.buildDailyReviewQueue(
+                            decks: learning.decks, now: LearningStore.nowMs,
+                            cap: learning.srsConfig.dailyNewCardCap).queue.count
+                       : tab.badge)
                 .tag(tab.id)
             }
             // More is a sheet, not a destination: selecting it presents the
@@ -99,6 +105,7 @@ struct AppShellView: View {
         .sheet(isPresented: $showingMore) {
             MoreSheetView()
         }
+        .task { await learning.loadIfNeeded() }
     }
 }
 
