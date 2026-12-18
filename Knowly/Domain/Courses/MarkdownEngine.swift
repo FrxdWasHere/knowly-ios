@@ -408,8 +408,9 @@ enum MarkdownParser {
                 }
             }
             // Escaped punctuation / escaped dollar (never a delimiter).
+            // Parentheses/brackets are excluded: \(…\) and \[…\] are math.
             if character == "\\", index + 1 < chars.count,
-               "\\`*_{}[]()#+-.!$|".contains(chars[index + 1]) {
+               "\\`*_{}#+-.!$|".contains(chars[index + 1]) {
                 plain.append(chars[index + 1])
                 index += 2
                 continue
