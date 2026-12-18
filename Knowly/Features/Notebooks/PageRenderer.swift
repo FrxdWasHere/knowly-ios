@@ -199,31 +199,28 @@ struct NotebookPageCanvas: View {
                        opacity: element.opacity, paperMode: page.paperMode,
                        in: &context)
         case "text":
+            let alignment: TextAlignment = element.align == "center"
+                ? .center : element.align == "right" ? .trailing : .leading
             let text = Text(element.text)
                 .font(.system(size: element.fontSize,
                               weight: element.bold ? .bold : .regular))
                 .italic(element.italic)
                 .foregroundColor(Color(UIColor(hex: element.color)))
-            let anchor: UnitPoint = element.align == "center" ? .top
-                : element.align == "right" ? .topTrailing : .topLeading
-            let point = CGPoint(
-                x: element.align == "center" ? rect.midX
-                    : element.align == "right" ? rect.maxX : rect.minX,
-                y: rect.minY)
+                .multilineTextAlignment(alignment)
             var clipped = context
             clipped.clip(to: Path(rect))
-            clipped.draw(text, at: point, anchor: anchor)
+            clipped.draw(text, in: rect)
         case "sticky":
             context.fill(
                 Path(roundedRect: rect, cornerRadius: 4),
                 with: .color(Color(UIColor(hex: element.color))))
             var clipped = context
-            clipped.clip(to: Path(rect.insetBy(dx: 10, dy: 10)))
+            let inset = rect.insetBy(dx: 10, dy: 10)
+            clipped.clip(to: Path(inset))
             clipped.draw(
                 Text(element.text).font(.system(size: 20))
                     .foregroundColor(Color(UIColor(hex: "#1f2937"))),
-                at: CGPoint(x: rect.minX + 10, y: rect.minY + 10),
-                anchor: .topLeading)
+                in: inset)
         case "tape":
             // Hidden tape covers the answer; revealed tape is translucent
             // and shows its label.

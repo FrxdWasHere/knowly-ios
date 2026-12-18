@@ -609,6 +609,7 @@ final class NotebookStore: ObservableObject {
             width: 794, height: 1123, sectionId: sectionID, now: now)
         var title = NoteElementModel.text(
             x: 64, y: 56, text: "Photosynthesis — demo seed")
+        title.set("width", .number(660))
         title.set("fontSize", .number(34))
         title.set("bold", .bool(true))
         var audio = NoteElementModel.audio(
