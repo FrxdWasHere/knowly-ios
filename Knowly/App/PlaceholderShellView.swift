@@ -79,6 +79,7 @@ struct AppShellView: View {
     @EnvironmentObject private var notebooks: NotebookStore
     @EnvironmentObject private var productivity: ProductivityStore
     @EnvironmentObject private var cloud: CloudStore
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab = "dashboard"
 
     @ViewBuilder
@@ -161,6 +162,20 @@ struct AppShellView: View {
         .onChange(of: learning.decks) { _ in refreshReviewBadge() }
         .onChange(of: learning.srsConfig.dailyNewCardCap) { _ in
             refreshReviewBadge()
+        }
+        // Cards become due with time, not only with edits
+        // (CodeRabbit PR #10): refresh on foreground and periodically
+        // while the shell is alive.
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { refreshReviewBadge() }
+        }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(
+                    nanoseconds: 15 * 60 * 1_000_000_000)
+                if Task.isCancelled { break }
+                refreshReviewBadge()
+            }
         }
         .task {
             await learning.loadIfNeeded()

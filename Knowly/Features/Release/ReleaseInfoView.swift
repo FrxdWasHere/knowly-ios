@@ -10,9 +10,11 @@ struct PrivacyLicencesView: View {
             SectionHead(title: "Your data")
             Text("Knowly is local-first. Decks, courses, notebooks and "
                  + "progress live on this device and work fully "
-                 + "signed out. Nothing is uploaded unless you create "
-                 + "an account and turn on sync or use social "
-                 + "features.")
+                 + "signed out, and signed out nothing is uploaded. "
+                 + "Signing in starts sync automatically: your "
+                 + "library is uploaded to your account so your "
+                 + "devices stay in step, and social features send "
+                 + "what you choose to share.")
             Text("There is no analytics, no tracking, no advertising, "
                  + "no subscription and no in-app AI service. Prompt "
                  + "Forge builds prompts you paste into a tool of "

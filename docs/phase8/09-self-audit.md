@@ -1,9 +1,11 @@
 # Phase 8 self-audit (formal hires still owed)
 
 Implementer self-audit across perf / accessibility / security /
-code-review lenses. This is NOT the formal specialist-hire round
-and NOT a CodeRabbit review; both remain owed stack-wide before
-merge (standing rule). Skipped/rate-limited CodeRabbit is not clean.
+code-review lenses. This is NOT the formal specialist-hire round,
+which remains owed stack-wide before merge (standing rule).
+CodeRabbit reviewed PR #10 (up to 1a13156); disposition in
+docs/phase8/10, re-review of the fix head owed. Rounds for
+PRs #4/#6/#7/#8/#9 remain owed; skipped is not clean.
 
 ## Perf lens
 - Fixed: eager VStack scaffolds -> LazyVStack; deck list unbounded

@@ -131,7 +131,10 @@ struct RootView: View {
                 // is normal, not a crash.
                 recovery.markCleanBackground()
             case .active:
-                recovery.markActive()
+                // Only after the startup task has read the previous
+                // marker: an initial .active callback must never
+                // create the marker it is about to be judged by.
+                if recoveryChecked { recovery.markActive() }
             default:
                 break
             }

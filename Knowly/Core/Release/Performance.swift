@@ -64,14 +64,18 @@ struct PagedWindow: Equatable {
 }
 
 /// Bounded cache with explicit count/cost ceilings and memory-warning
-/// purge. NSCache alone evicts under pressure; the ceilings here make
-/// the bound a tested contract instead of a hope (spec 3.4: no
-/// unbounded image/audio/PDF caching).
+/// purge. NSCache's totalCostLimit is an eviction threshold, not a
+/// hard cap (PR #10), so the wrapper tracks summed cost itself and
+/// evicts oldest-first before inserting: the aggregate bound is a
+/// tested contract (spec 3.4: no unbounded image/audio/PDF caching).
 final class BoundedCache<Key: Hashable, Value: AnyObject> {
     private let cache = NSCache<WrappedKey, Value>()
     let countLimit: Int
     let costLimit: Int
     private var observer: NSObjectProtocol?
+    /// Tracked entries in insertion order for aggregate accounting.
+    private var tracked: [(key: Key, cost: Int)] = []
+    private(set) var trackedCost = 0
 
     private final class WrappedKey: NSObject {
         let key: Key
@@ -108,14 +112,33 @@ final class BoundedCache<Key: Hashable, Value: AnyObject> {
     }
 
     /// Cost is the caller's honest byte estimate (decoded bitmap size
-    /// for images). Items larger than the whole budget are not cached.
+    /// for images). Items larger than the whole budget are not
+    /// cached. Oldest entries evict first so tracked aggregate cost
+    /// and count never exceed the ceilings after an insert.
     func set(_ value: Value, forKey key: Key, cost: Int) {
+        let cost = max(1, cost)
         guard cost <= costLimit else { return }
-        cache.setObject(value, forKey: WrappedKey(key),
-                        cost: max(1, cost))
+        if let existing = tracked.firstIndex(where: { $0.key == key }) {
+            trackedCost -= tracked[existing].cost
+            tracked.remove(at: existing)
+        }
+        while tracked.count >= countLimit
+                || trackedCost + cost > costLimit,
+              let oldest = tracked.first {
+            tracked.removeFirst()
+            trackedCost -= oldest.cost
+            cache.removeObject(forKey: WrappedKey(oldest.key))
+        }
+        tracked.append((key: key, cost: cost))
+        trackedCost += cost
+        cache.setObject(value, forKey: WrappedKey(key), cost: cost)
     }
 
-    func removeAll() { cache.removeAllObjects() }
+    func removeAll() {
+        cache.removeAllObjects()
+        tracked.removeAll()
+        trackedCost = 0
+    }
 }
 
 /// Launch/session timing signposts for Instruments on device. Local

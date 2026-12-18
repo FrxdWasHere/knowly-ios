@@ -14,9 +14,13 @@ Formal security hire still owed (checklist bucket C).
   never sync or enter backups.
 - Imported IDs/file names are untrusted: path-traversal rejection in
   FileStorageService, delete confined to Knowly's own root, staged
-  transactional import with pre-import recovery point, corrupt input
-  never mutates the library, recovery retention bounded (newest 5),
-  quarantine never auto-deleted.
+  transactional import with pre-import recovery point saved before
+  any replacement, recovery retention bounded (newest 5),
+  quarantine never auto-deleted. Unparseable input is rejected
+  before mutation; a manifest-count mismatch warns in the preview
+  and the user may still confirm — counts are recomputed from
+  contents, never trusted from the manifest, and the pre-import
+  recovery backup remains restorable.
 - Network: HTTPS to the configured Supabase project only; no
   analytics/tracking endpoints; privacy manifest declares no
   tracking domains. Deep-link scheme `knowly://` handles auth

@@ -144,7 +144,9 @@ jobs:
           stat -f "IPA bytes: %z" Knowly-unsigned.ipa
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist"
-          test -f "$APP_PATH/PrivacyInfo.xcprivacy" && echo "PrivacyInfo.xcprivacy in bundle" || echo "::warning::PrivacyInfo.xcprivacy NOT in app bundle"
+          test -f "$APP_PATH/PrivacyInfo.xcprivacy"
+          plutil -lint "$APP_PATH/PrivacyInfo.xcprivacy"
+          echo "PrivacyInfo.xcprivacy in bundle and valid"
 
       - name: Upload unsigned .ipa artifact
         uses: actions/upload-artifact@v4

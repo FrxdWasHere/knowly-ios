@@ -52,8 +52,9 @@ implies bucket B or C.
       device-local; formal decision record owed).
 - [ ] Formal specialist-hire round stack-wide (PRs #4, #6, #7, #8,
       #9, Phase 8) before merge, per standing rule.
-- [ ] CodeRabbit rounds stack-wide: skipped/rate-limited is not
-      clean; disposition every finding that lands.
+- [ ] CodeRabbit rounds stack-wide: PR #10 reviewed and
+      dispositioned (docs/phase8/10), re-review of fix head owed;
+      PRs #4/#6/#7/#8/#9 still owed. Skipped is not clean.
 - [ ] Support/privacy URLs and age-rating answers for App Store
       Connect (placeholders in metadata, deliberately not invented).
 - [ ] Merge order for the stack (Phase 3 -> 8), Fred merges.

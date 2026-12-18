@@ -13,9 +13,10 @@ registers a bundle ID, or invents a URL.
   doc).
 - Price: Free, no in-app purchases, no subscriptions.
 - Privacy label (prepared, doc 04): Data Linked to You — email
-  address, user ID, other user content (only with optional
-  account/sync/social); Data Not Collected for signed-out local use;
-  no tracking.
+  address, user ID, emails/text messages, photos or videos, audio
+  data, other user content (only with optional account/sync/social;
+  signing in starts sync automatically); Data Not Collected for
+  signed-out local use; no tracking.
 - Support URL: PLACEHOLDER — Fred to supply.
 - Privacy policy URL: PLACEHOLDER — Fred to supply (doc 04 is the
   draft text to publish).

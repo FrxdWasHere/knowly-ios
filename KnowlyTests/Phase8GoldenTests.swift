@@ -149,6 +149,17 @@ final class Phase8GoldenTests: XCTestCase {
         cache.set(Box(2), forKey: "huge", cost: 101)
         XCTAssertNil(cache.value(forKey: "huge"),
                      "item larger than the whole budget is not cached")
+        // Aggregate hard cap: two 60-cost entries cannot coexist in
+        // a 100-cost cache even though each passes alone (PR #10).
+        let aggregate = BoundedCache<String, Box>(
+            countLimit: 10, costLimit: 100,
+            purgeOnMemoryWarning: false)
+        aggregate.set(Box(1), forKey: "x", cost: 60)
+        aggregate.set(Box(2), forKey: "y", cost: 60)
+        XCTAssertLessThanOrEqual(aggregate.trackedCost, 100)
+        XCTAssertNil(aggregate.value(forKey: "x"),
+                     "oldest evicted to honour the aggregate cap")
+        XCTAssertEqual(aggregate.value(forKey: "y")?.value, 2)
         cache.removeAll()
         XCTAssertNil(cache.value(forKey: "a"))
         XCTAssertEqual(PerformanceBudgets.imageCacheCostLimit,
@@ -175,6 +186,13 @@ final class Phase8GoldenTests: XCTestCase {
         recovery.markCleanBackground()
         XCTAssertEqual(recovery.previousExit(), .cleanOrFirstLaunch,
                        "clean backgrounding is not a crash")
+        // Marker must never list/prune as a pre-import backup.
+        recovery.markActive()
+        let recoveryDir = try? files.directory(.recovery)
+        XCTAssertEqual(
+            (try? FileManager.default.contentsOfDirectory(
+                atPath: recoveryDir?.path ?? "")) ?? [],
+            [], "marker lives outside the recovery area")
     }
 
     func testInterruptedWriteLeavesOldFileAndSweepableTemp() throws {
@@ -311,5 +329,26 @@ final class Phase8GoldenTests: XCTestCase {
             "NSPrivacyAccessedAPICategoryUserDefaults"))
         XCTAssertTrue(categories.contains(
             "NSPrivacyAccessedAPICategoryFileTimestamp"))
+        let collected = try XCTUnwrap(
+            plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        let collectedTypes = Set(collected.compactMap {
+            $0["NSPrivacyCollectedDataType"] as? String
+        })
+        for expected in [
+            "NSPrivacyCollectedDataTypeEmailAddress",
+            "NSPrivacyCollectedDataTypeUserID",
+            "NSPrivacyCollectedDataTypeEmailsOrTextMessages",
+            "NSPrivacyCollectedDataTypePhotosorVideos",
+            "NSPrivacyCollectedDataTypeAudioData",
+            "NSPrivacyCollectedDataTypeOtherUserContent",
+        ] {
+            XCTAssertTrue(collectedTypes.contains(expected), expected)
+        }
+        let timestampReasons = accessed.first {
+            $0["NSPrivacyAccessedAPIType"] as? String
+                == "NSPrivacyAccessedAPICategoryFileTimestamp"
+        }?["NSPrivacyAccessedAPITypeReasons"] as? [String]
+        XCTAssertEqual(timestampReasons, ["C617.1"],
+                       "app-container metadata reason")
     }
 }

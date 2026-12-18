@@ -91,22 +91,34 @@ final class Phase8ScreenshotTests: XCTestCase {
         shot(app, "phase8-01-home")
         app.tabBars.buttons["Library"].tap()
         shot(app, "phase8-02-library-paginated")
-        if openSettingsAboutRow(app,
-                                identifier: "settings.privacyLicences") {
-            shot(app, "phase8-03-privacy-licences")
-            app.swipeUp()
-            shot(app, "phase8-04-privacy-licences-lower")
-            back(app)
-        }
+        // Required destinations fail the test if they cannot open;
+        // a silently skipped capture is not evidence (PR #10).
+        XCTAssertTrue(openSettingsAboutRow(
+            app, identifier: "settings.privacyLicences"),
+            "Privacy & licences row must open")
+        XCTAssertTrue(app.staticTexts["Your data"].firstMatch
+            .waitForExistence(timeout: 10))
+        shot(app, "phase8-03-privacy-licences")
+        app.swipeUp()
+        shot(app, "phase8-04-privacy-licences-lower")
+        back(app)
         let readiness = app.buttons["settings.releaseReadiness"]
             .firstMatch
-        if readiness.exists, readiness.isHittable {
-            readiness.tap()
-            shot(app, "phase8-05-release-readiness")
+        var swipes = 0
+        while !(readiness.exists && readiness.isHittable)
+                && swipes < 8 {
             app.swipeUp()
-            shot(app, "phase8-06-release-readiness-lower")
-            back(app)
+            swipes += 1
         }
+        XCTAssertTrue(readiness.exists && readiness.isHittable,
+                      "Release readiness row must open")
+        readiness.tap()
+        XCTAssertTrue(app.staticTexts["Verified in CI"].firstMatch
+            .waitForExistence(timeout: 10))
+        shot(app, "phase8-05-release-readiness")
+        app.swipeUp()
+        shot(app, "phase8-06-release-readiness-lower")
+        back(app)
     }
 
     func testHighContrastAndColorblindPalettes() throws {

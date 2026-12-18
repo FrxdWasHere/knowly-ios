@@ -7,10 +7,12 @@ works signed out, offline, with no account.
 - No analytics, no tracking, no advertising, no subscriptions, no
   in-app AI service. Prompt Forge generates prompts for a tool you
   choose; Knowly calls no AI API.
-- Optional account/sync/social (Supabase): email address, user ID,
-  and the library content you choose to sync, plus social content
-  you send (messages, attachments). Linked to your account, used
-  only for app functionality, never for tracking or advertising.
+- Optional account/sync/social (Supabase): signing in starts sync
+  automatically. Email address, user ID, library content (including
+  notebook audio embedded in snapshots), chat messages and photos
+  you send. Linked to your account, used only for app
+  functionality, never for tracking or advertising. Signed out,
+  nothing is uploaded.
 - Microphone: voice notes you record on notebook pages. Photos:
   attachments you pick for chat. Both stay on device unless you
   export/sync or send them.
@@ -26,4 +28,7 @@ works signed out, offline, with no account.
 NSPrivacyTracking false, collected types email/user ID/other user
 content (linked, app functionality, optional features only),
 required-reason APIs UserDefaults CA92.1 (device-local settings) and
-file timestamps 3B52.1 (ordering app-created recovery files).
+file timestamps C617.1 (metadata of files inside the app container).
+Collected types: email, user ID, emails/text messages, photos or
+videos, audio data, other user content — all linked, app
+functionality only, optional account features only.

@@ -33,26 +33,47 @@ struct SessionRecovery {
     }
 
     /// Call once at launch, before `markActive`. A leftover marker
-    /// means the previous session never backgrounded cleanly.
+    /// means the previous session never backgrounded cleanly. The
+    /// marker lives in its own `session` area: in `recovery` it
+    /// listed as a pre-import backup and could displace/prune real
+    /// backups (CodeRabbit PR #10). Absence of a marker is not proof
+    /// of a clean exit if a previous marker write failed.
     func previousExit() -> PreviousExit {
-        let url = (try? files.directory(.recovery))?
+        let url = (try? files.directory(.session))?
             .appendingPathComponent(markerName)
         guard let url, FileManager.default.fileExists(atPath: url.path)
         else { return .cleanOrFirstLaunch }
         return .abnormal
     }
 
-    func markActive() {
+    @discardableResult
+    func markActive() -> Bool {
         let stamp = ISO8601DateFormatter().string(from: Date())
-        _ = try? files.write(Data(stamp.utf8), area: .recovery,
-                             name: markerName)
+        do {
+            _ = try files.write(Data(stamp.utf8), area: .session,
+                                name: markerName)
+            return true
+        } catch {
+            AppLog().error("Session marker write failed; "
+                           + "abnormal-exit detection degraded")
+            return false
+        }
     }
 
     /// Clean backgrounding: the next launch is not a crash report.
-    func markCleanBackground() {
-        guard let url = (try? files.directory(.recovery))?
-            .appendingPathComponent(markerName) else { return }
-        try? FileManager.default.removeItem(at: url)
+    @discardableResult
+    func markCleanBackground() -> Bool {
+        guard let url = (try? files.directory(.session))?
+            .appendingPathComponent(markerName) else { return false }
+        do {
+            try FileManager.default.removeItem(at: url)
+            return true
+        } catch {
+            // A stale marker may produce a false abnormal notice;
+            // that is the safe direction (notice, not silence).
+            AppLog().error("Session marker removal failed")
+            return false
+        }
     }
 
     /// Remove orphaned temp files from interrupted atomic writes in

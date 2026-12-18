@@ -75,13 +75,17 @@ final class BackupImportService {
     }
 
     func recoveryPoints() -> [URL] {
-        files.list(.recovery)
+        // Only real pre-import backups list/prune as recovery points;
+        // anything else in the area is not a backup (PR #10).
+        files.list(.recovery).filter {
+            $0.lastPathComponent.hasSuffix(".knowly-backup.json")
+        }
     }
 
     /// Recovery files contain the full library: bounded retention
     /// (newest 5) so they cannot accumulate personal data forever.
     func pruneRecoveryPoints(keep: Int) {
-        for url in files.list(.recovery).dropFirst(max(0, keep)) {
+        for url in recoveryPoints().dropFirst(max(0, keep)) {
             try? files.remove(url)
         }
     }

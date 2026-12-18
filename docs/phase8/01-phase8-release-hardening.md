@@ -97,7 +97,8 @@ the root view when account settings or OS contrast change:
 - `Knowly/Resources/PrivacyInfo.xcprivacy` ships in the bundle:
   no tracking, collected types only for optional account/sync/social,
   required-reason APIs UserDefaults (CA92.1) + file timestamps
-  (3B52.1). CI lints it and asserts no-tracking.
+  (C617.1, app-container metadata). CI lints it, asserts
+  no-tracking, and fails packaging if it is missing from the IPA.
 - App Store metadata prepared in `metadata/en-US/` + doc 03;
   screenshots listing prepared from the all-screens gallery.
   **Distribution/App Store ruling is still Fred's** — nothing is

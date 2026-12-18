@@ -21,12 +21,12 @@ enum DesignTokens {
         }
 
         var color: Color {
-            // Read the policy on the main actor where SwiftUI builds
-            // views; the trait closure then resolves light/dark.
-            let policy = AppearancePolicy.current
-            return Color(UIColor { traits in
+            // Resolve the policy inside the trait closure, not as a
+            // snapshot: a mounted view whose body is not re-evaluated
+            // after a palette change still recolours (PR #10).
+            Color(UIColor { traits in
                 UIColor(hex: resolvedHex(
-                    policy: policy,
+                    policy: AppearancePolicy.current,
                     dark: traits.userInterfaceStyle == .dark))
             })
         }
