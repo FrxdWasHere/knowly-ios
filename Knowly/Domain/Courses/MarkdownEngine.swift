@@ -393,13 +393,6 @@ enum MarkdownParser {
                 index += 1
                 continue
             }
-            // Escaped punctuation / escaped dollar (never a delimiter).
-            if character == "\\", index + 1 < chars.count,
-               "\\`*_{}[]()#+-.!$|".contains(chars[index + 1]) {
-                plain.append(chars[index + 1])
-                index += 2
-                continue
-            }
             // Inline code (one or more backticks)
             if character == "`" {
                 var ticks = 0
@@ -413,6 +406,13 @@ enum MarkdownParser {
                     index = end + ticks
                     continue
                 }
+            }
+            // Escaped punctuation / escaped dollar (never a delimiter).
+            if character == "\\", index + 1 < chars.count,
+               "\\`*_{}[]()#+-.!$|".contains(chars[index + 1]) {
+                plain.append(chars[index + 1])
+                index += 2
+                continue
             }
             // Math: $$…$$, \[…\], \(…\), $…$ (web math.ts delimiters).
             if let math = matchMath(chars, at: index) {
