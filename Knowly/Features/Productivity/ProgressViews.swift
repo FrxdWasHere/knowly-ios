@@ -809,18 +809,24 @@ struct GradebookView: View {
     /// (web: assessments{assessmentId: [{score,total,percentage}]}).
     private var assessmentAttempts:
         [(subject: String, score: Int, total: Int, percentage: Double)] {
-        courses.courses.flatMap { course in
+        var attempts: [(subject: String, score: Int, total: Int,
+                        percentage: Double)] = []
+        for course in courses.courses {
             let progress = courses.progress(courseID: course.id)
-            let assessments = progress?["assessments"]?.objectValue ?? [:]
-            return assessments.values.flatMap { attempts in
-                (attempts.arrayValue ?? []).map { attempt in
-                    (subject: course.subject,
-                     score: Int(attempt["score"]?.numberValue ?? 0),
-                     total: Int(attempt["total"]?.numberValue ?? 0),
-                     percentage: attempt["percentage"]?.numberValue ?? 0)
+            let assessments: [String: JSONValue] =
+                progress?["assessments"]?.objectValue ?? [:]
+            for value in assessments.values {
+                for attempt in value.arrayValue ?? [] {
+                    attempts.append((
+                        subject: course.subject,
+                        score: Int(attempt["score"]?.numberValue ?? 0),
+                        total: Int(attempt["total"]?.numberValue ?? 0),
+                        percentage:
+                            attempt["percentage"]?.numberValue ?? 0))
                 }
             }
         }
+        return attempts
     }
 
     var body: some View {
