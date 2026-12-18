@@ -440,16 +440,13 @@ final class Phase4GoldenTests: XCTestCase {
         await reloaded.load()
         XCTAssertEqual(reloaded.course(id: course.id)?.title, "Bio")
         let progress = try XCTUnwrap(reloaded.progress(courseID: course.id))
-        XCTAssertEqual(progress["lessons"]?[lessonID]?["readFraction"]?
-            .numberValue, 0.5)
-        XCTAssertEqual(progress["questionStats"]?["q1"]?["attempts"]?
-            .numberValue, 1)
+        XCTAssertEqual(progress["lessons"]?[lessonID]?["readFraction"]?.numberValue, 0.5)
+        XCTAssertEqual(progress["questionStats"]?["q1"]?["attempts"]?.numberValue, 1)
         XCTAssertNotNil(progress["lessons"]?[lessonID]?["srs"]?["q1"])
         XCTAssertEqual(reloaded.highlights.count, 1)
         XCTAssertEqual(reloaded.highlights.first?.quote, "make ATP")
         XCTAssertEqual(reloaded.module(id: module.id)?.title, "Cells")
-        XCTAssertEqual(reloaded.progress(moduleID: module.id)?
-            ["questionStats"]?["q1"]?["correct"]?.numberValue, 0)
+        XCTAssertEqual(reloaded.progress(moduleID: module.id)?["questionStats"]?["q1"]?["correct"]?.numberValue, 0)
         XCTAssertEqual(reloaded.cheatSheet(id: sheet.id)?.title, "Trig")
 
         let reloadedLearning = LearningStore(store: store)
@@ -461,8 +458,7 @@ final class Phase4GoldenTests: XCTestCase {
         XCTAssertEqual(snapshot.state["courses"]?.arrayValue?.count, 1)
         XCTAssertEqual(snapshot.state["modules"]?.arrayValue?.count, 1)
         XCTAssertEqual(snapshot.state["cheatSheets"]?.arrayValue?.count, 1)
-        XCTAssertEqual(snapshot.state["readingHighlights"]?
-            .arrayValue?.count, 1)
+        XCTAssertEqual(snapshot.state["readingHighlights"]?.arrayValue?.count, 1)
     }
 
     @MainActor
@@ -491,8 +487,7 @@ final class Phase4GoldenTests: XCTestCase {
                 courseID: course.id, assessment: assessment,
                 answers: [(q1, true)], durationMs: 1)
         }
-        let attempts = courses.progress(courseID: course.id)?
-            ["assessments"]?["a1"]?.arrayValue ?? []
+        let attempts = courses.progress(courseID: course.id)?["assessments"]?["a1"]?.arrayValue ?? []
         XCTAssertEqual(attempts.count, 20)
     }
 }
