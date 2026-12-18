@@ -151,7 +151,9 @@ struct SettingsView: View {
             settingsToggle("Auto-reveal answers", \.autoReveal)
             settingsToggle("Show progress bars", \.showProgressBars)
             Stepper("Timer multiplier: "
-                    + "\(productivity.settings.timerMultiplier, specifier: "%.1f")×",
+                    + String(format: "%.1f",
+                             productivity.settings.timerMultiplier)
+                    + "\u{00d7}",
                     value: binding(
                         get: { productivity.settings.timerMultiplier },
                         set: { value in
