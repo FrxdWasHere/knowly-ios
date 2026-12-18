@@ -108,14 +108,74 @@ jobs:
           xcodebuild -project Knowly.xcodeproj -scheme Knowly -showBuildSettings \
             | grep -q "IPHONEOS_DEPLOYMENT_TARGET = 16.0"
 
+      # Supabase enablement (Fred, 19 Dec 2026): publishable/anon key
+      # ONLY, injected from repository VARIABLES (not secrets: the
+      # publishable key is a public client key, same one baked into
+      # the web bundle; RLS is the security boundary). Set
+      # SUPABASE_URL + SUPABASE_PUBLISHABLE_KEY under Settings >
+      # Secrets and variables > Actions > Variables, then re-run.
+      # Unset = empty build settings = local-first, cloud off,
+      # exactly as before. Never put a service-role/secret key in
+      # a variable: the app refuses one at startup.
       - name: Build for generic iOS device (unsigned, compile/link check)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
+          # Defense in depth: mask both values in logs even though
+          # the publishable key is public by design.
+          [ -n "$SUPABASE_URL" ] && echo "::add-mask::$SUPABASE_URL"
+          [ -n "$SUPABASE_PUBLISHABLE_KEY" ] && echo "::add-mask::$SUPABASE_PUBLISHABLE_KEY"
+          if [ -n "$SUPABASE_URL" ] && [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::SUPABASE_URL set but SUPABASE_PUBLISHABLE_KEY unset; set both or neither"
+            exit 1
+          fi
+          if [ -z "$SUPABASE_URL" ] && [ -n "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::SUPABASE_PUBLISHABLE_KEY set but SUPABASE_URL unset; set both or neither"
+            exit 1
+          fi
+          if [ -n "$SUPABASE_URL" ]; then
+            # Hard-fail on anything that is not a publishable/anon
+            # key BEFORE it can reach logs or the IPA. The app also
+            # refuses secret keys at startup; this stops disclosure.
+            python3 - <<'PYEOF'
+          import base64, json, os, sys
+          url = os.environ["SUPABASE_URL"]
+          key = os.environ["SUPABASE_PUBLISHABLE_KEY"]
+          if not url.startswith("https://") or ".supabase.co" not in url:
+              print("::error::SUPABASE_URL is not an https supabase.co URL")
+              sys.exit(1)
+          if key.startswith("sb_secret_"):
+              print("::error::secret key refused; use the publishable key")
+              sys.exit(1)
+          if key.startswith("sb_publishable_"):
+              pass
+          elif key.count(".") == 2:
+              payload = key.split(".")[1]
+              payload += "=" * (-len(payload) % 4)
+              try:
+                  role = json.loads(base64.urlsafe_b64decode(payload)).get("role")
+              except Exception:
+                  role = None
+              if role != "anon":
+                  print("::error::JWT key role is not anon; refused")
+                  sys.exit(1)
+          else:
+              print("::error::unrecognized key format; refused")
+              sys.exit(1)
+          print("Supabase: configured via repository variables (values masked)")
+          PYEOF
+          else
+            echo "Supabase: NOT configured (repository variables unset); local-first build"
+          fi
           xcodebuild build \
             -project Knowly.xcodeproj -scheme Knowly \
             -configuration Release \
             -destination "generic/platform=iOS" \
             -derivedDataPath DerivedData \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            SUPABASE_URL="$SUPABASE_URL" \
+            SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
 
       # Unsigned .ipa for Sideloadly (Fred, 18 Dec 2026). This is just a zip
       # of Payload/Knowly.app from the unsigned device build above: no
@@ -126,10 +186,33 @@ jobs:
       # docs/phase1/07-sideloadly-unsigned-ipa.md. Packaging an .ipa in CI
       # still does NOT establish physical-device iOS 16 operation.
       - name: Package unsigned .ipa (Payload/Knowly.app, for Sideloadly)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           APP_PATH="DerivedData/Build/Products/Release-iphoneos/Knowly.app"
           test -d "$APP_PATH"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
+          # Report Supabase config presence only, never the values.
+          SB_URL=$(/usr/libexec/PlistBuddy -c "Print :SUPABASE_URL" "$APP_PATH/Info.plist" 2>/dev/null || echo "")
+          SB_KEY=$(/usr/libexec/PlistBuddy -c "Print :SUPABASE_PUBLISHABLE_KEY" "$APP_PATH/Info.plist" 2>/dev/null || echo "")
+          if [ -n "$SUPABASE_URL" ]; then
+            # Both variables were set (build step enforces pairing):
+            # the IPA must carry exactly those values, compared
+            # without printing them, or CI fails instead of
+            # silently shipping a local-first IPA.
+            if [ "$SB_URL" = "$SUPABASE_URL" ] && [ "$SB_KEY" = "$SUPABASE_PUBLISHABLE_KEY" ]; then
+              echo "IPA Supabase config: PRESENT and verified (account/sync/social enabled)"
+            else
+              echo "::error::IPA Supabase config missing or mismatched despite variables being set"
+              exit 1
+            fi
+          elif [ -z "$SB_URL" ] && [ -z "$SB_KEY" ]; then
+            echo "IPA Supabase config: ABSENT (local-first only)"
+          else
+            echo "::error::IPA carries partial Supabase config"
+            exit 1
+          fi
           /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP_PATH/Info.plist"
           rm -rf Payload Knowly-unsigned.ipa
           mkdir Payload
