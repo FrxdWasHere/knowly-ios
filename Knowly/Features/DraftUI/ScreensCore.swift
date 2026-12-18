@@ -6,7 +6,7 @@ import Charts
 // in docs/phase1/06-ui-draft-implementation.md).
 
 struct LandingView: View {
-    @State private var potato = false
+    @EnvironmentObject private var deviceSettings: DeviceLocalSettings
     var body: some View {
         DraftScreen("Knowly") {
             VStack(alignment: .leading, spacing: 8) {
@@ -30,7 +30,7 @@ struct LandingView: View {
                     }
                 }
             }
-            Toggle(isOn: $potato) {
+            Toggle(isOn: $deviceSettings.potatoMode) {
                 VStack(alignment: .leading) {
                     Text("Potato Mode")
                     Text("Turns off animation and texture on this device.")
@@ -61,7 +61,7 @@ struct SignInView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Email").font(.subheadline.weight(.semibold))
                     TextField("you@example.com", text: $email)
-                        .font(.system(size: 16))
+                        .font(.callout)
                         .textContentType(.emailAddress)
                         .autocapitalization(.none)
                         .frame(minHeight: 44)
@@ -74,7 +74,7 @@ struct SignInView: View {
                             if showPassword { TextField("Password", text: $password) }
                             else { SecureField("Password", text: $password) }
                         }
-                        .font(.system(size: 16))
+                        .font(.callout)
                         .textContentType(.password)
                         Button(showPassword ? "Hide" : "Show") { showPassword.toggle() }
                             .accessibilityLabel(showPassword ? "Hide password" : "Show password")
@@ -115,7 +115,7 @@ struct DashboardView: View {
     private let week: [(String, Int)] = [("Mon", 18), ("Tue", 24), ("Wed", 12),
                                          ("Thu", 30), ("Fri", 22), ("Sat", 36), ("Sun", 0)]
     var body: some View {
-        DraftScreen("Today") {
+        DraftScreen("Home") {
             HeroCard {
                 VStack(alignment: .leading, spacing: 10) {
                     MonoCount(text: "24 due", size: .largeTitle)
@@ -266,7 +266,7 @@ struct QuestionEditorView: View {
             }
             MonoCount(text: "Raw value: \(type.rawValue)", size: .caption)
             TextField("Question prompt", text: $prompt, axis: .vertical)
-                .font(.system(size: 16)).frame(minHeight: 52)
+                .font(.callout).frame(minHeight: 52)
             Text("Type-specific fields, explanation, tutor note, bookmark and suspend toggles render here per type (draft). Options shuffle at study time; the editor stores correct order.")
                 .font(.footnote).foregroundStyle(K.mutedInk.color)
             PrimaryButton(title: "Save")
@@ -297,7 +297,7 @@ struct StudySessionView: View {
             } else {
                 HStack(spacing: 8) {
                     ForEach(["Again", "Hard", "Good", "Easy"], id: \.self) { grade in
-                        Button(grade) { revealed = false; index += 1 }
+                        Button(grade) { revealed = false; index = min(index + 1, 40) }
                             .font(.headline)
                             .frame(maxWidth: .infinity, minHeight: 56)
                             .overlay(RoundedRectangle(cornerRadius: 6).stroke(K.hairline.color))
@@ -324,7 +324,7 @@ struct QuizView: View {
             Text("Demo multiple-choice question. No instant feedback in quiz mode.")
                 .foregroundStyle(K.ink.color)
             ForEach(["Option A", "Option B", "Option C", "Option D"], id: \.self) { option in
-                Button(option) { answered += 1 }
+                Button(option) { answered = min(answered + 1, 30) }
                     .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                     .foregroundStyle(K.ink.color)
             }
@@ -364,7 +364,7 @@ struct ReviewView: View {
             } else if segment == 1 {
                 DraftRow(title: "Mitosis phases (demo)", detail: "3 lapses", systemImage: "exclamationmark.triangle")
             } else {
-                DraftRow(title: "Leech card (demo)", detail: "3 lapses · Suspend / Edit", systemImage: "ant")
+                DraftRow(title: "Leech card (demo)", detail: "3 lapses · Suspend / Edit", systemImage: "exclamationmark.triangle")
                 DraftRow(title: "Suspended (demo)", detail: "Excluded from review · Unsuspend", systemImage: "pause.circle")
             }
             HStack(spacing: 12) {

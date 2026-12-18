@@ -10,7 +10,7 @@ struct ContentBlocksDemo: View {
             SectionHead(title: "Lesson (demo blocks)")
             Text("Markdown renders natively; single line breaks render as line breaks. Math renders to cached images, never a WebView.")
                 .foregroundStyle(K.ink.color)
-            DraftRow(title: "Timeline", detail: "Dated nodes on a rail", systemImage: "timeline.selection")
+            DraftRow(title: "Timeline", detail: "Dated nodes on a rail", systemImage: "list.bullet")
             VStack(alignment: .leading, spacing: 8) {
                 Text("Worked problem").font(.headline)
                 Text("Step 1: factor by grouping. (demo)")
@@ -19,7 +19,7 @@ struct ContentBlocksDemo: View {
                     .frame(minHeight: 44)
             }.foregroundStyle(K.ink.color)
             DraftRow(title: "Comparison table", detail: "Hide/reveal cells · Reveal all", systemImage: "tablecells")
-            DraftRow(title: "Flowchart", detail: "Canvas + Read as steps", systemImage: "flowchart")
+            DraftRow(title: "Flowchart", detail: "Canvas + Read as steps", systemImage: "arrow.triangle.branch")
             Chart([("A", 4), ("B", 7), ("C", 5)], id: \.0) { item in
                 BarMark(x: .value("Category", item.0), y: .value("Value", item.1))
                     .foregroundStyle(K.grape.color)
@@ -27,7 +27,7 @@ struct ContentBlocksDemo: View {
             .frame(height: 110)
             .accessibilityLabel("Demo chart with data table alternative")
             DraftRow(title: "Reading passage", detail: "Highlighted spans · Highlights toggle", systemImage: "text.book.closed")
-            DraftRow(title: "Vocabulary bank", detail: "Tap term to reveal definition", systemImage: "character.book.closed")
+            DraftRow(title: "Vocabulary bank", detail: "Tap term to reveal definition", systemImage: "text.book.closed")
             VStack(alignment: .leading, spacing: 4) {
                 Text("Formula").font(.headline)
                 MonoCount(text: "x = (-b ± √(b² - 4ac)) / 2a", size: .title3)
@@ -100,7 +100,7 @@ struct CheatSheetsView: View {
                             Text("Dense one-page reference (demo). Light paper in both modes.")
                                 .font(.caption)
                             Spacer()
-                            MonoCount(text: "2 pages", size: .caption)
+                            Text("2 pages").font(.caption.monospaced()).foregroundStyle(K.paperMuted.color)
                         }
                         .padding(12)
                         .frame(height: 220)
@@ -122,7 +122,7 @@ struct NotebooksView: View {
         DraftScreen("Notebooks") {
             NavigationLink { NotebookCanvasView() } label: {
                 DraftRow(title: "Biology notes (demo)", detail: "Sections · pages in sortIndex order",
-                         systemImage: "notebook")
+                         systemImage: "book.closed")
             }
             DraftRow(title: "Math scratch (demo)", detail: "PDF annotation overlay", systemImage: "pencil.and.outline")
             Text("Page order: explicit sortIndex seeded from pageIds (Option A). createdAt is historical metadata only.")
@@ -194,14 +194,14 @@ struct PromptForgeView: View {
             }
             .pickerStyle(.segmented).frame(minHeight: 44)
             SectionHead(title: "1 · Describe")
-            TextField("Topic", text: $topic).font(.system(size: 16)).frame(minHeight: 44)
+            TextField("Topic", text: $topic).font(.callout).frame(minHeight: 44)
             SectionHead(title: "2 · Copy prompt")
             Text("Prompt preview (mono, from existing web templates — not rewritten).")
                 .font(.footnote.monospaced()).foregroundStyle(K.mutedInk.color)
             PrimaryButton(title: "Copy prompt")
             SectionHead(title: "3 · Paste JSON")
             TextEditor(text: $json)
-                .font(.system(size: 16).monospaced())
+                .font(.callout.monospaced())
                 .frame(height: 120)
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(K.hairline.color))
                 .accessibilityLabel("Paste JSON from your LLM")
@@ -242,7 +242,7 @@ struct PrintStudioView: View {
                         }
                         .font(.caption)
                     }
-                    MonoCount(text: "Page 1 / 8", size: .caption)
+                    Text("Page 1 / 8").font(.caption.monospaced()).foregroundStyle(K.paperMuted.color)
                 }
                 .padding(16)
             }
@@ -315,9 +315,14 @@ struct ProgressDetailView: View {
 }
 
 struct SocialView: View {
-    @State private var segment = 0
+    var title: String = "Social"
+    @State private var segment: Int
+    init(title: String = "Social", initialSegment: Int = 0) {
+        self.title = title
+        _segment = State(initialValue: initialSegment)
+    }
     var body: some View {
-        DraftScreen("Social") {
+        DraftScreen(title) {
             ErrorBanner(message: "Social features need an account. Studying doesn't.",
                         actionTitle: "Sign in")
             Picker("Section", selection: $segment) {
@@ -370,7 +375,7 @@ struct ChatThreadView: View {
                 Button {} label: { Image(systemName: "paperclip") }
                     .frame(minWidth: 44, minHeight: 44)
                     .accessibilityLabel("Attach photo, file, or deck link")
-                TextField("Message", text: $draft).font(.system(size: 16)).frame(minHeight: 44)
+                TextField("Message", text: $draft).font(.callout).frame(minHeight: 44)
                 Button("Send") {}.frame(minHeight: 44)
             }
             .foregroundStyle(K.ink.color)
@@ -379,7 +384,7 @@ struct ChatThreadView: View {
 }
 
 struct SettingsView: View {
-    @State private var potato = false
+    @EnvironmentObject private var deviceSettings: DeviceLocalSettings
     @State private var newCards = 20
     var body: some View {
         DraftScreen("Settings") {
@@ -387,7 +392,7 @@ struct SettingsView: View {
             DraftRow(title: "Showing: device theme wins", detail: "Imports and sync never change it",
                      systemImage: "circle.lefthalf.filled")
             SectionHead(title: "Potato Mode")
-            Toggle(isOn: $potato) {
+            Toggle(isOn: $deviceSettings.potatoMode) {
                 VStack(alignment: .leading) {
                     Text("Potato Mode")
                     Text("Turns off animation and texture on this device. Never synced or backed up. This device only.")
@@ -397,7 +402,7 @@ struct SettingsView: View {
             .frame(minHeight: 56)
             SectionHead(title: "Accessibility")
             DraftRow(title: "Reduce Motion / Increase Contrast / text size",
-                     detail: "Follows iOS Settings", systemImage: "accessibility")
+                     detail: "Follows iOS Settings", systemImage: "person.crop.circle")
             SectionHead(title: "Study configuration")
             Stepper("New cards per day: \(newCards)", value: $newCards, in: 0...100)
                 .frame(minHeight: 44)
@@ -430,20 +435,26 @@ struct FocusTimerView: View {
     @State private var running = false
     @State private var keepScreenOn = false
     @State private var notify = false
+    @State private var secondsLeft = 25 * 60
+    private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     var body: some View {
         DraftScreen("Focus timer") {
             DraftRow(title: "Studying: Biology 101 (demo)", detail: "Choose a deck or none",
                      systemImage: "rectangle.stack")
-            MonoCount(text: "\(minutes):00", size: .largeTitle)
+            MonoCount(text: String(format: "%d:%02d", secondsLeft / 60, secondsLeft % 60), size: .largeTitle)
                 .accessibilityLabel("\(minutes) minutes remaining")
             ProgressRule(fraction: running ? 0.4 : 0)
             Stepper("Length: \(minutes) min", value: $minutes, in: 5...120, step: 5)
                 .frame(minHeight: 44)
-            PrimaryButton(title: running ? "Pause" : "Start") { running.toggle() }
+            PrimaryButton(title: running ? "Pause" : "Start") { if !running { secondsLeft = minutes * 60 }; running.toggle() }
             SecondaryButton(title: "Reset") { running = false }
             Toggle("Keep screen on", isOn: $keepScreenOn).frame(minHeight: 44)
             Toggle("Notify me when done", isOn: $notify).frame(minHeight: 44)
             Text("Counts to an end date, so backgrounding does not stretch it.")
+                .onReceive(ticker) { _ in
+                    if running, secondsLeft > 0 { secondsLeft -= 1 }
+                    if secondsLeft == 0 { running = false }
+                }
                 .font(.footnote).foregroundStyle(K.mutedInk.color)
         }
     }

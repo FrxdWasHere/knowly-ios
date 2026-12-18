@@ -7,7 +7,7 @@ typealias K = DesignTokens.ColorToken
 struct DemoBanner: View {
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "testtube.2")
+            Image(systemName: "info.circle")
             Text("Demo data — draft UI, not your library")
                 .font(.footnote.weight(.semibold))
             Spacer()
@@ -60,7 +60,6 @@ struct ErrorBanner: View {
             Spacer()
         }
         .foregroundStyle(K.ink.color)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -205,13 +204,13 @@ struct DraftRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: systemImage).foregroundStyle(K.coralInk.color)
-                .frame(width: 28)
+                .frame(width: 28).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body).foregroundStyle(K.ink.color)
                 MonoCount(text: detail, size: .footnote)
             }
             Spacer()
-            Image(systemName: "chevron.right").foregroundStyle(K.mutedInk.color)
+            Image(systemName: "chevron.right").foregroundStyle(K.mutedInk.color).accessibilityHidden(true)
         }
         .frame(minHeight: 56)
         .contentShape(Rectangle())

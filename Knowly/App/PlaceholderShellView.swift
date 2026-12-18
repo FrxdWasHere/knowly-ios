@@ -29,9 +29,9 @@ struct MoreGroup: Identifiable {
 enum ShellConfiguration {
     static let tabs: [ShellTab] = [
         ShellTab(id: "dashboard", title: "Home", systemImage: "house"),
-        ShellTab(id: "daily-review", title: "Review", systemImage: "rectangle.stack"),
+        ShellTab(id: "daily-review", title: "Review", systemImage: "rectangle.stack", badge: 24),
         ShellTab(id: "deck-library", title: "Library", systemImage: "books.vertical"),
-        ShellTab(id: "chat", title: "Chat", systemImage: "message"),
+        ShellTab(id: "chat", title: "Chat", systemImage: "message", badge: 1),
     ]
 
     static let moreGroups: [MoreGroup] = [
@@ -61,11 +61,12 @@ struct AppShellView: View {
         switch id {
         case "daily-review": ReviewView()
         case "deck-library": LibraryView()
-        case "chat": SocialView()
+        case "chat": SocialView(title: "Chat", initialSegment: 1)
         default: DashboardView()
         }
     }
     @State private var showingMore = false
+    @State private var previousTab = "dashboard"
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -90,7 +91,9 @@ struct AppShellView: View {
         .onChange(of: selectedTab) { newValue in
             if newValue == "more" {
                 showingMore = true
-                selectedTab = "dashboard"
+                selectedTab = previousTab
+            } else {
+                previousTab = newValue
             }
         }
         .sheet(isPresented: $showingMore) {
@@ -106,7 +109,9 @@ struct MoreSheetView: View {
         case "courses": CourseReaderView()
         case "modules": ModuleReaderView()
         case "notebooks": NotebooksView()
-        case "friends", "chat-more", "study-rooms": SocialView()
+        case "friends": SocialView(title: "Friends", initialSegment: 1)
+        case "chat-more": SocialView(title: "Chat", initialSegment: 1)
+        case "study-rooms": SocialView(title: "Study Rooms", initialSegment: 2)
         case "profile": SignInView()
         case "settings": SettingsView()
         case "achievements": ProgressDetailView(name: "Achievements")
