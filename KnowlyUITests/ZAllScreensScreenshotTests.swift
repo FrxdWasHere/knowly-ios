@@ -460,7 +460,7 @@ final class ZAllScreensScreenshotTests: XCTestCase {
         shot(app, "all-105-settings-study")
         let backup = app.buttons["settings.backup"].firstMatch
         var swipes = 0
-        while !(backup.exists && backup.isHittable) && swipes < 4 {
+        while !(backup.exists && backup.isHittable) && swipes < 12 {
             app.swipeUp()
             swipes += 1
         }

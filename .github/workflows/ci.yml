@@ -203,6 +203,21 @@ jobs:
             -resultBundlePath UIResults.xcresult \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Print UI test failure summary (annotations)
+        if: failure()
+        run: |
+          xcrun xcresulttool get test-results summary --path UIResults.xcresult > /tmp/ui-summary.json || true
+          python3 - <<'PYEOF'
+          import json
+          try:
+              data = json.load(open("/tmp/ui-summary.json"))
+          except Exception as exc:
+              print(f"::error::no ui summary: {exc}"); raise SystemExit
+          print("::error::" + json.dumps({k: data.get(k) for k in ("totalTestCount","passedTests","failedTests","skippedTests","expectedFailures")}))
+          for failure in data.get("testFailures", []):
+              print("::error::" + json.dumps(failure)[:1500])
+          PYEOF
+
       - name: Export screenshots from UI test results
         if: always()
         run: |

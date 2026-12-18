@@ -72,10 +72,14 @@ final class ShellScreenshotTests: XCTestCase {
         // Identifier, not text: the section heading shares the title and
         // tapping it goes nowhere (Phase 2 screenshot failure).
         let backup = app.buttons["settings.backup"].firstMatch
-        if !backup.waitForExistence(timeout: 3) {
+        // LazyVStack (Phase 8): below-fold rows do not exist until
+        // scrolled near, so scroll-search instead of one swipe.
+        var swipes = 0
+        while !(backup.exists && backup.isHittable) && swipes < 12 {
             app.swipeUp()
+            swipes += 1
         }
-        XCTAssertTrue(backup.waitForExistence(timeout: 5))
+        XCTAssertTrue(backup.exists && backup.isHittable)
         backup.tap()
         XCTAssertTrue(app.navigationBars["Backup and restore"].waitForExistence(timeout: 5))
         screenshot(app, name: "07-backup-settings")

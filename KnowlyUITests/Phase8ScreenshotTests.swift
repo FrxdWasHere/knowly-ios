@@ -77,7 +77,7 @@ final class Phase8ScreenshotTests: XCTestCase {
         openMore(app, "Settings")
         let row = app.buttons[identifier].firstMatch
         var swipes = 0
-        while !(row.exists && row.isHittable) && swipes < 8 {
+        while !(row.exists && row.isHittable) && swipes < 16 {
             app.swipeUp()
             swipes += 1
         }
@@ -106,7 +106,7 @@ final class Phase8ScreenshotTests: XCTestCase {
             .firstMatch
         var swipes = 0
         while !(readiness.exists && readiness.isHittable)
-                && swipes < 8 {
+                && swipes < 16 {
             app.swipeUp()
             swipes += 1
         }
