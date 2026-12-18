@@ -40,6 +40,16 @@ enum ShellConfiguration {
             MoreDestination(id: "modules", title: "Modules", systemImage: "square.grid.2x2"),
             MoreDestination(id: "cheat-sheets", title: "Cheat Sheets", systemImage: "doc.text"),
             MoreDestination(id: "notebooks", title: "Notebooks", systemImage: "notebook"),
+            MoreDestination(id: "progress", title: "Progress", systemImage: "chart.bar"),
+            MoreDestination(id: "prompt-forge", title: "Prompt Forge", systemImage: "sparkles"),
+            MoreDestination(id: "print-studio", title: "Print Studio", systemImage: "printer"),
+            MoreDestination(id: "focus", title: "Focus Timer", systemImage: "timer"),
+            MoreDestination(id: "journal", title: "Journal", systemImage: "book.closed"),
+            MoreDestination(id: "timetable", title: "Timetable", systemImage: "calendar"),
+            MoreDestination(id: "goals", title: "Goals", systemImage: "target"),
+            MoreDestination(id: "gradebook", title: "Gradebook", systemImage: "graduationcap"),
+            MoreDestination(id: "question-bank", title: "Question Bank", systemImage: "tray.full"),
+            MoreDestination(id: "bookmarks", title: "Bookmarks", systemImage: "bookmark"),
         ]),
         MoreGroup(id: "social", title: "Social", destinations: [
             MoreDestination(id: "friends", title: "Friends", systemImage: "person.2"),
@@ -58,6 +68,7 @@ struct AppShellView: View {
     @EnvironmentObject private var learning: LearningStore
     @EnvironmentObject private var courses: CourseStore
     @EnvironmentObject private var notebooks: NotebookStore
+    @EnvironmentObject private var productivity: ProductivityStore
     @State private var selectedTab = "dashboard"
 
     @ViewBuilder
@@ -112,6 +123,8 @@ struct AppShellView: View {
             await learning.loadIfNeeded()
             await courses.loadIfNeeded()
             await notebooks.loadIfNeeded()
+            await productivity.loadIfNeeded()
+            await productivity.seedDemoIfRequested(decks: learning.decks)
         }
     }
 }
@@ -124,12 +137,22 @@ struct MoreSheetView: View {
         case "modules": ModuleListView()
         case "cheat-sheets": CheatSheetsView()
         case "notebooks": NotebooksView()
+        case "progress": ProgressHomeView()
+        case "prompt-forge": PromptForgeView()
+        case "print-studio": PrintStudioView()
+        case "focus": FocusTimerView()
+        case "journal": JournalView()
+        case "timetable": TimetableView()
+        case "goals": GoalsView()
+        case "gradebook": GradebookView()
+        case "question-bank": QuestionBankView()
+        case "bookmarks": BookmarksHubView()
         case "friends": SocialView(title: "Friends", initialSegment: 1)
         case "chat-more": SocialView(title: "Chat", initialSegment: 1)
         case "study-rooms": SocialView(title: "Study Rooms", initialSegment: 2)
         case "profile": SignInView()
         case "settings": SettingsView()
-        case "achievements": ProgressDetailView(name: "Achievements")
+        case "achievements": AchievementsView()
         default: DashboardView()
         }
     }

@@ -254,10 +254,12 @@ struct ReviewView: View {
     }
 }
 
-// MARK: - Home dashboard (real counts; progress/XP detail is Phase 6)
+// MARK: - Home dashboard (Phase 6: real progress/analytics)
 
 struct DashboardView: View {
     @EnvironmentObject private var learning: LearningStore
+    @EnvironmentObject private var productivity: ProductivityStore
+    @EnvironmentObject private var courses: CourseStore
     @State private var launch: StudyLaunch?
     @State private var showingCram = false
 
@@ -266,37 +268,76 @@ struct DashboardView: View {
             decks: learning.decks, now: LearningStore.nowMs,
             cap: learning.srsConfig.dailyNewCardCap)
     }
+    private var level: Gamification.LevelInfo {
+        Gamification.levelFromXp(productivity.progress.xp)
+    }
+    private var nextClass: (slot: TimetableSlotModel, isNow: Bool)? {
+        let calendar = Calendar.current
+        let now = Date()
+        return Timetable.currentSlot(
+            productivity.timetable,
+            day: Timetable.mondayIndex(for: now),
+            minutes: calendar.component(.hour, from: now) * 60
+                + calendar.component(.minute, from: now))
+    }
 
     var body: some View {
         LearningScreen("Home") {
             HeroCard {
                 VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Level \(level.level)")
+                            .font(DesignTokens.Typography.display(
+                                28, relativeTo: .title))
+                            .foregroundStyle(K.ink.color)
+                        Spacer()
+                        MonoCount(text: "STREAK "
+                                  + "\(productivity.progress.streak)")
+                    }
+                    MonoCount(text: "\(level.intoLevel) / "
+                              + "\(level.needed) XP · today "
+                              + "\(productivity.todayCount)/"
+                              + "\(productivity.settings.dailyGoal)")
+                    ProgressRule(fraction: level.pct / 100)
                     if learning.decks.isEmpty && !learning.isLoading {
                         Text("Nothing to review yet. Create a deck in "
                              + "Library, or import a backup.")
                             .foregroundStyle(K.ink.color)
                     } else if queue.queue.isEmpty {
-                        MonoCount(text: "0 due", size: .largeTitle)
                         Text("All caught up. Nothing is due today.")
                             .foregroundStyle(K.ink.color)
                         SecondaryButton(title: "Cram mode") {
                             showingCram = true
                         }
                     } else {
-                        MonoCount(text: "\(queue.queue.count) due",
-                                  size: .largeTitle)
-                        Text("\(queue.overdueReviews) overdue · "
+                        Text("\(queue.queue.count) due · "
+                             + "\(queue.overdueReviews) overdue · "
                              + "\(queue.newIncluded) new")
                             .foregroundStyle(K.ink.color)
                         PrimaryButton(title: "Start review") {
-                            launch = StudyLaunch(title: "Daily Review",
-                                                 items: queue.queue,
-                                                 mode: .study)
+                            launch = StudyLaunch(
+                                title: "Daily Review",
+                                items: queue.queue, mode: .study)
                         }
                     }
                 }
             }
             .accessibilityElement(children: .contain)
+
+            if let nextClass {
+                NavigationLink { TimetableView() } label: {
+                    DraftRow(
+                        title: "\(nextClass.isNow ? "Now" : "Next"): "
+                            + nextClass.slot.title,
+                        detail: "\(Timetable.dayNames[nextClass.slot.day])"
+                            + " · "
+                            + "\(Timetable.prettyTime(nextClass.slot.start))"
+                            + "–"
+                            + "\(Timetable.prettyTime(nextClass.slot.end))",
+                        systemImage: "calendar")
+                }
+                .buttonStyle(.plain)
+            }
 
             let recent = learning.decks
                 .sorted { ($0.lastStudiedAt ?? $0.createdAt)
@@ -320,7 +361,22 @@ struct DashboardView: View {
                 }
             }
 
-            let weak = SrsEngine.collectWeak(decks: learning.decks, limit: 3)
+            if !courses.courses.isEmpty {
+                SectionHead(title: "Courses")
+                ForEach(Array(courses.courses.prefix(3))) { course in
+                    NavigationLink { CourseListView() } label: {
+                        DraftRow(
+                            title: course.title,
+                            detail: "\(course.allLessons.count) lessons"
+                                + " · \(course.questionCount) questions",
+                            systemImage: "graduationcap")
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            let weak = SrsEngine.collectWeak(decks: learning.decks,
+                                             limit: 3)
             if !weak.isEmpty {
                 SectionHead(title: "Weak spots")
                 ForEach(weak) { item in
@@ -330,14 +386,43 @@ struct DashboardView: View {
                 }
             }
 
+            SectionHead(title: "Today")
+            NavigationLink { ProgressHomeView() } label: {
+                DraftRow(title: "Progress",
+                         detail: "Analytics · achievements · history",
+                         systemImage: "chart.bar")
+            }
+            .buttonStyle(.plain)
             NavigationLink { FocusTimerView() } label: {
-                DraftRow(title: "Focus timer", detail: "25 min",
+                DraftRow(title: "Focus timer", detail: "25 min rounds",
                          systemImage: "timer")
             }
-            NavigationLink("Landing / onboarding draft") { LandingView() }
-                .frame(minHeight: 44)
+            .buttonStyle(.plain)
+            NavigationLink { JournalView() } label: {
+                DraftRow(title: "Journal and mood",
+                         detail: "\(productivity.journal.count) entries",
+                         systemImage: "book.closed")
+            }
+            .buttonStyle(.plain)
+            NavigationLink { PromptForgeView() } label: {
+                DraftRow(title: "Prompt Forge",
+                         detail: "Make decks with your own LLM",
+                         systemImage: "sparkles")
+            }
+            .buttonStyle(.plain)
+            NavigationLink { PrintStudioView() } label: {
+                DraftRow(title: "Print studio",
+                         detail: "Flashcards · exams · cheat sheets",
+                         systemImage: "printer")
+            }
+            .buttonStyle(.plain)
         }
-        .task { await learning.loadIfNeeded() }
+        .task {
+            await learning.loadIfNeeded()
+            await productivity.loadIfNeeded()
+            await courses.loadIfNeeded()
+            await productivity.seedDemoIfRequested(decks: learning.decks)
+        }
         .fullScreenCover(item: $launch) { item in
             StudySessionView(launch: item)
         }

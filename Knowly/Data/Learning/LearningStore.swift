@@ -286,12 +286,13 @@ final class LearningStore: ObservableObject {
         var residual = try await store.libraryState()
         residual.set("savedQuizSessions",
                      .array(savedQuizzes.map(\.payload)))
-        if let settings = libraryState["settings"] {
-            residual.set("settings", settings)
-        }
-        if let results = libraryState["quizResults"] {
-            residual.set("quizResults", results)
-        }
+        // Phase 6: settings/results/progress belong to
+        // ProductivityStore; only the SRS config inside settings is
+        // ours, merged into the FRESH settings object so a stale
+        // copy can never clobber Phase 6 edits.
+        var settings = residual["settings"] ?? .object([:])
+        settings.set("srs", .encoding(srsConfig))
+        residual.set("settings", settings)
         libraryState = residual
         try await store.saveLibraryState(residual)
     }
@@ -314,12 +315,92 @@ final class LearningStore: ObservableObject {
 
     func finishQuiz(sessionID: String, result: JSONValue) async {
         savedQuizzes.removeAll { $0.id == sessionID }
-        var results = libraryState["quizResults"]?.arrayValue ?? []
-        results.append(result)
-        libraryState.set("quizResults", .array(results))
-        do { try await persistLibraryState() } catch {
+        do {
+            // Web key is `results` (newest first, cap 50); Phase 3
+            // wrote `quizResults`. Write both, deduped by id.
+            var residual = try await store.libraryState()
+            var seen = Set<String>()
+            var results = ([result]
+                           + (residual["results"]?.arrayValue ?? [])
+                           + (residual["quizResults"]?.arrayValue ?? []))
+                .filter {
+                    seen.insert($0["id"]?.stringValue ?? "").inserted
+                }
+            results = Array(results.prefix(Gamification.resultsLimit))
+            residual.set("results", .array(results))
+            residual.set("quizResults", .array(results))
+            residual.set("savedQuizSessions",
+                         .array(savedQuizzes.map(\.payload)))
+            libraryState = residual
+            try await store.saveLibraryState(residual)
+        } catch {
             errorMessage = "Your quiz result couldn't be saved to history."
         }
+    }
+
+    // MARK: Deck import (Prompt Forge / bulk, Phase 6)
+
+    struct DeckImportOutcome {
+        var errors: [String] = []
+        var warnings: [String] = []
+        var deck: DeckModel?
+        var ok: Bool { errors.isEmpty }
+    }
+
+    /// Validate + import a deck (or bare question pack) from pasted
+    /// or file JSON. Fresh deck/question ids on every import, so
+    /// re-importing never overwrites the original (web bulk rule).
+    /// A learning path is generated when the JSON carries none.
+    func importDeck(json: String) async -> DeckImportOutcome {
+        var outcome = DeckImportOutcome()
+        let validation = SchemaValidation.validateDeckJSON(json)
+        outcome.errors = validation.errors
+        outcome.warnings = validation.warnings
+        guard validation.ok,
+              let parsed = try? JSONValue.parse(Data(json.utf8))
+        else { return outcome }
+        var data = parsed["deck"] ?? parsed
+        if let array = data.arrayValue {
+            data = .object(["title": .string("Imported Deck"),
+                            "subject": .string("General"),
+                            "questions": .array(array)])
+        }
+        var buildOutcome = CourseStore.ImportOutcome()
+        guard let questions = CourseStore.buildQuestions(
+            data["questions"]?.arrayValue ?? [], label: "questions",
+            outcome: &buildOutcome) else {
+            outcome.errors = buildOutcome.errors
+            outcome.warnings += buildOutcome.warnings
+            return outcome
+        }
+        outcome.warnings += buildOutcome.warnings
+        let now = Self.nowMs
+        var deck = DeckModel.new(
+            title: data["title"]?.stringValue ?? "Imported Deck",
+            subject: data["subject"]?.stringValue ?? "General",
+            tags: data["tags"]?.stringArray ?? [], now: now)
+        if let description = data["description"]?.stringValue {
+            deck.set("description", .string(description))
+        }
+        if let color = CourseStore.safeColor(
+            data["color"]?.stringValue) {
+            deck.set("color", .string(color))
+        }
+        // Fresh question ids: imported copies never collide with
+        // the source deck's SRS/bookmarks.
+        let freshQuestions = questions.map { question -> JSONValue in
+            var copy = question
+            copy.set("id", .string(UUID().uuidString))
+            return copy
+        }
+        deck.set("questions", .array(freshQuestions))
+        deck.sortIndex = (decks.map(\.sortIndex).max() ?? -1) + 1
+        await persist(deck)
+        if data["learningPath"] == nil {
+            await generateLearningPath(deckID: deck.id)
+        }
+        outcome.deck = self.deck(id: deck.id)
+        return outcome
     }
 
     func setDailyNewCardCap(_ cap: Int) async {

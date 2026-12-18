@@ -17,6 +17,21 @@ struct KnowlyApp: App {
         }
     }
 
+    /// Device override wins; otherwise the account theme
+    /// (light/dark/system). Imports never change the device value.
+    private var colorScheme: ColorScheme? {
+        switch deviceSettings.themeOverride {
+        case .light: return .light
+        case .dark: return .dark
+        case .account:
+            switch environment.productivityStore.settings.theme {
+            case "dark": return .dark
+            case "system": return nil
+            default: return .light
+            }
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             AppShellView()
@@ -24,7 +39,9 @@ struct KnowlyApp: App {
                 .environmentObject(environment.learningStore)
                 .environmentObject(environment.courseStore)
                 .environmentObject(environment.notebookStore)
+                .environmentObject(environment.productivityStore)
                 .environmentObject(deviceSettings)
+                .preferredColorScheme(colorScheme)
         }
     }
 }

@@ -204,6 +204,43 @@ final class CoreDataLibraryStore {
             try context.save()
         }
     }
+    /// CloudLocalContent (restore points + module print pages),
+    /// Phase 6 restore-points UI. Read/write only this column;
+    /// state/avatar/wallpaper are preserved.
+    func localContent() async throws -> JSONValue {
+        let context = persistence.newBackgroundContext()
+        return try await context.perform {
+            let request = NSFetchRequest<NSManagedObject>(
+                entityName: "LibraryStateEntity")
+            request.fetchLimit = 1
+            guard let object = try context.fetch(request).first,
+                  let data = object.value(forKey: "localContentJSON")
+                    as? Data,
+                  let local = try? JSONValue.parse(data) else {
+                return .object(["restorePoints": .array([]),
+                                "modulePrintPages": .object([:])])
+            }
+            return local
+        }
+    }
+
+    func saveLocalContent(_ local: JSONValue) async throws {
+        let context = persistence.newBackgroundContext()
+        try await context.perform {
+            let request = NSFetchRequest<NSManagedObject>(
+                entityName: "LibraryStateEntity")
+            request.fetchLimit = 1
+            let object = try context.fetch(request).first
+                ?? NSEntityDescription.insertNewObject(
+                    forEntityName: "LibraryStateEntity", into: context)
+            object.setValue("library", forKey: "id")
+            object.setValue(try local.serializedData(),
+                            forKey: "localContentJSON")
+            object.setValue(Date(), forKey: "updatedAt")
+            try context.save()
+        }
+    }
+
     func deleteCourse(id: String) async throws { try await delete(entity: "CourseEntity", id: id) }
     func deleteModule(id: String) async throws { try await delete(entity: "ModuleEntity", id: id) }
     func deleteCheatSheet(id: String) async throws { try await delete(entity: "CheatSheetEntity", id: id) }

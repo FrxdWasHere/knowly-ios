@@ -23,6 +23,13 @@ No analytics, tracking, ads, subscriptions, or in-app AI service.
   audio record/playback/manual transcript, search + study text,
   bundle round-trip, file-backed media. See docs/phase5/.
   Plan and decision docs in `docs/phase1/`.
+- Phase 6 productivity/print/export: `phase6-productivity-print`
+  branch / PR, stacked on Phase 5, open. Dashboard/analytics,
+  XP/levels/streaks/achievements (web formulas), Focus Timer,
+  journal, timetable, goals, gradebook, question bank, bookmarks,
+  settings, restore points, Prompt Forge + bulk import, Print
+  Studio (duplex flashcards, exam, cheat sheet, course, module),
+  vector PDF + DOCX export. See docs/phase6/.
 - Navigation Option C and notebook page ordering Option A approved
   18 Dec 2026 (docs/phase1/02 and 03).
 - CI compiles for iOS 16 and tests on an iOS 18.6 simulator. That does

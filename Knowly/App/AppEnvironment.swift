@@ -21,6 +21,9 @@ final class AppEnvironment: ObservableObject {
     /// Phase 5 notebooks/media over the same payload repositories;
     /// media bytes are managed files via the Phase 2 file service.
     let notebookStore: NotebookStore
+    /// Phase 6 productivity: progress/XP/streaks, history, journal,
+    /// timetable, settings over the AppState residual.
+    let productivityStore: ProductivityStore
 
     init(persistence: PersistenceController = .shared, log: AppLog = AppLog()) {
         self.persistence = persistence
@@ -34,5 +37,6 @@ final class AppEnvironment: ObservableObject {
         learningStore = LearningStore(store: store)
         courseStore = CourseStore(store: store)
         notebookStore = NotebookStore(store: store, files: files)
+        productivityStore = ProductivityStore(store: store)
     }
 }
