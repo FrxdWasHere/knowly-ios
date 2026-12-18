@@ -105,7 +105,9 @@ struct ProgressRule: View {
             }
         }
         .frame(height: 3)
-        .accessibilityValue("\(Int(fraction * 100)) percent")
+        // Same clamp as the bar width, so VoiceOver can never announce
+        // an out-of-range percent a caller computed.
+        .accessibilityValue("\(Int(min(max(fraction, 0), 1) * 100)) percent")
     }
 }
 

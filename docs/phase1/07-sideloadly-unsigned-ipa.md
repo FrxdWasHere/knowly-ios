@@ -55,10 +55,21 @@ from branches, so the artifact name alone does not prove the .ipa came
 from a revision Fred approved. Before signing — on first install and
 on every 7-day refresh — verify the exact GitHub Actions run the
 artifact came from: a green (successful) run on `main` at the exact
-approved/merged commit SHA, or a PR head Fred explicitly named.
-Note the run ID/date with the download; discard PR, branch, stale,
-or failed-run artifacts (the .ipa is uploaded before tests run, so a
-red run can still leave a signable artifact). Do not sign
+approved/merged commit SHA. The one PR exception: a PR head Fred
+explicitly named, built by a manually dispatched (`workflow_dispatch`)
+run on that PR branch whose provenance summary shows that exact head
+SHA, green, with the summary's SHA-256 matching the downloaded .ipa.
+Dispatch builds the branch tip at dispatch time, so if the branch
+moved after Fred named the SHA the summary will not match: discard,
+do not rationalize. (Dispatch needs a same-repo branch; a fork PR
+cannot use this exception.) An ordinary `pull_request` run does not qualify: CI checks
+out GitHub's synthetic merge revision, so its summary SHA is the merge
+commit (base-branch changes included), not the PR head Fred named —
+that artifact is acceptable only if Fred explicitly approves that
+exact merge SHA after checking which base and head it combines.
+Note the run ID/date with the download; discard every other PR,
+branch, stale, or failed-run artifact (the .ipa is uploaded before
+tests run, so a red run can still leave a signable artifact). Do not sign
 or install an .ipa from an untrusted or unreviewed PR run: whoever
 controls that code would control what runs on the phone under the
 locally provisioned app identity. Signing/installation itself stays

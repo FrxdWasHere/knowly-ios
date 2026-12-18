@@ -440,6 +440,11 @@ struct FocusTimerView: View {
     @State private var keepScreenOn = false
     @State private var notify = false
     @State private var secondsLeft = 25 * 60
+    /// Duration of the current session, captured when the session is
+    /// (re)started or Reset. Progress divides by this, not by the
+    /// editable Length, so shortening Length mid-run cannot push the
+    /// fraction (or its accessibility percent) negative.
+    @State private var sessionSeconds = 25 * 60
     /// End date while running; remaining time is derived from it so
     /// backgrounding / missed ticks do not stretch the session.
     @State private var endDate: Date? = nil
@@ -459,12 +464,15 @@ struct FocusTimerView: View {
                      systemImage: "rectangle.stack")
             MonoCount(text: String(format: "%d:%02d", secondsLeft / 60, secondsLeft % 60), size: .largeTitle)
                 .accessibilityLabel("\(secondsLeft / 60) minutes \(secondsLeft % 60) seconds remaining")
-            ProgressRule(fraction: minutes > 0
-                         ? 1 - Double(secondsLeft) / Double(minutes * 60) : 0)
+            ProgressRule(fraction: sessionSeconds > 0
+                         ? 1 - Double(secondsLeft) / Double(sessionSeconds) : 0)
             Stepper("Length: \(minutes) min", value: $minutes, in: 5...120, step: 5)
                 .frame(minHeight: 44)
                 .onChange(of: minutes) { newValue in
-                    if !running { secondsLeft = newValue * 60 }
+                    if !running {
+                        secondsLeft = newValue * 60
+                        sessionSeconds = newValue * 60
+                    }
                 }
             PrimaryButton(title: running ? "Pause" : "Start") {
                 if running {
@@ -472,7 +480,10 @@ struct FocusTimerView: View {
                     endDate = nil
                     running = false
                 } else {
-                    if secondsLeft <= 0 { secondsLeft = minutes * 60 }
+                    if secondsLeft <= 0 {
+                        secondsLeft = minutes * 60
+                        sessionSeconds = minutes * 60
+                    }
                     endDate = Date().addingTimeInterval(TimeInterval(secondsLeft))
                     running = true
                 }
@@ -481,6 +492,7 @@ struct FocusTimerView: View {
                 running = false
                 endDate = nil
                 secondsLeft = minutes * 60
+                sessionSeconds = minutes * 60
             }
             Toggle("Keep screen on", isOn: $keepScreenOn).frame(minHeight: 44)
             Toggle("Notify me when done", isOn: $notify).frame(minHeight: 44)
