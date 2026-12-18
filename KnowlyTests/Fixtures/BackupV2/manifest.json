@@ -37,8 +37,8 @@
       "file": "derived/f09-unknown-fields.knowly-backup.json",
       "class": "B",
       "expectedParse": "ok",
-      "sha256": "456a4710b09e0a29eb2a1a53bea1545cbe9f8719f51c283b4f6d45ac1842f50a",
-      "bytes": 637572,
+      "sha256": "1140704af8595ee163a52d418dfa0166bad68262c26068e02bdfab70511cc718",
+      "bytes": 637549,
       "generator": {
         "repo": "knowly (web)",
         "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
@@ -149,8 +149,8 @@
       "file": "derived/f11c-lying-manifest.knowly-backup.json",
       "class": "B",
       "expectedParse": "ok-with-warning",
-      "sha256": "3a7766581f003a2601ac356580ae4a3dc03c16d8ca6731a4574304f4d2da7771",
-      "bytes": 637458,
+      "sha256": "6e241343b471f0c1c5211770704fcf5edc94c96fc03bf834a28b3bb803956326",
+      "bytes": 637435,
       "generator": {
         "repo": "knowly (web)",
         "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
@@ -165,8 +165,8 @@
       "file": "derived/f17a-garbage-deck.knowly-backup.json",
       "class": "B",
       "expectedParse": "error",
-      "sha256": "b6b89b0729c58515aeca6301358dcdd44b2c7f500a7168921a4821a9870c65e8",
-      "bytes": 637485,
+      "sha256": "4604d12b35216fbffd2395ab0fe34f90c15335d41c391e3fdf0ef722e60d8418",
+      "bytes": 637462,
       "generator": {
         "repo": "knowly (web)",
         "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
@@ -181,8 +181,8 @@
       "file": "derived/f17b-orphan-page.knowly-backup.json",
       "class": "B",
       "expectedParse": "error",
-      "sha256": "d272f143ef577230bdced30e990969971545d4d353a91ac502177634b261cc7b",
-      "bytes": 637672,
+      "sha256": "a296dcba1620d59dac45f1fafa7a52495fe3d267fe2d2c5efb7ecdd2e473bba2",
+      "bytes": 637649,
       "generator": {
         "repo": "knowly (web)",
         "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
@@ -197,8 +197,8 @@
       "file": "derived/f17c-duplicate-deck-ids.knowly-backup.json",
       "class": "B",
       "expectedParse": "error",
-      "sha256": "4b548fcb8489431f1d3ad237512066de24b6b3f8e69ddf3635ff97609efa71b3",
-      "bytes": 686437,
+      "sha256": "4f228e17ead8966c70bb3e56e1e94b88e2316b5d447d1b605484bda71c626742",
+      "bytes": 686414,
       "generator": {
         "repo": "knowly (web)",
         "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
@@ -213,8 +213,8 @@
       "file": "source/f01a-full-trimmed.knowly-backup.json",
       "class": "A2",
       "expectedParse": "ok",
-      "sha256": "9b4fc709edbbf56f63c97593946f701055a9a15e5e2831843eda0a592476fc4f",
-      "bytes": 637446,
+      "sha256": "d8193c5e5263627bdd70c168fac0a37e4adee1071ef9bb2f76cb80f18179ccfd",
+      "bytes": 637423,
       "generator": {
         "repo": "knowly (web)",
         "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
@@ -245,8 +245,8 @@
       "file": "source/f03-notebook-attachments.knowly-backup.json",
       "class": "A2",
       "expectedParse": "ok",
-      "sha256": "dc8ac7a8ac6e9a863186780f64925b8a21d53bd68749120f78029c0aaa0b9a33",
-      "bytes": 198158,
+      "sha256": "cc2c202607b78cb51a721c1dd700e305899a4fc497e1b1ed96601a09620d0acf",
+      "bytes": 198135,
       "generator": {
         "repo": "knowly (web)",
         "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
@@ -277,8 +277,8 @@
       "file": "source/f14a-potato-leak.knowly-backup.json",
       "class": "A2",
       "expectedParse": "ok",
-      "sha256": "2007f2ce9d499590c44f0a5f3516106c9fe1bcf188e97ac0816a028dc8947ade",
-      "bytes": 637095,
+      "sha256": "9e1ad11595d07cd1e1f4076056bc31587390164c33a1d0c5faa66ddffc257daa",
+      "bytes": 637072,
       "generator": {
         "repo": "knowly (web)",
         "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
@@ -337,5 +337,5 @@
       }
     }
   ],
-  "notes": "Class A2 = real web buildBackupBundle over synthetic seed subsets (storage gather bypassed, disclosed). Class B = one scripted mutation of F-01a. Class C = synthetic-negative, never format evidence. F-14a contains state.settings.potatoMode:true by design (web leak); restore points stripped by real stripRestorePointDeviceSettings. Baseline: web tree 4232b19 inspected; main e12f1dc not present in local trees, delta unverified."
+  "notes": "Class A2 = real web buildBackupBundle over synthetic seed subsets (storage gather bypassed, disclosed). Class B = one scripted mutation of F-01a. Class C = synthetic-negative, never format evidence. F-14a contains state.settings.potatoMode:true by design (web leak); restore points stripped by real stripRestorePointDeviceSettings. Baseline: web tree 4232b19 inspected; main e12f1dc not present in local trees, delta unverified. Phase 3 repair (2026-12-18): web sample seed nb-math carried a dangling pageId pg-math-2 (no such page); A2 fixtures regenerated with the harness filtering pageIds to existing pages before buildBackupBundle (see Fixtures/backup-fixture-harness.test.ts.txt), manifest byteSize recomputed with web semantics, Class B derived fixtures regenerated from the repaired F-01a parent. Native Option A dropping dangling ids is unchanged; the seed defect no longer masquerades as a round-trip loss."
 }

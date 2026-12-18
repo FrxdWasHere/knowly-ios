@@ -17,7 +17,7 @@
       "restorePoints": 2,
       "modulePrintPages": 2
     },
-    "byteSize": 345825
+    "byteSize": 345813
   },
   "state": {
     "version": 8,
@@ -5278,8 +5278,7 @@
         "updatedAt": 1768305600000,
         "lastOpenedAt": 1768460400000,
         "pageIds": [
-          "pg-math-1",
-          "pg-math-2"
+          "pg-math-1"
         ],
         "bookmarkedPageIds": [],
         "defaultTemplate": "grid",

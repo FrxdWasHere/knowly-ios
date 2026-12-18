@@ -47,6 +47,13 @@ struct StudySessionView: View {
         queue.indices.contains(index) ? queue[index] : nil
     }
     private var sessionSeed: String { launch.id.uuidString }
+    private var accuracyPercent: Int {
+        answered == 0 ? 0
+            : Int((Double(correctCount) / Double(answered) * 100).rounded())
+    }
+    private var elapsedSeconds: Int {
+        Int(Date().timeIntervalSince(startedAt))
+    }
 
     var body: some View {
         NavigationStack {
@@ -354,9 +361,8 @@ struct StudySessionView: View {
                             MonoCount(text: "\(correctCount) / \(answered) correct",
                                       size: .largeTitle)
                             Text(answered == 0 ? "No cards graded."
-                                 : "\(Int((Double(correctCount)
-                                            / Double(answered) * 100).rounded()))% accuracy · "
-                                   + "\(Int(Date().timeIntervalSince(startedAt)))s")
+                                 : "\(accuracyPercent)% accuracy · "
+                                   + "\(elapsedSeconds)s")
                                 .foregroundStyle(K.ink.color)
                             if launch.mode == .study {
                                 Text("Again \(gradeCounts[.again] ?? 0) · "

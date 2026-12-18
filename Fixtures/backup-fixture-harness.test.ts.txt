@@ -31,7 +31,16 @@ function subsetState(potato: boolean, owner: string) {
 }
 function notes(reorder: boolean) {
   const bundles = buildSampleNotebooks(NOW).slice(0, 2);
-  const notebooks = bundles.map((b) => ({ ...b.notebook }));
+  // Phase 3 repair: the web sample seed notebook nb-math lists pageIds
+  // [pg-math-1, pg-math-2] but only pg-math-1 exists. Filter dangling
+  // pageIds to existing pages before bundling, so fixtures do not encode
+  // a seed defect as a native round-trip loss (Option A drops dangling
+  // ids on import). Provenance: manifest.json notes.
+  const existingPageIds = new Set(bundles.flatMap((b) => b.pages.map((p) => p.id)));
+  const notebooks = bundles.map((b) => ({
+    ...b.notebook,
+    pageIds: b.notebook.pageIds.filter((id) => existingPageIds.has(id)),
+  }));
   if (reorder && notebooks[0].pageIds.length > 1) notebooks[0].pageIds = [...notebooks[0].pageIds].reverse();
   return { notebooks, pages: bundles.flatMap((b) => b.pages) } as never;
 }

@@ -126,8 +126,7 @@ struct ReviewView: View {
                         set: { value in
                             Task { await learning.setDailyNewCardCap(value) }
                         }),
-                    in: SrsEngine.dailyNewCardCapMin
-                        ...SrsEngine.dailyNewCardCapMax)
+                    in: SrsEngine.dailyNewCardCapMin...SrsEngine.dailyNewCardCapMax)
                 .labelsHidden()
                 .frame(minHeight: 44)
                 .accessibilityLabel("Daily new-card cap, "

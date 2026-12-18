@@ -72,6 +72,21 @@ shuffle permutations + matching independence + stability, cram queue,
 learning-path progress/audit/round-trip, and a Core Data persistence
 round-trip (deck + bookmark/note + SRS + cap + saved quiz + snapshot).
 
+## Phase 2 carry-over fix
+Phase 2 CI unit tests were 27/29: both failures were round-trip
+`pageIds` diffs from the web sample seed (`nb-math` lists
+`[pg-math-1, pg-math-2]`, only `pg-math-1` exists; native Option A
+drops the dangling id). Fixed here as recommended: harness now filters
+dangling seed pageIds before `buildBackupBundle`, A2 fixtures
+regenerated with that repair (manifest `byteSize` recomputed with web
+semantics), Class B derived fixtures regenerated from the repaired
+F-01a parent, manifest hashes + provenance note updated
+(`Fixtures/README.md`, manifest `notes`). CodeRabbit never reviewed
+Phase 2 (skipped, not clean); review triggered on this PR and any
+Phase 2 findings dispositioned here. Deviations D-POTATO-1 (stripping
+implemented, Fred formal approval pending), D-PREVIEW-1 and
+D-STRICT-1 remain as documented in docs/phase2/.
+
 ## Disclosed deviations / gaps
 - **Saved-quiz extras**: native resume stores `flaggedQuestionIds`,
   `givens`, `remainingMs` as extra keys inside each saved session.
