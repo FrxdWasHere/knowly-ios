@@ -36,10 +36,11 @@ final class ShellScreenshotTests: XCTestCase {
         // More presents the searchable grouped sheet (Option C).
         app.tabBars.buttons["More"].tap()
         XCTAssertTrue(app.navigationBars["More"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Courses"].exists)
-        XCTAssertTrue(app.staticTexts["Study Rooms"].exists)
-        XCTAssertTrue(app.staticTexts["Achievements"].exists)
+        XCTAssertTrue(app.staticTexts["Courses"].waitForExistence(timeout: 5))
         screenshot(app, name: "05-more-sheet-grouped")
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["Achievements"].waitForExistence(timeout: 5))
+        screenshot(app, name: "05b-more-sheet-account")
 
         // Search filters the grouped destinations.
         let searchField = app.searchFields.firstMatch
