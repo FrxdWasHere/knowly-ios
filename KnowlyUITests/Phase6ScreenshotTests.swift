@@ -120,7 +120,7 @@ final class Phase6ScreenshotTests: XCTestCase {
         closeMore(app)
 
         openMore(app, "Print Studio")
-        XCTAssertTrue(app.navigationBars["Print Studio"]
+        XCTAssertTrue(app.navigationBars["Print studio"]
             .waitForExistence(timeout: 10))
         app.swipeUp()
         XCTAssertTrue(app.buttons["print.exportPDF"]

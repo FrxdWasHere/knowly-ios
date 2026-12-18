@@ -25,7 +25,7 @@ final class ZAllScreensScreenshotTests: XCTestCase {
 
     @discardableResult
     private func tapButton(_ app: XCUIApplication, _ label: String,
-                           timeout: TimeInterval = 6) -> Bool {
+                           timeout: TimeInterval = 3) -> Bool {
         let button = app.buttons[label].firstMatch
         guard button.waitForExistence(timeout: timeout) else {
             return false
@@ -41,7 +41,7 @@ final class ZAllScreensScreenshotTests: XCTestCase {
 
     @discardableResult
     private func tapText(_ app: XCUIApplication, _ label: String,
-                         timeout: TimeInterval = 6) -> Bool {
+                         timeout: TimeInterval = 3) -> Bool {
         let text = app.staticTexts[label].firstMatch
         guard text.waitForExistence(timeout: timeout) else {
             return false
@@ -78,15 +78,20 @@ final class ZAllScreensScreenshotTests: XCTestCase {
             app.tabBars.buttons["More"].tap()
         }
         guard app.searchFields.firstMatch
-            .waitForExistence(timeout: 10) else { return }
+            .waitForExistence(timeout: 5) else { return }
         let row = app.staticTexts[title].firstMatch
         var swipes = 0
         while !(row.exists && row.isHittable) && swipes < 3 {
-            app.collectionViews.firstMatch.swipeUp()
+            if app.collectionViews.firstMatch.exists {
+                app.collectionViews.firstMatch.swipeUp()
+            } else {
+                app.swipeUp()
+            }
             swipes += 1
         }
         if !(row.exists && row.isHittable) {
             let searchField = app.searchFields.firstMatch
+            guard searchField.exists else { return }
             searchField.tap()
             if let value = searchField.value as? String,
                !value.isEmpty {
@@ -96,7 +101,7 @@ final class ZAllScreensScreenshotTests: XCTestCase {
             }
             searchField.typeText(title + "\n")
         }
-        if row.waitForExistence(timeout: 10), row.isHittable {
+        if row.waitForExistence(timeout: 5), row.isHittable {
             row.tap()
         }
     }
@@ -134,7 +139,7 @@ final class ZAllScreensScreenshotTests: XCTestCase {
 
     // MARK: Tabs, social, chat
 
-    func testTabsAndSocial() throws {
+    func testATabsAndSocial() throws {
         let app = launchSeeded()
         shot(app, "all-10-home")
         app.swipeUp()
