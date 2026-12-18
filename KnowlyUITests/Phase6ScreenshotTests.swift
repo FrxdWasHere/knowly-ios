@@ -70,6 +70,18 @@ final class Phase6ScreenshotTests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.5)
             hittableWaits += 1
         }
+        // Diagnostic run: "Focus Timer" is the last visible row,
+        // clipped at the sheet's bottom edge; isHittable is true
+        // but the tap point lands on the clipped edge and never
+        // pushes. Scroll it clear of the bottom before tapping.
+        var edgeSwipes = 0
+        while row.exists
+                && row.frame.maxY > app.frame.height - 160
+                && edgeSwipes < 5 {
+            list.swipeUp(velocity: .slow)
+            Thread.sleep(forTimeInterval: 0.6)
+            edgeSwipes += 1
+        }
         row.tap()
     }
 
@@ -176,9 +188,6 @@ final class Phase6ScreenshotTests: XCTestCase {
         }
         let focusNav = app.navigationBars["Focus timer"]
             .waitForExistence(timeout: 10)
-        if !focusNav {
-            screenshot(app, name: "phase6-10-focus-missing")
-        }
         XCTAssertTrue(focusNav,
             "Focus Timer screen navbars="
             + app.navigationBars.allElementsBoundByIndex
