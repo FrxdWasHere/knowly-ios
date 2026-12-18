@@ -209,7 +209,10 @@ struct NotebookPageCanvas: View {
                 .multilineTextAlignment(alignment)
             var clipped = context
             clipped.clip(to: Path(rect))
-            clipped.draw(text, in: rect)
+            let resolved = clipped.resolve(text)
+            _ = resolved.measure(in: CGSize(width: rect.width,
+                                            height: rect.height))
+            clipped.draw(resolved, at: rect.origin, anchor: .topLeading)
         case "sticky":
             context.fill(
                 Path(roundedRect: rect, cornerRadius: 4),
@@ -217,10 +220,12 @@ struct NotebookPageCanvas: View {
             var clipped = context
             let inset = rect.insetBy(dx: 10, dy: 10)
             clipped.clip(to: Path(inset))
-            clipped.draw(
+            let resolved = clipped.resolve(
                 Text(element.text).font(.system(size: 20))
-                    .foregroundColor(Color(UIColor(hex: "#1f2937"))),
-                in: inset)
+                    .foregroundColor(Color(UIColor(hex: "#1f2937"))))
+            _ = resolved.measure(in: CGSize(width: inset.width,
+                                            height: inset.height))
+            clipped.draw(resolved, at: inset.origin, anchor: .topLeading)
         case "tape":
             // Hidden tape covers the answer; revealed tape is translucent
             // and shows its label.
