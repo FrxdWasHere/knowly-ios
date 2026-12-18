@@ -199,14 +199,11 @@ struct NotebookPageCanvas: View {
                        opacity: element.opacity, paperMode: page.paperMode,
                        in: &context)
         case "text":
-            let alignment: TextAlignment = element.align == "center"
-                ? .center : element.align == "right" ? .trailing : .leading
             let text = Text(element.text)
                 .font(.system(size: element.fontSize,
                               weight: element.bold ? .bold : .regular))
                 .italic(element.italic)
                 .foregroundColor(Color(UIColor(hex: element.color)))
-                .multilineTextAlignment(alignment)
             var clipped = context
             clipped.clip(to: Path(rect))
             let resolved = clipped.resolve(text)
