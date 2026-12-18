@@ -9,12 +9,19 @@ struct LandingView: View {
     @EnvironmentObject private var deviceSettings: DeviceLocalSettings
     var body: some View {
         DraftScreen("Knowly") {
-            VStack(alignment: .leading, spacing: 8) {
+            ZStack(alignment: .leading) {
+                DotGridBackground().frame(height: 150)
+                VStack(alignment: .leading, spacing: 8) {
                 Text("Knowly").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                 Rectangle().fill(K.coralInk.color).frame(width: 72, height: 3)
                 Text("Decks, courses, cheat sheets and handwritten notebooks. Free, and it works offline with no account.")
+                }
             }
             .foregroundStyle(K.ink.color)
+            HStack(spacing: 12) {
+                AccentBlock(title: "Free forever", detail: "NO ADS · NO TRACKING")
+                AccentBlock(title: "Offline first", detail: "NO ACCOUNT NEEDED", grape: true)
+            }
             // Labelled screenshot placeholders; production uses real captures.
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
@@ -116,6 +123,14 @@ struct DashboardView: View {
                                          ("Thu", 30), ("Fri", 22), ("Sat", 36), ("Sun", 0)]
     var body: some View {
         DraftScreen("Home") {
+            ZStack(alignment: .leading) {
+                DotGridBackground(tint: K.grape.color).frame(height: 84)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Today").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                    Rectangle().fill(K.coralInk.color).frame(width: 64, height: 3)
+                }
+                .foregroundStyle(K.ink.color)
+            }
             HeroCard {
                 VStack(alignment: .leading, spacing: 10) {
                     MonoCount(text: "24 due", size: .largeTitle)
@@ -136,13 +151,13 @@ struct DashboardView: View {
                     Text("Streak").font(.footnote).foregroundStyle(K.mutedInk.color)
                 }
                 VStack(alignment: .leading, spacing: 6) {
-                    MonoCount(text: "Level 7 · 340 / 500 XP", size: .title3)
+                    Text("Level 7 · 340 / 500 XP").font(.title3.monospaced()).foregroundStyle(K.grape.color)
                     ProgressRule(fraction: 0.68)
                 }
             }
             SectionHead(title: "Continue studying")
             NavigationLink { DeckDetailView() } label: {
-                DraftRow(title: "Biology 101 (demo)", detail: "14 / 40 · 14 due", systemImage: "rectangle.stack")
+                StickerCard(title: "Biology 101 (demo)", detail: "14 / 40 · 14 DUE")
             }
             NavigationLink { CourseReaderView() } label: {
                 DraftRow(title: "Algebra foundations (demo)", detail: "9 of 24 lessons", systemImage: "graduationcap")
@@ -180,17 +195,19 @@ struct LibraryView: View {
             .frame(minHeight: 44)
             HStack {
                 ForEach(["All", "Favorites", "Biology", "Math"], id: \.self) { chip in
-                    Text(chip).font(.subheadline)
+                    Text(chip).font(.subheadline.weight(chip == "All" ? .bold : .regular))
                         .padding(.horizontal, 12).frame(minHeight: 44)
-                        .overlay(Capsule().stroke(K.hairline.color))
-                        .foregroundStyle(K.ink.color)
+                        .background(chip == "All" ? K.grape.color : Color.clear)
+                        .foregroundStyle(chip == "All" ? K.onAccent.color : K.ink.color)
+                        .clipShape(Capsule())
+                        .overlay(Capsule().stroke(chip == "All" ? K.grape.color : K.hairlineStrong.color))
                 }
             }
             if collection == 0 {
                 NavigationLink { DeckDetailView() } label: {
-                    DraftRow(title: "Biology 101 (demo)", detail: "120 cards · 14 due · favorite")
+                    StickerCard(title: "Biology 101 (demo)", detail: "120 CARDS · 14 DUE · FAVORITE")
                 }
-                DraftRow(title: "Filipino vocab (demo)", detail: "80 cards · 3 due")
+                StickerCard(title: "Filipino vocab (demo)", detail: "80 CARDS · 3 DUE", grape: true)
             } else if collection == 1 {
                 NavigationLink { ModuleReaderView() } label: {
                     DraftRow(title: "Cell structure (demo)", detail: "6 of 12 blocks", systemImage: "square.grid.2x2")

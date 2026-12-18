@@ -217,3 +217,89 @@ struct DraftRow: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// Homepage accent: visible dot-grid texture. Animated drift only when
+/// neither Potato nor Reduce Motion is active; static otherwise.
+/// Canvas-drawn dots, no blur/materials (A10-safe).
+struct DotGridBackground: View {
+    @EnvironmentObject private var deviceSettings: DeviceLocalSettings
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var tint: Color = K.coralInk.color
+
+    var body: some View {
+        Group {
+            if deviceSettings.potatoMode || deviceSettings.inAppReduceMotion || reduceMotion {
+                dots(offset: 0)
+            } else {
+                TimelineView(.animation(minimumInterval: 1.0 / 24.0)) { timeline in
+                    let t = timeline.date.timeIntervalSinceReferenceDate
+                    dots(offset: CGFloat(t.truncatingRemainder(dividingBy: 12)) / 12 * 18)
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func dots(offset: CGFloat) -> some View {
+        Canvas { context, size in
+            let spacing: CGFloat = 18
+            var x = -spacing + offset
+            while x < size.width + spacing {
+                var y: CGFloat = 6
+                while y < size.height {
+                    context.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 3, height: 3)),
+                                 with: .color(tint.opacity(0.35)))
+                    y += spacing
+                }
+                x += spacing
+            }
+        }
+    }
+}
+
+/// Flat coral/grape accent block (homepage language), AA text pairing.
+struct AccentBlock: View {
+    let title: String
+    let detail: String
+    var grape: Bool = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.headline)
+            Text(detail).font(.footnote.monospaced())
+        }
+        .foregroundStyle(K.onAccent.color)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(grape ? K.grape.color : K.coralInk.color)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Sticker-style library card: colored top rule + hard offset ink shadow
+/// in light mode, hairline only in dark (no-box rule).
+struct StickerCard: View {
+    @Environment(\.colorScheme) private var scheme
+    let title: String
+    let detail: String
+    var grape: Bool = false
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 6)
+        return VStack(alignment: .leading, spacing: 6) {
+            Rectangle().fill(grape ? K.grape.color : K.coralInk.color)
+                .frame(width: 56, height: 3)
+            Text(title).font(.headline).foregroundStyle(K.ink.color)
+            MonoCount(text: detail, size: .footnote)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(scheme == .dark ? K.paper.color : K.surface.color)
+        .overlay(shape.stroke(scheme == .dark ? K.hairline.color : K.ink.color, lineWidth: 1))
+        .background {
+            if scheme != .dark {
+                shape.fill(grape ? K.grape.color : K.ink.color).offset(x: 3, y: 3)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
