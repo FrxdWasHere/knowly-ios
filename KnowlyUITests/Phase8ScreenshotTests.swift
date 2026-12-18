@@ -72,21 +72,21 @@ final class Phase8ScreenshotTests: XCTestCase {
         }
     }
 
-    /// Small drag scroll: full swipeUp can jump a 56pt row from
-    /// below-fold to under the sheet/tab chrome without ever being
-    /// hittable between checks.
+    /// Slow swipe scroll: full-velocity swipeUp can jump a 56pt row
+    /// from below-fold to under the sheet/tab chrome without ever
+    /// being hittable between checks; coordinate drags did not
+    /// scroll the sheet reliably in CI.
     private func scrollUpSmall(_ app: XCUIApplication) {
-        let start = app.coordinate(
-            withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
-        let end = app.coordinate(
-            withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
-        start.press(forDuration: 0.05, thenDragTo: end)
+        app.swipeUp(velocity: .slow)
         Thread.sleep(forTimeInterval: 0.4)
     }
 
     private func openSettingsAboutRow(
         _ app: XCUIApplication, identifier: String) -> Bool {
         openMore(app, "Settings")
+        XCTAssertTrue(app.navigationBars["Settings"]
+            .waitForExistence(timeout: 10),
+            "Settings must open from More")
         let row = app.buttons[identifier].firstMatch
         var swipes = 0
         while !(row.exists && row.isHittable) && swipes < 40 {

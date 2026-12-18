@@ -142,13 +142,9 @@ final class Phase6ScreenshotTests: XCTestCase {
         var potatoSwipes = 0
         while !app.staticTexts["Potato Mode"].firstMatch.exists
                 && potatoSwipes < 30 {
-            // Small drags: a full swipe can jump the section from
+            // Slow swipes: full velocity can jump the section from
             // below-fold to above-fold between existence checks.
-            let start = app.coordinate(
-                withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
-            let end = app.coordinate(
-                withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
-            start.press(forDuration: 0.05, thenDragTo: end)
+            app.swipeUp(velocity: .slow)
             Thread.sleep(forTimeInterval: 0.4)
             potatoSwipes += 1
         }
