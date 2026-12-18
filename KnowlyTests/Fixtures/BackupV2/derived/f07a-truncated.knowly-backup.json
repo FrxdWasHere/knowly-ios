@@ -1,0 +1,111 @@
+{
+  "kind": "knowly-backup",
+  "version": 2,
+  "manifest": {
+    "version": 2,
+    "appVersion": "5.3.0",
+    "createdAt": "2026-01-15T12:00:00.000Z",
+    "owner": "",
+    "counts": {
+      "decks": 0,
+      "cards": 0,
+      "courses": 0,
+      "modules": 0,
+      "sessions": 0,
+      "notebooks": 0,
+      "notebookPages": 0,
+      "restorePoints": 0,
+      "modulePrintPages": 0
+    },
+    "byteSize": 3203
+  },
+  "state": {
+    "version": 9,
+    "onboardingComplete": false,
+    "decks": [],
+    "courses": [],
+    "courseProgress": {},
+    "modules": [],
+    "moduleProgress": {},
+    "cheatSheets": [],
+    "settings": {
+      "displayName": "",
+      "gradeLevel": "",
+      "school": "",
+      "avatarEmoji": "🌊",
+      "avatarImage": null,
+      "focusSubjects": [],
+      "studyReason": "",
+      "dailyGoal": 20,
+      "confirmBeforeExit": true,
+      "colorTheme": "default",
+      "customTheme": {
+        "background": "#fffbf5",
+        "surface": "#ffffff",
+        "surface2": "#f6efe3",
+        "foreground": "#000000",
+        "primary": "#c0272d",
+        "accent": "#a855f7"
+      },
+      "accent": "coral",
+      "wallpaper": null,
+      "wallpaperOpacity": 0.35,
+      "wallpaperBlur": 4,
+      "fontScale": 1,
+      "density": "cozy",
+      "radius": 1,
+      "buttonSize": "default",
+      "animationSpeed": 1,
+      "potatoMode": false,
+      "theme": "light",
+      "showProgressBars": true,
+      "sidebarCollapsed": false,
+      "sidebarGroups": [
+        {
+          "id": "Home",
+          "label": "Home",
+          "visible": true
+        },
+        {
+          "id": "Create",
+          "label": "Create",
+          "visible": true
+        },
+        {
+          "id": "Library",
+          "label": "Library",
+          "visible": true
+        },
+        {
+          "id": "Learning",
+          "label": "Learning",
+          "visible": true
+        },
+        {
+          "id": "Study",
+          "label": "Study",
+          "visible": true
+        },
+        {
+          "id": "Print",
+          "label": "Print",
+          "visible": true
+        },
+        {
+          "id": "Progress",
+          "label": "Progress",
+          "visible": true
+        },
+        {
+          "id": "Settings",
+          "label": "Settings",
+          "visible": true
+        }
+      ],
+      "reducedMotion": false,
+      "highContrast": false,
+      "colorblindPalette": false,
+      "focusIndicators": true,
+      "timerMultiplier": 1,
+      "profileSyncPending": false,
+      "autoReveal": false,

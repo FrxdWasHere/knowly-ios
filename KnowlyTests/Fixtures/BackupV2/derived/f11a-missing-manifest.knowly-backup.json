@@ -1,0 +1,201 @@
+{
+  "kind": "knowly-backup",
+  "version": 2,
+  "state": {
+    "version": 9,
+    "onboardingComplete": false,
+    "decks": [],
+    "courses": [],
+    "courseProgress": {},
+    "modules": [],
+    "moduleProgress": {},
+    "cheatSheets": [],
+    "settings": {
+      "displayName": "",
+      "gradeLevel": "",
+      "school": "",
+      "avatarEmoji": "🌊",
+      "avatarImage": null,
+      "focusSubjects": [],
+      "studyReason": "",
+      "dailyGoal": 20,
+      "confirmBeforeExit": true,
+      "colorTheme": "default",
+      "customTheme": {
+        "background": "#fffbf5",
+        "surface": "#ffffff",
+        "surface2": "#f6efe3",
+        "foreground": "#000000",
+        "primary": "#c0272d",
+        "accent": "#a855f7"
+      },
+      "accent": "coral",
+      "wallpaper": null,
+      "wallpaperOpacity": 0.35,
+      "wallpaperBlur": 4,
+      "fontScale": 1,
+      "density": "cozy",
+      "radius": 1,
+      "buttonSize": "default",
+      "animationSpeed": 1,
+      "potatoMode": false,
+      "theme": "light",
+      "showProgressBars": true,
+      "sidebarCollapsed": false,
+      "sidebarGroups": [
+        {
+          "id": "Home",
+          "label": "Home",
+          "visible": true
+        },
+        {
+          "id": "Create",
+          "label": "Create",
+          "visible": true
+        },
+        {
+          "id": "Library",
+          "label": "Library",
+          "visible": true
+        },
+        {
+          "id": "Learning",
+          "label": "Learning",
+          "visible": true
+        },
+        {
+          "id": "Study",
+          "label": "Study",
+          "visible": true
+        },
+        {
+          "id": "Print",
+          "label": "Print",
+          "visible": true
+        },
+        {
+          "id": "Progress",
+          "label": "Progress",
+          "visible": true
+        },
+        {
+          "id": "Settings",
+          "label": "Settings",
+          "visible": true
+        }
+      ],
+      "reducedMotion": false,
+      "highContrast": false,
+      "colorblindPalette": false,
+      "focusIndicators": true,
+      "timerMultiplier": 1,
+      "profileSyncPending": false,
+      "autoReveal": false,
+      "shuffleStudy": false,
+      "showHints": true,
+      "showExplanations": true,
+      "srs": {
+        "learningStepMinutes": 10,
+        "easyBonus": 1.25,
+        "intervalModifier": 1,
+        "maxIntervalDays": 365,
+        "dailyNewCardCap": 20
+      },
+      "defaultQuizConfig": {
+        "deckIds": [],
+        "questionCount": 10,
+        "types": [
+          "multiple-choice",
+          "multiple-select",
+          "true-false",
+          "fill-blank",
+          "short-answer",
+          "flashcard",
+          "ordering",
+          "matching",
+          "word-bank"
+        ],
+        "difficulties": [
+          "easy",
+          "medium",
+          "hard"
+        ],
+        "shuffle": true,
+        "perQuestionSeconds": null,
+        "totalMinutes": null,
+        "unlimited": false,
+        "passingScore": 70,
+        "xpEnabled": true,
+        "instantFeedback": true,
+        "feedbackOnNextQuestion": false,
+        "bookmarkedOnly": false,
+        "roundPauses": false,
+        "questionsPerRound": 10,
+        "pauseAutoAdvanceSeconds": null,
+        "pauseAfterSubtopic": false
+      },
+      "quizWidgets": {
+        "progress": true,
+        "timer": true,
+        "questionNumber": true,
+        "accuracy": true,
+        "score": true,
+        "xp": true,
+        "combo": true,
+        "remaining": true,
+        "difficulty": true,
+        "concept": true
+      },
+      "xpEnabled": true,
+      "achievementPopups": true,
+      "developerMode": false,
+      "hiddenWidgets": [],
+      "dashboardLayout": {
+        "order": [],
+        "spans": {}
+      },
+      "launcherApps": []
+    },
+    "progress": {
+      "xp": 0,
+      "lifetimeXp": 0,
+      "totalAnswered": 0,
+      "totalCorrect": 0,
+      "totalIncorrect": 0,
+      "totalSkipped": 0,
+      "studyTimeMs": 0,
+      "streak": 0,
+      "longestStreak": 0,
+      "lastStudyDay": null,
+      "studyDays": {},
+      "nightOwl": false,
+      "earlyBird": false,
+      "unlockedAchievements": [],
+      "perfectQuizzes": 0,
+      "quizzesCompleted": 0,
+      "bestAccuracy": 0,
+      "bestCombo": 0,
+      "conceptStats": {}
+    },
+    "history": [],
+    "leagueXpByWeek": {},
+    "results": [],
+    "savedQuizSessions": [],
+    "templates": [],
+    "journal": [],
+    "timetable": [],
+    "labels": [],
+    "papers": [],
+    "readingHighlights": []
+  },
+  "notes": {
+    "notebooks": [],
+    "pages": []
+  },
+  "localContent": {
+    "restorePoints": [],
+    "modulePrintPages": {}
+  },
+  "avatar": null,
+  "wallpaper": null
+}

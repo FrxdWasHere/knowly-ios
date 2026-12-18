@@ -10,7 +10,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "phase1-foundation"]
+    branches: [main, "phase1-foundation", "phase2-data-backup"]
   pull_request:
   workflow_dispatch:
 
@@ -28,6 +28,19 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+
+      - name: Verify backup-v2 fixture hashes (Phase 2)
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path("KnowlyTests/Fixtures/BackupV2")
+          manifest = json.loads((root / "manifest.json").read_text())
+          bad = [e["file"] for e in manifest["fixtures"]
+                 if hashlib.sha256((root / e["file"]).read_bytes()).hexdigest() != e["sha256"]]
+          print(f"{len(manifest['fixtures'])} fixtures, mismatches: {bad}")
+          sys.exit(1 if bad else 0)
+          PY
 
       - name: Select pinned Xcode 26.3
         run: |
@@ -101,6 +114,22 @@ jobs:
             -only-testing:KnowlyTests \
             -resultBundlePath TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO
+
+
+      - name: Print unit test failure summary (annotations)
+        if: failure()
+        run: |
+          xcrun xcresulttool get test-results summary --path TestResults.xcresult > /tmp/summary.json || true
+          python3 - <<'PYEOF'
+          import json
+          try:
+              data = json.load(open("/tmp/summary.json"))
+          except Exception as exc:
+              print(f"::error::no summary: {exc}"); raise SystemExit
+          print("::error::" + json.dumps({k: data.get(k) for k in ("totalTestCount","passedTests","failedTests","skippedTests","expectedFailures")}))
+          for failure in data.get("testFailures", []):
+              print("::error::" + json.dumps(failure)[:1500])
+          PYEOF
 
       # UI preview screenshots (Fred's chosen preview method). Simulator
       # iOS 18.6 / iPhone 16 geometry — NOT physical iPhone 8 Plus iOS 16

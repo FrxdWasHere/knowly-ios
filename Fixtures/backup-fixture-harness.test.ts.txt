@@ -1,0 +1,96 @@
+// TEMPORARY Phase 2 fixture harness — not part of web repo. Deleted after run.
+import { describe, it, expect, vi } from "vitest";
+import { writeFileSync, mkdirSync } from "node:fs";
+import { buildBackupBundle, parseBackupBundle } from "./backup-v2";
+import { DEFAULT_STATE } from "./defaults";
+import { buildSampleProfile } from "./sample-profile";
+import { buildSampleNotebooks } from "./sample-notebooks";
+import { stripRestorePointDeviceSettings } from "./cloud-local-content";
+
+const NOW = Date.UTC(2026, 0, 15, 12, 0, 0);
+const OUT = "/home/hatch/workspace/knowly-ios-phase2/fixtures-raw";
+const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=";
+
+function subsetState(potato: boolean, owner: string) {
+  const full = buildSampleProfile(NOW);
+  const decks = full.decks.slice(0, 2).map((d) => ({ ...d, questions: d.questions.slice(0, 12) }));
+  const courses = full.courses.slice(0, 1);
+  const modules = full.modules.slice(0, 1);
+  const pick = (obj: unknown, ids: string[]) => Object.fromEntries(Object.entries(obj as object).filter(([k]) => ids.includes(k)));
+  return {
+    ...full, decks, courses, modules,
+    courseProgress: pick(full.courseProgress, courses.map(c=>c.id)),
+    moduleProgress: pick(full.moduleProgress, modules.map(m=>m.id)),
+    papers: (full.papers ?? []).slice(0, 1), results: full.results.slice(0, 2),
+    savedQuizSessions: full.savedQuizSessions.slice(0, 1), journal: full.journal.slice(0, 2),
+    templates: full.templates.slice(0, 1), readingHighlights: (full.readingHighlights ?? []).slice(0, 2),
+    cheatSheets: (full.cheatSheets ?? []).slice(0, 1), timetable: full.timetable.slice(0, 3),
+    history: full.history.slice(0, 3),
+    settings: { ...full.settings, displayName: owner, potatoMode: potato },
+  } as typeof full;
+}
+function notes(reorder: boolean) {
+  const bundles = buildSampleNotebooks(NOW).slice(0, 2);
+  const notebooks = bundles.map((b) => ({ ...b.notebook }));
+  if (reorder && notebooks[0].pageIds.length > 1) notebooks[0].pageIds = [...notebooks[0].pageIds].reverse();
+  return { notebooks, pages: bundles.flatMap((b) => b.pages) } as never;
+}
+function restorePoints(state: unknown) {
+  const mk = (id: string, potato: boolean) => stripRestorePointDeviceSettings({
+    id, label: `Fixture ${id}`, createdAt: NOW - 86400000, deckCount: 2, cardCount: 24,
+    data: { ...(state as object), settings: { ...(state as {settings:object}).settings, potatoMode: potato } },
+  } as never);
+  return [mk("rp-fixture-1", true), mk("rp-fixture-2", false)] as never;
+}
+function emit(name: string, bundle: unknown) {
+  const text = JSON.stringify(bundle, null, 2) + "\n";
+  const parsed = parseBackupBundle(text);
+  expect(parsed.ok, name).toBe(true);
+  writeFileSync(`${OUT}/${name}`, text);
+  console.log(name, text.length);
+}
+
+describe("fixture gen", () => {
+  it("generates class A2 fixtures", () => {
+    vi.useFakeTimers(); vi.setSystemTime(NOW);
+    mkdirSync(OUT, { recursive: true });
+    const state = subsetState(false, "Fixture Owner");
+    emit("f01a-full-trimmed.knowly-backup.json", buildBackupBundle({
+      state, notes: notes(true),
+      localContent: { restorePoints: restorePoints(state), modulePrintPages: { "mod-fixture-1": ["<p>one</p>", ""], "mod-fixture-2": ["<p>two</p>"] } },
+      avatar: PNG, wallpaper: PNG, appVersion: "5.3.0",
+    }));
+    const signedOut = { ...structuredClone(DEFAULT_STATE), settings: { ...DEFAULT_STATE.settings, displayName: "" } };
+    emit("f02-signed-out.knowly-backup.json", buildBackupBundle({
+      state: signedOut as never, notes: { notebooks: [], pages: [] } as never,
+      localContent: { restorePoints: [], modulePrintPages: {} }, avatar: null, wallpaper: null, appVersion: "5.3.0",
+    }));
+    emit("f13-empty-library.knowly-backup.json", buildBackupBundle({
+      state: { ...structuredClone(DEFAULT_STATE), decks: [], courses: [], modules: [], history: [] } as never,
+      notes: { notebooks: [], pages: [] } as never,
+      localContent: { restorePoints: [], modulePrintPages: {} }, avatar: null, wallpaper: null, appVersion: "5.3.0",
+    }));
+    const potatoState = subsetState(true, "Fixture Owner");
+    emit("f14a-potato-leak.knowly-backup.json", buildBackupBundle({
+      state: potatoState, notes: notes(false),
+      localContent: { restorePoints: restorePoints(potatoState), modulePrintPages: {} },
+      avatar: null, wallpaper: null, appVersion: "5.3.0",
+    }));
+    // F-03: attachments — harness-added elements into sample pages (disclosed seed)
+    const n = notes(false) as unknown as { notebooks: unknown[]; pages: Record<string, unknown>[] };
+    n.pages[0] = { ...n.pages[0], paperMode: "dark", background: PNG, elements: [
+      ...(n.pages[0].elements as unknown[]),
+      { id: "el-fixture-image", type: "image", x: 10, y: 10, width: 100, height: 100, src: PNG },
+      { id: "el-fixture-audio", type: "audio", x: 10, y: 130, width: 220, height: 64, src: "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=", durationMs: 100 },
+      { id: "el-fixture-stroke", type: "stroke", tool: "pen", points: [0, 0, 0.5, 10, 10, 0.6], color: "#111111", width: 2, opacity: 1 },
+      { id: "el-fixture-sticky", type: "sticky", x: 10, y: 210, width: 120, height: 120, text: "fixture", color: "#FDE68A" },
+      { id: "el-fixture-tape", type: "tape", x: 10, y: 340, width: 160, height: 32, color: "#FCA5A5", revealed: false },
+      { id: "el-fixture-shape", type: "shape", shape: "rect", x: 10, y: 390, width: 80, height: 60, stroke: "#111111", strokeWidth: 2 },
+    ]};
+    emit("f03-notebook-attachments.knowly-backup.json", buildBackupBundle({
+      state, notes: n as never,
+      localContent: { restorePoints: [], modulePrintPages: {} }, avatar: null, wallpaper: null, appVersion: "5.3.0",
+    }));
+    vi.useRealTimers();
+  });
+});

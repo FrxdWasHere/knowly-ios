@@ -6,9 +6,19 @@ import Foundation
 final class AppEnvironment: ObservableObject {
     let persistence: PersistenceController
     let log: AppLog
+    /// Phase 2 data layer: payload-preserving Core Data repositories and
+    /// backup-v2 import/export. Local-first; no account required.
+    let libraryStore: CoreDataLibraryStore
+    let backupService: BackupImportService
+    let fileStorage: FileStorageService
 
     init(persistence: PersistenceController = .shared, log: AppLog = AppLog()) {
         self.persistence = persistence
         self.log = log
+        let store = CoreDataLibraryStore(persistence: persistence)
+        let files = FileStorageService()
+        libraryStore = store
+        fileStorage = files
+        backupService = BackupImportService(store: store, files: files)
     }
 }

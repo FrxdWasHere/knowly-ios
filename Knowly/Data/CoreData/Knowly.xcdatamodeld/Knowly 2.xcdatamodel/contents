@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Core Data model v2 (Phase 2 data + backup). Lightweight-migratable from v1: only optional attributes/entities added.
+     Notebook page ordering Option A APPROVED (Fred, 18 Dec 2026):
+     NotebookPageEntity.sortIndex is canonical display order, seeded from
+     web pageIds; createdAt is historical metadata only.
+     Full field mapping: Phase 0 doc 01 (581 fields). This v1 is the
+     structural skeleton, expanded in Phase 2 with migration stages. -->
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="22620" systemVersion="22A400" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
+    <entity name="DeckEntity" representedClassName="DeckEntity" syncable="NO" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="String" usesScalarValueType="NO" indexed="YES"/>
+        <attribute name="title" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="subject" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="deckDescription" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="isFavorite" optional="YES" attributeType="Boolean" usesScalarValueType="NO"/>
+        <relationship name="questions" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="QuestionEntity" inverseName="deck" inverseEntity="QuestionEntity"/>
+        <attribute name="sortIndex" optional="YES" attributeType="Integer 64" usesScalarValueType="NO"/>
+        <attribute name="payloadJSON" optional="YES" attributeType="Binary" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="QuestionEntity" representedClassName="QuestionEntity" syncable="NO" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="String" usesScalarValueType="NO" indexed="YES"/>
+        <attribute name="typeRawValue" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="question" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="answer" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="explanation" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="difficulty" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="concept" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="sortIndex" optional="YES" attributeType="Integer 64" usesScalarValueType="NO"/>
+        <relationship name="deck" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="DeckEntity" inverseName="questions" inverseEntity="DeckEntity"/>
+        <attribute name="payloadJSON" optional="YES" attributeType="Binary" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="CourseEntity" representedClassName="CourseEntity" syncable="NO" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="String" usesScalarValueType="NO" indexed="YES"/>
+        <attribute name="title" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="subject" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="modules" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="CourseModuleEntity" inverseName="course" inverseEntity="CourseModuleEntity"/>
+        <attribute name="sortIndex" optional="YES" attributeType="Integer 64" usesScalarValueType="NO"/>
+        <attribute name="payloadJSON" optional="YES" attributeType="Binary" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="CourseModuleEntity" representedClassName="CourseModuleEntity" syncable="NO" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="String" usesScalarValueType="NO" indexed="YES"/>
+        <attribute name="title" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="sortIndex" optional="YES" attributeType="Integer 64" usesScalarValueType="NO"/>
+        <relationship name="course" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CourseEntity" inverseName="modules" inverseEntity="CourseEntity"/>
+        <relationship name="lessons" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="CourseLessonEntity" inverseName="module" inverseEntity="CourseLessonEntity"/>
+        <attribute name="payloadJSON" optional="YES" attributeType="Binary" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="CourseLessonEntity" representedClassName="CourseLessonEntity" syncable="NO" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="String" usesScalarValueType="NO" indexed="YES"/>
+        <attribute name="title" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="sortIndex" optional="YES" attributeType="Integer 64" usesScalarValueType="NO"/>
+        <relationship name="module" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CourseModuleEntity" inverseName="lessons" inverseEntity="CourseModuleEntity"/>
+        <attribute name="payloadJSON" optional="YES" attributeType="Binary" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="ModuleEntity" representedClassName="ModuleEntity" syncable="NO" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="String" usesScalarValueType="NO" indexed="YES"/>
+        <attribute name="title" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="subject" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="sortIndex" optional="YES" attributeType="Integer 64" usesScalarValueType="NO"/>
+        <attribute name="payloadJSON" optional="YES" attributeType="Binary" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="CheatSheetEntity" representedClassName="CheatSheetEntity" syncable="NO" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="String" usesScalarValueType="NO" indexed="YES"/>
+        <attribute name="title" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="sortIndex" optional="YES" attributeType="Integer 64" usesScalarValueType="NO"/>
+        <attribute name="payloadJSON" optional="YES" attributeType="Binary" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="SyncMetadataEntity" representedClassName="SyncMetadataEntity" syncable="NO" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="String" usesScalarValueType="NO" indexed="YES"/>
+        <attribute name="lastSyncedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="generation" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="NotebookEntity" representedClassName="NotebookEntity" syncable="NO" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="String" usesScalarValueType="NO" indexed="YES"/>
+        <attribute name="title" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="pages" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="NotebookPageEntity" inverseName="notebook" inverseEntity="NotebookPageEntity"/>
+        <relationship name="sections" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="NotebookSectionEntity" inverseName="notebook" inverseEntity="NotebookSectionEntity"/>
+        <attribute name="sortIndex" optional="YES" attributeType="Integer 64" usesScalarValueType="NO"/>
+        <attribute name="payloadJSON" optional="YES" attributeType="Binary" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="NotebookSectionEntity" representedClassName="NotebookSectionEntity" syncable="NO" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="String" usesScalarValueType="NO" indexed="YES"/>
+        <attribute name="title" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="sortIndex" optional="YES" attributeType="Integer 64" usesScalarValueType="NO" defaultValueString="0"/>
+        <relationship name="notebook" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="NotebookEntity" inverseName="sections" inverseEntity="NotebookEntity"/>
+        <relationship name="pages" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="NotebookPageEntity" inverseName="section" inverseEntity="NotebookPageEntity"/>
+        <attribute name="payloadJSON" optional="YES" attributeType="Binary" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="NotebookPageEntity" representedClassName="NotebookPageEntity" syncable="NO" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="String" usesScalarValueType="NO" indexed="YES"/>
+        <!-- Canonical display order (Option A). Seeded from web pageIds. -->
+        <attribute name="sortIndex" optional="YES" attributeType="Integer 64" usesScalarValueType="NO" defaultValueString="0"/>
+        <!-- Historical metadata only; never used for ordering. -->
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="notebook" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="NotebookEntity" inverseName="pages" inverseEntity="NotebookEntity"/>
+        <relationship name="section" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="NotebookSectionEntity" inverseName="pages" inverseEntity="NotebookSectionEntity"/>
+        <attribute name="payloadJSON" optional="YES" attributeType="Binary" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="LibraryStateEntity" representedClassName="LibraryStateEntity" syncable="NO" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="String" usesScalarValueType="NO" indexed="YES"/>
+        <!-- Whole AppState JSON minus decks/courses/modules/cheatSheets, which live in their entities. -->
+        <attribute name="stateJSON" optional="YES" attributeType="Binary" usesScalarValueType="NO"/>
+        <attribute name="localContentJSON" optional="YES" attributeType="Binary" usesScalarValueType="NO"/>
+        <attribute name="avatar" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="wallpaper" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="RestorePointEntity" representedClassName="RestorePointEntity" syncable="NO" codeGenerationType="class">
+        <attribute name="id" optional="YES" attributeType="String" usesScalarValueType="NO" indexed="YES"/>
+        <attribute name="label" optional="YES" attributeType="String" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="sortIndex" optional="YES" attributeType="Integer 64" usesScalarValueType="NO"/>
+        <attribute name="payloadJSON" optional="YES" attributeType="Binary" usesScalarValueType="NO"/>
+    </entity>
+    <elements>
+        <element name="DeckEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="QuestionEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="CourseEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="CourseModuleEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="CourseLessonEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="ModuleEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="CheatSheetEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="SyncMetadataEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="NotebookEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="NotebookSectionEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="NotebookPageEntity" positionX="0" positionY="0" width="0" height="0"/>
+            <element name="LibraryStateEntity" positionX="0" positionY="0" width="0" height="0"/>
+        <element name="RestorePointEntity" positionX="0" positionY="0" width="0" height="0"/>
+    </elements>
+</model>
