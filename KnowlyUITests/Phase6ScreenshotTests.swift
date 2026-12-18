@@ -141,8 +141,15 @@ final class Phase6ScreenshotTests: XCTestCase {
         // materialises instead of assuming one swipe is enough.
         var potatoSwipes = 0
         while !app.staticTexts["Potato Mode"].firstMatch.exists
-                && potatoSwipes < 10 {
-            app.swipeUp()
+                && potatoSwipes < 30 {
+            // Small drags: a full swipe can jump the section from
+            // below-fold to above-fold between existence checks.
+            let start = app.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+            let end = app.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+            start.press(forDuration: 0.05, thenDragTo: end)
+            Thread.sleep(forTimeInterval: 0.4)
             potatoSwipes += 1
         }
         XCTAssertTrue(app.staticTexts["Potato Mode"]

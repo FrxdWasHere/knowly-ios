@@ -103,6 +103,10 @@ final class Phase8ScreenshotTests: XCTestCase {
         shot(app, "phase8-01-home")
         app.tabBars.buttons["Library"].tap()
         shot(app, "phase8-02-library-paginated")
+        // Back to Home first: Library has its own search field, which
+        // openMore would mistake for the More sheet's.
+        app.tabBars.buttons["Home"].tap()
+        Thread.sleep(forTimeInterval: 1)
         // Required destinations fail the test if they cannot open;
         // a silently skipped capture is not evidence (PR #10).
         XCTAssertTrue(openSettingsAboutRow(
