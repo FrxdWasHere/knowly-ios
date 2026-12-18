@@ -321,6 +321,10 @@ struct NotebookDetailView: View {
     }
 
     var body: some View {
+        detailPresentations(detailContent)
+    }
+
+    private var detailContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let notebook {
@@ -380,6 +384,12 @@ struct NotebookDetailView: View {
                 .accessibilityLabel("Notebook options")
             }
         }
+    }
+
+    private func detailPresentations<Content: View>(
+        _ content: Content
+    ) -> some View {
+        content
         .sheet(isPresented: $showingStudyText) {
             StudyTextView(notebookID: notebookID)
         }
@@ -569,11 +579,27 @@ struct NotebookDetailView: View {
             }
             LazyVGrid(columns: [GridItem(.flexible()),
                                 GridItem(.flexible())], spacing: 16) {
-                ForEach(Array(visiblePages.enumerated()),
-                        id: \.element.id) { _, page in
-                    let globalIndex = allPages.firstIndex {
-                        $0.id == page.id
-                    } ?? 0
+                ForEach(visiblePages) { page in
+                    pageCell(page: page, notebook: notebook)
+                }
+            }
+            PrimaryButton(title: "Add page") {
+                Task {
+                    _ = await notebooks.addPage(
+                        notebookID: notebookID,
+                        afterPageID: visiblePages.last?.id,
+                        sectionID: selectedSectionID
+                            ?? notebook.sections.first?.id)
+                }
+            }
+        }
+    }
+
+
+    private func pageCell(page: NotePageModel,
+                          notebook: NotebookModel) -> some View {
+        let globalIndex = allPages.firstIndex { $0.id == page.id } ?? 0
+        return
                     NavigationLink {
                         PageEditorView(notebookID: notebookID,
                                        pageID: page.id)
@@ -624,18 +650,6 @@ struct NotebookDetailView: View {
                                 notebookID: notebookID, pageID: page.id)
                         }
                     }
-                }
-            }
-            PrimaryButton(title: "Add page") {
-                Task {
-                    _ = await notebooks.addPage(
-                        notebookID: notebookID,
-                        afterPageID: visiblePages.last?.id,
-                        sectionID: selectedSectionID
-                            ?? notebook.sections.first?.id)
-                }
-            }
-        }
     }
 
     @ViewBuilder

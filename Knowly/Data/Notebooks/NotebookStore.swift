@@ -174,7 +174,7 @@ final class NotebookStore: ObservableObject {
         notebooks.append(notebook)
         pagesByNotebook[notebook.id] = [page]
         await persist(touch(notebook))
-        return notebook(id: notebook.id) ?? notebook
+        return self.notebook(id: notebook.id) ?? notebook
     }
 
     func updateNotebook(_ notebook: NotebookModel) async {
@@ -331,7 +331,7 @@ final class NotebookStore: ObservableObject {
         pagesByNotebook[notebookID] = cached
         renormalize(notebookID: notebookID)
         await persist(touch(notebook))
-        return page(notebookID: notebookID, pageID: page.id)
+        return self.page(notebookID: notebookID, pageID: page.id)
     }
 
     @discardableResult
@@ -492,7 +492,7 @@ final class NotebookStore: ObservableObject {
         let now = Self.nowMs
         var notebook: NotebookModel
         let isNew: Bool
-        if let intoNotebookID, let existing = notebook(id: intoNotebookID) {
+        if let intoNotebookID, let existing = self.notebook(id: intoNotebookID) {
             notebook = existing
             isNew = false
             _ = await openNotebook(id: existing.id)
@@ -528,7 +528,7 @@ final class NotebookStore: ObservableObject {
                 noticeMessage = "Imported the first \(result.imported) "
                     + "of \(result.total) pages (100-page limit)."
             }
-            return notebook(id: notebook.id)
+            return self.notebook(id: notebook.id)
         } catch {
             errorMessage = (error as? LocalizedError)?.errorDescription
                 ?? "That PDF couldn't be imported. Nothing was changed."

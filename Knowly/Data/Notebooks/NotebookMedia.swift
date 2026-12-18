@@ -169,11 +169,11 @@ enum NotebookMedia {
             image.draw(in: CGRect(origin: .zero, size: size))
         }
         if isPNG, let png = resized.pngData() {
-            return (png, "image/png", size.width, size.height)
+            return (png, "image/png", Double(size.width), Double(size.height))
         }
         guard let jpeg = resized.jpegData(compressionQuality: 0.85)
         else { return nil }
-        return (jpeg, "image/jpeg", size.width, size.height)
+        return (jpeg, "image/jpeg", Double(size.width), Double(size.height))
     }
 }
 
