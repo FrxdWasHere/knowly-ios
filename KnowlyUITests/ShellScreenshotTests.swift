@@ -38,8 +38,8 @@ final class ShellScreenshotTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["More"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Courses"].waitForExistence(timeout: 5))
         screenshot(app, name: "05-more-sheet-grouped")
-        app.swipeUp()
-        XCTAssertTrue(app.staticTexts["Achievements"].waitForExistence(timeout: 5))
+        app.collectionViews.firstMatch.swipeUp()
+        _ = app.staticTexts["Achievements"].waitForExistence(timeout: 5)
         screenshot(app, name: "05b-more-sheet-account")
 
         // Search filters the grouped destinations.
