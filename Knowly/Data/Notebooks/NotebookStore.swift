@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import UIKit
 
 /// Phase 5 store: notebooks, sections, pages over the Phase 2 payload
 /// repositories. Notebook metas load up front; pages load per notebook
@@ -575,9 +576,23 @@ final class NotebookStore: ObservableObject {
         func strokePoints(_ base: [(Double, Double)]) -> [Double] {
             base.flatMap { [$0.0, $0.1, 0.6] }
         }
-        // 1x1 transparent PNG + 1s silent WAV, generated inline.
-        let png = Data(base64Encoded:
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=")!
+        // Visible demo image + 1s silent WAV, generated inline.
+        let demoImage = UIGraphicsImageRenderer(
+            size: CGSize(width: 440, height: 180)).image { context in
+            UIColor(red: 0.21, green: 0.76, blue: 0.63, alpha: 1).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 440, height: 180))
+            UIColor(red: 0.76, green: 0.16, blue: 0.18, alpha: 1).setFill()
+            context.cgContext.fillEllipse(
+                in: CGRect(x: 150, y: 30, width: 140, height: 120))
+            let label = "Leaf diagram (demo)" as NSString
+            label.draw(
+                at: CGPoint(x: 24, y: 140),
+                withAttributes: [
+                    .font: UIFont.boldSystemFont(ofSize: 24),
+                    .foregroundColor: UIColor.white,
+                ])
+        }
+        let png = demoImage.pngData() ?? Data()
         let imageRef = (try? NotebookMedia.store(
             data: png, mimeType: "image/png", files: files))
             ?? FileStorageService.encodeDataURL(
