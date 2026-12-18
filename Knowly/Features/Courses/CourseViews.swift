@@ -334,8 +334,8 @@ struct LessonReaderView: View {
             await store.openLesson(courseID: courseID, lessonID: lessonID)
             openedAt = Date()
             if !notesLoaded {
-                notes = store.progress(courseID: courseID)?["lessons"]?
-                    [lessonID]?["notes"]?.stringValue ?? ""
+                notes = (store.progress(courseID: courseID)?["lessons"]?[lessonID]?["notes"]?
+                    .stringValue) ?? ""
                 notesLoaded = true
             }
         }

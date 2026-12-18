@@ -454,7 +454,8 @@ struct ComparisonBlockView: View {
                 Text("Tap to reveal")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(K.onAccent.color)
-                    .frame(width: 134, minHeight: 44)
+                    .frame(width: 134)
+                    .frame(minHeight: 44)
                     .background(K.grape.color)
                     .clipShape(RoundedRectangle(cornerRadius: 6))
             }

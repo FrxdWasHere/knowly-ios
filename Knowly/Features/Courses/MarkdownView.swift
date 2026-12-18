@@ -69,7 +69,7 @@ struct MarkdownView: View {
                                 .foregroundStyle(ink)
                             ForEach(Array(item.children.enumerated()),
                                     id: \.offset) { _, child in
-                                blockView(child)
+                                AnyView(blockView(child))
                             }
                         }
                     }
@@ -81,7 +81,7 @@ struct MarkdownView: View {
                     .frame(width: 3)
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(inner.enumerated()), id: \.offset) { _, child in
-                        blockView(child)
+                        AnyView(blockView(child))
                     }
                 }
             }
