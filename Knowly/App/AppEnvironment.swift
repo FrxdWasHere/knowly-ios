@@ -25,10 +25,29 @@ final class AppEnvironment: ObservableObject {
     /// timetable, settings over the AppState residual.
     let productivityStore: ProductivityStore
 
-    init(persistence: PersistenceController = .shared, log: AppLog = AppLog()) {
+    init(persistence: PersistenceController? = nil,
+         log: AppLog = AppLog()) {
+        // Screenshot/seed launch arguments are DEBUG-only and use
+        // ephemeral storage, so demo data can never enter a real
+        // library, backup, or sync snapshot (hire blocker).
+        #if DEBUG
+        let screenshotMode = ProcessInfo.processInfo.arguments
+            .contains { $0.hasPrefix("-knowly-seed-")
+                || $0.hasPrefix("-knowly-show-")
+                || $0.hasPrefix("-knowly-force-") }
+        #else
+        let screenshotMode = false
+        #endif
         self.persistence = persistence
+            ?? (screenshotMode ? PersistenceController(inMemory: true)
+                               : .shared)
         self.log = log
-        let files = FileStorageService()
+        let files = screenshotMode
+            ? FileStorageService(
+                root: FileManager.default.temporaryDirectory
+                    .appendingPathComponent(
+                        "KnowlyScreenshots-\(UUID().uuidString)"))
+            : FileStorageService()
         let store = CoreDataLibraryStore(persistence: persistence,
                                          mediaFiles: files)
         libraryStore = store

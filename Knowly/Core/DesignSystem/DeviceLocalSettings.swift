@@ -25,12 +25,32 @@ final class DeviceLocalSettings: ObservableObject {
         }
     }
 
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        potatoMode = defaults.bool(forKey: "deviceLocal.potatoMode")
-        inAppReduceMotion = defaults.bool(forKey: "deviceLocal.reduceMotion")
-        themeOverride = ThemeOverride(
-            rawValue: defaults.string(
-                forKey: "deviceLocal.themeOverride") ?? "") ?? .account
+    init(defaults: UserDefaults? = nil) {
+        // Screenshot launch overrides (Fred's all-screens gallery)
+        // are DEBUG-only, non-persisting (didSet does not fire in
+        // init), and backed by a volatile defaults suite so a
+        // screenshot run can never flip real device settings.
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        let screenshotMode = args.contains {
+            $0.hasPrefix("-knowly-seed-")
+                || $0.hasPrefix("-knowly-show-")
+                || $0.hasPrefix("-knowly-force-") }
+        #else
+        let args: [String] = []
+        let screenshotMode = false
+        #endif
+        let resolved = defaults ?? (screenshotMode
+            ? UserDefaults(suiteName:
+                "knowly.screenshots.\(UUID().uuidString)") ?? .standard
+            : .standard)
+        self.defaults = resolved
+        potatoMode = args.contains("-knowly-force-potato")
+            || resolved.bool(forKey: "deviceLocal.potatoMode")
+        inAppReduceMotion = resolved.bool(forKey: "deviceLocal.reduceMotion")
+        themeOverride = args.contains("-knowly-force-dark") ? .dark
+            : ThemeOverride(
+                rawValue: resolved.string(
+                    forKey: "deviceLocal.themeOverride") ?? "") ?? .account
     }
 }

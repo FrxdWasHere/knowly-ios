@@ -10,6 +10,9 @@ final class Phase3ScreenshotTests: XCTestCase {
     }
 
     private func screenshot(_ app: XCUIApplication, name: String) {
+        // Fred: a few seconds between pressing a button and
+        // screenshotting, so animations/texture settle.
+        Thread.sleep(forTimeInterval: 2.5)
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
