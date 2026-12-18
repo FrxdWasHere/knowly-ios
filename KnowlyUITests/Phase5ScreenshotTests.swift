@@ -36,7 +36,9 @@ final class Phase5ScreenshotTests: XCTestCase {
         screenshot(app, name: "phase5-01-notebooks")
         notebook.tap()
 
-        XCTAssertTrue(app.staticTexts["Lab"].firstMatch
+        XCTAssertTrue(app.buttons.matching(
+            NSPredicate(format: "label CONTAINS %@",
+                        "Section Lab")).firstMatch
             .waitForExistence(timeout: 10))
         screenshot(app, name: "phase5-02-sections-pages")
 
