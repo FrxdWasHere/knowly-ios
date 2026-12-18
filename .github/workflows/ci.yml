@@ -120,7 +120,16 @@ jobs:
         if: failure()
         run: |
           xcrun xcresulttool get test-results summary --path TestResults.xcresult > /tmp/summary.json || true
-          head -c 3000 /tmp/summary.json | while IFS= read -r line; do echo "::error::$line"; done || true
+          python3 - <<'PYEOF'
+          import json
+          try:
+              data = json.load(open("/tmp/summary.json"))
+          except Exception as exc:
+              print(f"::error::no summary: {exc}"); raise SystemExit
+          print("::error::" + json.dumps({k: data.get(k) for k in ("totalTestCount","passedTests","failedTests","skippedTests","expectedFailures")}))
+          for failure in data.get("testFailures", []):
+              print("::error::" + json.dumps(failure)[:1500])
+          PYEOF
 
       # UI preview screenshots (Fred's chosen preview method). Simulator
       # iOS 18.6 / iPhone 16 geometry — NOT physical iPhone 8 Plus iOS 16
