@@ -23,6 +23,7 @@ struct KnowlyApp: App {
                 .environmentObject(environment)
                 .environmentObject(environment.learningStore)
                 .environmentObject(environment.courseStore)
+                .environmentObject(environment.notebookStore)
                 .environmentObject(deviceSettings)
         }
     }

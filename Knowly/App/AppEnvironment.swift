@@ -18,16 +18,21 @@ final class AppEnvironment: ObservableObject {
     /// Phase 4 courses/modules/cheat sheets over the same payload
     /// repositories. Local-first; no account required.
     let courseStore: CourseStore
+    /// Phase 5 notebooks/media over the same payload repositories;
+    /// media bytes are managed files via the Phase 2 file service.
+    let notebookStore: NotebookStore
 
     init(persistence: PersistenceController = .shared, log: AppLog = AppLog()) {
         self.persistence = persistence
         self.log = log
-        let store = CoreDataLibraryStore(persistence: persistence)
         let files = FileStorageService()
+        let store = CoreDataLibraryStore(persistence: persistence,
+                                         mediaFiles: files)
         libraryStore = store
         fileStorage = files
         backupService = BackupImportService(store: store, files: files)
         learningStore = LearningStore(store: store)
         courseStore = CourseStore(store: store)
+        notebookStore = NotebookStore(store: store, files: files)
     }
 }

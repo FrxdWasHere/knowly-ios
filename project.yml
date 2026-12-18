@@ -24,6 +24,7 @@ targets:
       path: Knowly/App/Info.plist
       properties:
         UILaunchScreen: {}
+        NSMicrophoneUsageDescription: Knowly records voice notes you attach to notebook pages. Recordings stay on this device unless you export or sync your library.
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:
