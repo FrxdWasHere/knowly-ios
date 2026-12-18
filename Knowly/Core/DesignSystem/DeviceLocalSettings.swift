@@ -25,6 +25,15 @@ final class DeviceLocalSettings: ObservableObject {
         }
     }
 
+    /// DEBUG screenshot overrides (Phase 8 gallery): forced
+    /// high-contrast / colorblind / density / font-scale so the
+    /// applied palettes are eyeballable in CI screenshots. Release
+    /// builds always nil; account settings rule there.
+    let forcedHighContrast: Bool
+    let forcedColorblind: Bool
+    let forcedDensity: String?
+    let forcedFontScale: Double?
+
     init(defaults: UserDefaults? = nil) {
         // Screenshot launch overrides (Fred's all-screens gallery)
         // are DEBUG-only, non-persisting (didSet does not fire in
@@ -52,5 +61,12 @@ final class DeviceLocalSettings: ObservableObject {
             : ThemeOverride(
                 rawValue: resolved.string(
                     forKey: "deviceLocal.themeOverride") ?? "") ?? .account
+        forcedHighContrast = args.contains("-knowly-force-highcontrast")
+        forcedColorblind = args.contains("-knowly-force-colorblind")
+        forcedDensity = args.contains("-knowly-force-compact")
+            ? "compact"
+            : args.contains("-knowly-force-spacious") ? "spacious" : nil
+        forcedFontScale = args.contains("-knowly-force-fontscale-large")
+            ? 1.6 : nil
     }
 }

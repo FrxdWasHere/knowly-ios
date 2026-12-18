@@ -10,7 +10,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "phase1-foundation", "phase2-data-backup", "phase3-core-learning", "phase4-courses-modules", "phase5-notebooks-media", "phase6-productivity-print", "phase7-cloud-social"]
+    branches: [main, "phase1-foundation", "phase2-data-backup", "phase3-core-learning", "phase4-courses-modules", "phase5-notebooks-media", "phase6-productivity-print", "phase7-cloud-social", "phase8-release"]
   pull_request:
   workflow_dispatch:
 
@@ -40,6 +40,46 @@ jobs:
                  if hashlib.sha256((root / e["file"]).read_bytes()).hexdigest() != e["sha256"]]
           print(f"{len(manifest['fixtures'])} fixtures, mismatches: {bad}")
           sys.exit(1 if bad else 0)
+          PY
+
+      # Phase 8 security gate: no secret-shaped strings in source.
+      # Publishable/anon keys are build settings, never committed;
+      # service-role/secret keys are refused by the app at startup.
+      # Patterns are assembled so this workflow does not match itself.
+      - name: Secret scan (Phase 8)
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          pats = [r"sb_" + r"secret_[A-Za-z0-9]", r"sk_" + r"live_",
+                  r"-----BEGIN " + r"(RSA |EC )?PRIVATE KEY-----",
+                  r"eyJ[A-Za-z0-9_-]{20,}\." + r"eyJ[A-Za-z0-9_-]{20,}\."]
+          hits = []
+          for path in pathlib.Path(".").rglob("*"):
+              if path.is_dir() or ".git" in path.parts: continue
+              if path.suffix not in {".swift", ".yml", ".md", ".json",
+                                     ".plist", ".xcprivacy", ".txt"}:
+                  continue
+              if "Fixtures" in path.parts: continue
+              text = path.read_text(errors="ignore")
+              for pat in pats:
+                  if re.search(pat, text):
+                      hits.append((str(path), pat))
+          print("secret-scan hits:", hits)
+          sys.exit(1 if hits else 0)
+          PY
+
+      - name: Validate privacy manifest (Phase 8)
+        run: |
+          plutil -lint Knowly/Resources/PrivacyInfo.xcprivacy
+          python3 - <<'PY'
+          import plistlib, sys
+          d = plistlib.load(open(
+              "Knowly/Resources/PrivacyInfo.xcprivacy", "rb"))
+          assert d["NSPrivacyTracking"] is False
+          assert d["NSPrivacyTrackingDomains"] == []
+          print("privacy manifest OK:",
+                len(d["NSPrivacyCollectedDataTypes"]), "collected types,",
+                len(d["NSPrivacyAccessedAPITypes"]), "accessed APIs")
           PY
 
       - name: Select pinned Xcode 26.3
@@ -92,12 +132,21 @@ jobs:
           unzip -l Knowly-unsigned.ipa > /tmp/ipa-listing.txt
           head -20 /tmp/ipa-listing.txt
           ls -lh Knowly-unsigned.ipa
+          # Phase 8: record size + sha256 beside the artifact so the
+          # delivered IPA can be verified byte-for-byte.
+          shasum -a 256 Knowly-unsigned.ipa | tee Knowly-unsigned.ipa.sha256
+          stat -f "IPA bytes: %z" Knowly-unsigned.ipa
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist"
+          test -f "$APP_PATH/PrivacyInfo.xcprivacy" && echo "PrivacyInfo.xcprivacy in bundle" || echo "::warning::PrivacyInfo.xcprivacy NOT in app bundle"
 
       - name: Upload unsigned .ipa artifact
         uses: actions/upload-artifact@v4
         with:
           name: Knowly-unsigned-ipa
-          path: Knowly-unsigned.ipa
+          path: |
+            Knowly-unsigned.ipa
+            Knowly-unsigned.ipa.sha256
           retention-days: 7
           if-no-files-found: error
 

@@ -69,6 +69,11 @@ enum ShellConfiguration {
 }
 
 struct AppShellView: View {
+    /// Phase 8: previous session ended without clean backgrounding
+    /// (foreground crash / force-quit). Surfaced, never hidden.
+    var previousExitAbnormal: Bool = false
+    @State private var recoveryNoticeDismissed = false
+    @State private var reviewBadge = 0
     @EnvironmentObject private var learning: LearningStore
     @EnvironmentObject private var courses: CourseStore
     @EnvironmentObject private var notebooks: NotebookStore
@@ -98,10 +103,10 @@ struct AppShellView: View {
                 // Native badges: Daily Review queue (Phase 3) and
                 // unread chat threads (Phase 7, in-app only — no
                 // APNs yet).
-                .badge(tab.id == "daily-review"
-                       ? SrsEngine.buildDailyReviewQueue(
-                            decks: learning.decks, now: LearningStore.nowMs,
-                            cap: learning.srsConfig.dailyNewCardCap).queue.count
+                // Badge count is memoised in state (Phase 8 perf):
+                // rebuilding the SRS queue on every render is wasted
+                // work on A10. Recomputed when decks/cap change.
+                .badge(tab.id == "daily-review" ? reviewBadge
                        : tab.id == "chat" ? cloud.unreadThreadCount
                        : tab.badge)
                 .tag(tab.id)
@@ -127,13 +132,50 @@ struct AppShellView: View {
         .sheet(isPresented: $showingMore) {
             MoreSheetView()
         }
+        .safeAreaInset(edge: .top) {
+            if previousExitAbnormal && !recoveryNoticeDismissed {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "exclamationmark.triangle")
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Knowly closed unexpectedly last time.")
+                            .font(.subheadline.weight(.semibold))
+                        Text("Your library is on this device. If "
+                             + "anything looks missing, restore from "
+                             + "Settings > Backup and restore.")
+                            .font(.footnote)
+                    }
+                    Spacer()
+                    Button("Dismiss") {
+                        recoveryNoticeDismissed = true
+                    }
+                    .frame(minHeight: 44)
+                }
+                .foregroundStyle(DesignTokens.ColorToken.ink.color)
+                .padding(.horizontal, 16)
+                .background(DesignTokens.ColorToken.paper.color)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("shell.recoveryNotice")
+            }
+        }
+        .onChange(of: learning.decks) { _ in refreshReviewBadge() }
+        .onChange(of: learning.srsConfig.dailyNewCardCap) { _ in
+            refreshReviewBadge()
+        }
         .task {
             await learning.loadIfNeeded()
             await courses.loadIfNeeded()
             await notebooks.loadIfNeeded()
             await productivity.loadIfNeeded()
             await productivity.seedDemoIfRequested(decks: learning.decks)
+            refreshReviewBadge()
         }
+    }
+
+    private func refreshReviewBadge() {
+        reviewBadge = SrsEngine.buildDailyReviewQueue(
+            decks: learning.decks, now: LearningStore.nowMs,
+            cap: learning.srsConfig.dailyNewCardCap).queue.count
     }
 }
 
@@ -170,6 +212,7 @@ struct MoreSheetView: View {
     }
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appearancePolicy) private var appearance
     @State private var searchText = ""
 
     private var filteredGroups: [MoreGroup] {
@@ -193,7 +236,7 @@ struct MoreSheetView: View {
                                 moreDestination(destination.id)
                             } label: {
                                 Label(destination.title, systemImage: destination.systemImage)
-                                    .frame(minHeight: DesignTokens.minimumTouchTarget)
+                                    .frame(minHeight: appearance.rowMinHeight)
                             }
                         }
                     }

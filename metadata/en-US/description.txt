@@ -1,0 +1,19 @@
+Knowly is a free, local-first study workspace. Build decks with nine
+question types, review with spaced repetition, read courses and
+modules, write in notebooks with drawing, PDF and audio notes, and
+track progress with XP, streaks and analytics.
+
+Everything core works offline with no account. Your library lives on
+your device. An optional account adds sync, share links, friends,
+chat, study rooms, duels and leagues.
+
+Import and export backup-v2 files compatible with Knowly on the web.
+Corrupt imports can never destroy your library, and recovery points
+are built in.
+
+Accessible by design: VoiceOver, Dynamic Type, reduced motion,
+high-contrast and colorblind-safe palettes, density and font scale,
+and Potato Mode for older iPhones. Runs on iOS 16.
+
+No analytics, no tracking, no ads, no subscriptions, no in-app AI
+service. MIT licensed.

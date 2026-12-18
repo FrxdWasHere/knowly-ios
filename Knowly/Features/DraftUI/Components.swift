@@ -19,6 +19,7 @@ struct DemoBanner: View {
 }
 
 struct PrimaryButton: View {
+    @Environment(\.appearancePolicy) private var appearance
     let title: String
     var action: () -> Void = {}
     var body: some View {
@@ -28,12 +29,16 @@ struct PrimaryButton: View {
                 .background(K.coralInk.color)
                 .foregroundStyle(K.onAccent.color)
                 .clipShape(RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6)
+                    .stroke(K.ink.color,
+                            lineWidth: appearance.focusRingWidth))
         }
         .accessibilityLabel(title)
     }
 }
 
 struct SecondaryButton: View {
+    @Environment(\.appearancePolicy) private var appearance
     let title: String
     var action: () -> Void = {}
     var body: some View {
@@ -41,7 +46,8 @@ struct SecondaryButton: View {
             Text(title).font(.headline)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .overlay(RoundedRectangle(cornerRadius: 6)
-                    .stroke(K.ink.color, lineWidth: 2))
+                    .stroke(K.ink.color,
+                            lineWidth: max(2, appearance.focusRingWidth)))
                 .foregroundStyle(K.ink.color)
         }
     }
@@ -60,6 +66,8 @@ struct ErrorBanner: View {
             Spacer()
         }
         .foregroundStyle(K.ink.color)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Error: \(message)")
     }
 }
 
@@ -98,7 +106,9 @@ struct ProgressRule: View {
             }
         }
         .frame(height: 3)
-        .accessibilityValue("\(Int(fraction * 100)) percent")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Progress")
+        .accessibilityValue("\(Int(min(max(fraction, 0), 1) * 100)) percent")
     }
 }
 
@@ -148,7 +158,10 @@ struct MonoCount: View {
     let text: String
     var size: Font = .subheadline
     var body: some View {
-        Text(text).font(DesignTokens.Typography.mono(15)).foregroundStyle(K.mutedInk.color)
+        // Phase 8: honour the requested size (previously ignored,
+        // always 15pt mono) while keeping the mono face.
+        Text(text).font(size.monospaced())
+            .foregroundStyle(K.mutedInk.color)
     }
 }
 
@@ -175,6 +188,7 @@ struct StatesShowcase: View {
 }
 
 struct DraftScreen<Content: View>: View {
+    @Environment(\.appearancePolicy) private var appearance
     let title: String
     let content: Content
     init(_ title: String, @ViewBuilder content: () -> Content) {
@@ -183,7 +197,10 @@ struct DraftScreen<Content: View>: View {
     }
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            // Lazy: long screens materialise rows as they scroll
+            // (A10 memory/perf, Phase 8). Density scales rhythm.
+            LazyVStack(alignment: .leading,
+                       spacing: 20 * appearance.spacingScale) {
                 DemoBanner()
                 content
             }
@@ -199,6 +216,7 @@ struct DraftScreen<Content: View>: View {
 }
 
 struct DraftRow: View {
+    @Environment(\.appearancePolicy) private var appearance
     let title: String
     let detail: String
     var systemImage: String = "doc.text"
@@ -213,7 +231,7 @@ struct DraftRow: View {
             Spacer()
             Image(systemName: "chevron.right").foregroundStyle(K.mutedInk.color).accessibilityHidden(true)
         }
-        .frame(minHeight: 56)
+        .frame(minHeight: appearance.rowMinHeight)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

@@ -10,6 +10,9 @@ struct LibraryView: View {
     @State private var favoritesOnly = false
     @State private var sort = "recent"
     @State private var showingNewDeck = false
+    /// Phase 8 pagination: first page materialises immediately, the
+    /// rest pages in on demand however large the library grows.
+    @State private var deckWindow = PagedWindow()
     private let collections = ["Deck Library", "Modules", "Courses"]
 
     private var filteredDecks: [DeckModel] {
@@ -65,6 +68,9 @@ struct LibraryView: View {
             }
         }
         .searchable(text: $search, prompt: "Search library")
+        .onChange(of: search) { _ in deckWindow.reset() }
+        .onChange(of: favoritesOnly) { _ in deckWindow.reset() }
+        .onChange(of: sort) { _ in deckWindow.reset() }
         .task { await learning.loadIfNeeded() }
         .sheet(isPresented: $showingNewDeck) {
             DeckEditorSheet(deckID: nil)
@@ -124,11 +130,24 @@ struct LibraryView: View {
                 message: "No matches for \"\(search)\". Check the spelling "
                     + "or clear filters.")
         } else {
-            ForEach(filteredDecks) { deck in
+            ForEach(deckWindow.visible(of: filteredDecks)) { deck in
                 deckRow(deck)
             }
-            MonoCount(text: "Showing \(filteredDecks.count) of "
-                      + "\(learning.decks.count) decks", size: .caption)
+            if deckWindow.hasMore(total: filteredDecks.count) {
+                SecondaryButton(
+                    title: "Show more decks ("
+                        + "\(deckWindow.remaining(total: filteredDecks.count))"
+                        + " remaining)") {
+                    deckWindow.showMore(total: filteredDecks.count)
+                }
+                .accessibilityIdentifier("library.showMoreDecks")
+            }
+            MonoCount(text: "Showing "
+                      + "\(min(deckWindow.visibleCount, filteredDecks.count))"
+                      + " of \(filteredDecks.count) decks"
+                      + (filteredDecks.count == learning.decks.count
+                         ? "" : " (\(learning.decks.count) total)"),
+                      size: .caption)
         }
     }
 

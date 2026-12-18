@@ -39,6 +39,16 @@ No analytics, tracking, ads, subscriptions, or in-app AI service.
   study rooms, live multiplayer, duels, leagues, streak races,
   privacy controls, account deletion. APNs is designed/documented
   only — no push backend exists yet. See docs/phase7/.
+- Phase 8 release hardening: `phase8-release` branch / PR, stacked
+  on Phase 7, open. A10 performance budgets + pagination + bounded
+  caches, accessibility pass, density/font-scale/high-contrast/
+  colorblind-safe palettes applied, Core Data v1->current migration
+  tests, crash/recovery, PrivacyInfo.xcprivacy, App Store metadata
+  prepared (distribution ruling pending), version 1.0.0 (8),
+  unsigned IPA + Sideloadly/TestFlight docs. See docs/phase8/ and
+  the release checklist there: CI-verified vs device-outstanding vs
+  Fred rulings are kept separate; nothing here claims physical
+  iPhone 8 Plus validation.
 - Navigation Option C and notebook page ordering Option A approved
   18 Dec 2026 (docs/phase1/02 and 03).
 - CI compiles for iOS 16 and tests on an iOS 18.6 simulator. That does
