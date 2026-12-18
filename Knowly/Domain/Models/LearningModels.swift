@@ -34,7 +34,7 @@ struct TutorNotes: Codable, Equatable {
     var whyWrong: [WhyWrong]?
 }
 
-struct QuestionModel: Identifiable, Equatable, Hashable {
+struct QuestionModel: Identifiable, Equatable {
     var payload: JSONValue
 
     init(payload: JSONValue) { self.payload = payload }

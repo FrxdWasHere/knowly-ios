@@ -251,7 +251,7 @@ final class LearningStore: ObservableObject {
             await amendGrade(deckID: deckID, questionID: question.id,
                              previous: retryPreviousGrade, new: grade)
         } else {
-            await grade(deckID: deckID, questionID: question.id, grade: grade)
+            await self.grade(deckID: deckID, questionID: question.id, grade: grade)
         }
     }
 
