@@ -325,31 +325,37 @@ struct NotebookDetailView: View {
     }
 
     private var detailContent: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                if let notebook {
-                    header(notebook)
-                    sectionTabs(notebook)
-                    pageGrid(notebook)
-                } else {
-                    EmptyStateView(
-                        title: "Notebook unavailable",
-                        message: "This notebook couldn't be loaded. Your other notebooks are fine.")
-                }
-                if let error = notebooks.errorMessage {
-                    ErrorBanner(message: error)
-                }
-                if let notice = notebooks.noticeMessage {
-                    ErrorBanner(message: notice)
-                }
+        ScrollView { detailList }
+            .background(K.paper.color.ignoresSafeArea())
+            .navigationTitle(notebook?.title ?? "Notebook")
+            .toolbarBackground(K.paper.color, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar { detailToolbar }
+    }
+
+    private var detailList: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if let notebook {
+                header(notebook)
+                sectionTabs(notebook)
+                pageGrid(notebook)
+            } else {
+                EmptyStateView(
+                    title: "Notebook unavailable",
+                    message: "This notebook couldn't be loaded. Your other notebooks are fine.")
             }
-            .padding(16)
+            if let error = notebooks.errorMessage {
+                ErrorBanner(message: error)
+            }
+            if let notice = notebooks.noticeMessage {
+                ErrorBanner(message: notice)
+            }
         }
-        .background(K.paper.color.ignoresSafeArea())
-        .navigationTitle(notebook?.title ?? "Notebook")
-        .toolbarBackground(K.paper.color, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbar {
+        .padding(16)
+    }
+
+    @ToolbarContentBuilder
+    private var detailToolbar: some ToolbarContent {
             ToolbarItemGroup(placement: .navigationBarTrailing) {
                 Menu {
                     Button("Add page", systemImage: "plus") {
@@ -372,7 +378,7 @@ struct NotebookDetailView: View {
                         Task { await exportBundle() }
                     }
                     if NotebookPDFImporter.sourceURL(
-                        notebookID: notebookID,
+                        notebookId: notebookID,
                         files: notebooks.files) != nil {
                         Button("View source PDF", systemImage: "doc.richtext") {
                             showingSourcePDF = true
@@ -383,7 +389,6 @@ struct NotebookDetailView: View {
                 }
                 .accessibilityLabel("Notebook options")
             }
-        }
     }
 
     private func detailPresentations<Content: View>(
@@ -395,7 +400,7 @@ struct NotebookDetailView: View {
         }
         .sheet(isPresented: $showingSourcePDF) {
             if let url = NotebookPDFImporter.sourceURL(
-                notebookID: notebookID, files: notebooks.files) {
+                notebookId: notebookID, files: notebooks.files) {
                 SourcePDFView(url: url,
                               title: notebook?.title ?? "Source PDF")
             }
