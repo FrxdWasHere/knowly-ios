@@ -56,7 +56,36 @@ final class Phase2DataTests: XCTestCase {
             }
             if side == 0 { lhs = root } else { rhs = root }
         }
-        XCTAssertEqual(lhs, rhs, "semantic round-trip diff", file: file, line: line)
+        let diffs = Self.diffPaths(lhs, rhs)
+        XCTAssertTrue(diffs.isEmpty,
+                      "semantic round-trip diff at: \(diffs.prefix(20).joined(separator: ", "))",
+                      file: file, line: line)
+    }
+
+    static func diffPaths(_ lhs: JSONValue, _ rhs: JSONValue, path: String = "$") -> [String] {
+        switch (lhs, rhs) {
+        case (.object(let a), .object(let b)):
+            var out: [String] = []
+            for key in Set(a.keys).union(b.keys).sorted() {
+                guard let av = a[key], let bv = b[key] else {
+                    out.append("\(path).\(key) (missing one side)")
+                    continue
+                }
+                out += diffPaths(av, bv, path: "\(path).\(key)")
+                if out.count > 40 { return out }
+            }
+            return out
+        case (.array(let a), .array(let b)):
+            guard a.count == b.count else { return ["\(path) count \(a.count) vs \(b.count)"] }
+            var out: [String] = []
+            for index in a.indices {
+                out += diffPaths(a[index], b[index], path: "\(path)[\(index)]")
+                if out.count > 40 { return out }
+            }
+            return out
+        default:
+            return lhs == rhs ? [] : ["\(path): \(lhs) vs \(rhs)"]
+        }
     }
 
     // MARK: Fixture parse expectations
