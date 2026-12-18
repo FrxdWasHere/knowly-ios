@@ -38,6 +38,7 @@ enum ShellConfiguration {
         MoreGroup(id: "study", title: "Study", destinations: [
             MoreDestination(id: "courses", title: "Courses", systemImage: "graduationcap"),
             MoreDestination(id: "modules", title: "Modules", systemImage: "square.grid.2x2"),
+            MoreDestination(id: "cheat-sheets", title: "Cheat Sheets", systemImage: "doc.text"),
             MoreDestination(id: "notebooks", title: "Notebooks", systemImage: "notebook"),
         ]),
         MoreGroup(id: "social", title: "Social", destinations: [
@@ -55,6 +56,7 @@ enum ShellConfiguration {
 
 struct AppShellView: View {
     @EnvironmentObject private var learning: LearningStore
+    @EnvironmentObject private var courses: CourseStore
     @State private var selectedTab = "dashboard"
 
     @ViewBuilder
@@ -105,7 +107,10 @@ struct AppShellView: View {
         .sheet(isPresented: $showingMore) {
             MoreSheetView()
         }
-        .task { await learning.loadIfNeeded() }
+        .task {
+            await learning.loadIfNeeded()
+            await courses.loadIfNeeded()
+        }
     }
 }
 
@@ -113,8 +118,9 @@ struct MoreSheetView: View {
     @ViewBuilder
     private func moreDestination(_ id: String) -> some View {
         switch id {
-        case "courses": CourseReaderView()
-        case "modules": ModuleReaderView()
+        case "courses": CourseListView()
+        case "modules": ModuleListView()
+        case "cheat-sheets": CheatSheetsView()
         case "notebooks": NotebooksView()
         case "friends": SocialView(title: "Friends", initialSegment: 1)
         case "chat-more": SocialView(title: "Chat", initialSegment: 1)
@@ -168,29 +174,9 @@ struct MoreSheetView: View {
     }
 }
 
-/// Course contents entry point: native toolbar button + sheet.
-/// Explicitly not a second persistent bar (Option C).
-struct CourseContentsButton: View {
-    let lessonTitles: [String]
-    @State private var showingContents = false
-
-    var body: some View {
-        Button {
-            showingContents = true
-        } label: {
-            Label("Contents", systemImage: "list.bullet")
-        }
-        .sheet(isPresented: $showingContents) {
-            NavigationStack {
-                List(lessonTitles, id: \.self) { title in
-                    Text(title).frame(minHeight: DesignTokens.minimumTouchTarget)
-                }
-                .navigationTitle("Course contents")
-            }
-            .presentationDetents([.medium, .large])
-        }
-    }
-}
+/// Course contents entry point lives in Features/Courses
+/// (CourseContentsSheet): native toolbar button + sheet, explicitly
+/// not a second persistent bar (Option C, Phase 4).
 
 private struct PlaceholderDestinationView: View {
     let title: String

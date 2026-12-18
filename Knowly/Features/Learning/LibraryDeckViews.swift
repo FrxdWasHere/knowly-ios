@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Deck Library (real persistence) + deck detail/editor (UI draft
-/// 2.4/2.5). Modules/Courses segments stay labelled Phase 4 drafts;
+/// 2.4/2.5). Modules/Courses segments are the real Phase 4 lists;
 /// exactly three collections, per Fred's library rule.
 struct LibraryView: View {
     @EnvironmentObject private var learning: LearningStore
@@ -59,21 +59,9 @@ struct LibraryView: View {
             if collection == 0 {
                 deckLibrary
             } else if collection == 1 {
-                Text("Modules arrive in Phase 4. Your imported modules are "
-                     + "stored safely; the reader/editor is not built yet.")
-                    .foregroundStyle(K.mutedInk.color)
-                NavigationLink { ModuleReaderView() } label: {
-                    DraftRow(title: "Module reader (Phase 4 draft)",
-                             detail: "DRAFT", systemImage: "square.grid.2x2")
-                }
+                ModuleListContent()
             } else {
-                Text("Courses arrive in Phase 4. Your imported courses are "
-                     + "stored safely; the reader/editor is not built yet.")
-                    .foregroundStyle(K.mutedInk.color)
-                NavigationLink { CourseReaderView() } label: {
-                    DraftRow(title: "Course reader (Phase 4 draft)",
-                             detail: "DRAFT", systemImage: "graduationcap")
-                }
+                CourseListContent()
             }
         }
         .searchable(text: $search, prompt: "Search library")

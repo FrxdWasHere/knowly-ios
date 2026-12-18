@@ -74,6 +74,7 @@ final class CoreDataLibraryStore {
     func courses() async throws -> [EntityRecord] { try await fetchRecords(entity: "CourseEntity") }
     func modules() async throws -> [EntityRecord] { try await fetchRecords(entity: "ModuleEntity") }
     func notebooks() async throws -> [EntityRecord] { try await fetchRecords(entity: "NotebookEntity") }
+    func cheatSheets() async throws -> [EntityRecord] { try await fetchRecords(entity: "CheatSheetEntity") }
     /// Save a deck payload and re-sync its extracted QuestionEntity rows
     /// (Phase 3 editing; snapshot/export read the payload, queries read rows).
     func saveDeck(_ record: EntityRecord) async throws {
@@ -139,6 +140,7 @@ final class CoreDataLibraryStore {
     func saveCourse(_ record: EntityRecord) async throws { try await upsert(entity: "CourseEntity", record: record) }
     func saveModule(_ record: EntityRecord) async throws { try await upsert(entity: "ModuleEntity", record: record) }
     func saveNotebook(_ record: EntityRecord) async throws { try await upsert(entity: "NotebookEntity", record: record) }
+    func saveCheatSheet(_ record: EntityRecord) async throws { try await upsert(entity: "CheatSheetEntity", record: record) }
     func deleteDeck(id: String) async throws {
         let context = persistence.newBackgroundContext()
         try await context.perform {
@@ -199,6 +201,7 @@ final class CoreDataLibraryStore {
     }
     func deleteCourse(id: String) async throws { try await delete(entity: "CourseEntity", id: id) }
     func deleteModule(id: String) async throws { try await delete(entity: "ModuleEntity", id: id) }
+    func deleteCheatSheet(id: String) async throws { try await delete(entity: "CheatSheetEntity", id: id) }
     func deleteNotebook(id: String) async throws {
         // Pages/sections cascade via notebook relationship when linked;
         // payload-only pages are removed explicitly by notebookId.

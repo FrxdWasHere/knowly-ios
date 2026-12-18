@@ -1,0 +1,743 @@
+{
+ "title": "CSanSci Prep \u2014 Science (Earth, Biology, Chemistry, Physics)",
+ "subject": "Science",
+ "description": "A 28-lesson recap for Grade 11 STEM entrance preparation: complete Junior High School science merged with Science High Advance, balanced across earth science, biology, chemistry and physics with modest extra depth in biology and chemistry, plus a clearly labelled breadth-insurance appendix. Not official CSanSci coverage.",
+ "level": "Grade 10",
+ "emoji": "\ud83d\udd2c",
+ "color": "#2e9e5b",
+ "tags": [
+  "science",
+  "csansci-prep",
+  "grade-10",
+  "earth-science",
+  "biology",
+  "chemistry",
+  "physics"
+ ],
+ "isSTEM": true,
+ "needsEquations": true,
+ "needsGraphs": true,
+ "objectives": [
+  "Explain earth, life, chemical and physical systems across Grades 7 to 10 science",
+  "Distinguish neighbouring concepts and name the trap in each distractor",
+  "Apply named mnemonics, shortcuts and formulas and state when each fails",
+  "Solve stoichiometry, gas-law, motion, energy, wave and circuit problems with units"
+ ],
+ "estimatedMinutes": 766,
+ "sources": [
+  {
+   "title": "Merged recap basis",
+   "content": "Complete Philippine Junior High School (Grades 7-10, K-12/MATATAG) science scope merged with the existing Science High Advance science course and deck, rewritten and expanded so chemistry and physics are no longer thin. No official CSanSci coverage is claimed; breadth material is insurance only."
+  }
+ ],
+ "modules": [
+  {
+   "title": "Scientific Investigation and Measurement",
+   "summary": "Recap module: Scientific Investigation and Measurement. Balanced coverage with modest extra depth in biology and chemistry across the course.",
+   "objectives": [
+    "Explain the core ideas of Scientific Investigation and Measurement accurately under time pressure",
+    "Distinguish neighbouring concepts that examiners swap as distractors",
+    "Apply the module's named shortcuts and state when each one fails"
+   ],
+   "linkedDeckIds": [],
+   "lessons": [
+    {
+     "title": "Scientific Method, Variables and Fair Tests",
+     "summary": "How a question becomes a testable hypothesis, how variables are controlled, and how evidence \u2014 not opinion \u2014 settles a claim. This merges the Advance investigation lessons with Grades 7 and 10 investigatory skills.",
+     "objectives": [
+      "Define and distinguish the key terms of Scientific Method, Variables and Fair Tests",
+      "Apply the shortcut 'PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude' and state its trap",
+      "Answer scenario and computation items on this lesson under time pressure"
+     ],
+     "estimatedMinutes": 25,
+     "blocks": [
+      {
+       "type": "markdown",
+       "markdown": "# Scientific Method, Variables and Fair Tests\n\nHow a question becomes a testable hypothesis, how variables are controlled, and how evidence \u2014 not opinion \u2014 settles a claim. This merges the Advance investigation lessons with Grades 7 and 10 investigatory skills. This is a 25 to 30 minute recap, not a first encounter: it assumes Grades 7 to 10 science and the Science High Advance material, compresses them into the ideas an entrance exam can actually ask about, and flags the traps that cost marks. Work actively \u2014 cover definitions, say terms aloud, and do the checkpoints before reading their answers. Biology and chemistry receive somewhat more attention across this course, but every area here is examinable, and no part of this course claims to be official CSanSci coverage: the school has published no official topic list for this cycle, so this is a merged Junior High School recap plus breadth insurance.",
+       "highlightedText": [
+        "Scientific Method, Variables and Fair Tests"
+       ]
+      },
+      {
+       "type": "markdown",
+       "markdown": "## Core ideas, one by one\n\n\nObservation is information gathered with the senses or instruments, before any explanation is added. In an exam stem, look for that exact relationship rather than a familiar-looking word: distractors usually borrow vocabulary from neighbouring ideas in this lesson. If you can state observation in your own words and give one Philippine or everyday example, you own it; if you can only recognise the term, it will slip under time pressure.\n\nRemember inference: a reasoned explanation or conclusion drawn from observations, which may still be wrong. The fastest check is to ask what would change if inference were absent or reversed \u2014 that contrast is what scenario questions test. Pair it mentally with the term before and after it in this recap, because examiners love swapping close neighbours.\n\nHypothesis means a testable, tentative prediction, often written as an if-then statement. When a question describes a situation instead of naming hypothesis, translate the situation back into this definition before looking at the choices. Reading the choices first lets plausible wording pull you toward a neighbouring concept.\n\nFor independent variable, hold on to this: th",
+       "highlightedText": [
+        "observation"
+       ]
+      },
+      {
+       "type": "vocabulary",
+       "title": "Key vocabulary: Scientific Method, Variables and Fair Tests",
+       "markdown": "Cover the definitions and recall each term aloud.",
+       "content": {
+        "entries": [
+         {
+          "word": "observation",
+          "definition": "Information gathered with the senses or instruments, before any explanation is added.",
+          "example": "Exam cue: a stem describing 'information gathered with the senses or instruments, before any explanation is added' is asking for observation."
+         },
+         {
+          "word": "inference",
+          "definition": "A reasoned explanation or conclusion drawn from observations, which may still be wrong.",
+          "example": "Exam cue: a stem describing 'a reasoned explanation or conclusion drawn from observations, which may still be wrong' is asking for inference."
+         },
+         {
+          "word": "hypothesis",
+          "definition": "A testable, tentative prediction, often written as an if-then statement.",
+          "example": "Exam cue: a stem describing 'a testable, tentative prediction, often written as an if-then statement' is asking for hypothesis."
+         },
+         {
+          "word": "independent variable",
+          "definition": "The one factor the investigator deliberately changes in an experiment.",
+          "example": "Exam cue: a stem describing 'the one factor the investigator deliberately changes in an experiment' is asking for independent variable."
+         },
+         {
+          "word": "dependent variable",
+          "definition": "The factor that is measured to see whether it responds to the change.",
+          "example": "Exam cue: a stem describing 'the factor that is measured to see whether it responds to the change' is asking for dependent variable."
+         },
+         {
+          "word": "controlled variable",
+          "definition": "A factor kept the same across groups so it cannot explain the result.",
+          "example": "Exam cue: a stem describing 'a factor kept the same across groups so it cannot explain the result' is asking for controlled variable."
+         }
+        ]
+       }
+      },
+      {
+       "type": "markdown",
+       "markdown": "## How the ideas connect\n\nThe spine of this lesson runs through observation, inference, hypothesis, independent variable, dependent variable, controlled variable, control group, fair test, data, conclusion, theory, law, replication, bias, qualitative data, quantitative data. Do not memorise that list as a chant; instead trace cause and effect along it. Ask, for each neighbouring pair, which one comes first, which one depends on the other, and what evidence would show the link. Entrance questions rarely ask for a bare definition twice; they embed the definition in a farm, a coastline, a laboratory, a jeepney ride or a hospital scene and ask which idea explains it. The translation skill \u2014 scene to concept \u2014 is therefore worth more than any single fact. Practise it by inventing one scene per term: a scene you invented yourself is remembered far better than one you merely read. Where this lesson touches the Philippines, use that anchor deliberately: local examples such as monsoon rains, volcanic islands, coral reefs, rice fields and crowded circuits are exactly the contexts a Philippine science exam reaches for. Finally, connect outward: name one idea from an earlier lesson that this l",
+       "highlightedText": []
+      },
+      {
+       "type": "comparison-table",
+       "title": "Do not swap: observation vs inference",
+       "content": {
+        "columns": [
+         "Observation",
+         "Inference"
+        ],
+        "rows": [
+         {
+          "label": "Meaning",
+          "cells": [
+           "Information gathered with the senses or instruments, before any explanation is added.",
+           "A reasoned explanation or conclusion drawn from observations, which may still be wrong."
+          ]
+         },
+         {
+          "label": "Exam cue",
+          "cells": [
+           "Stem describes: information gathered with the senses or instruments, before any explanation is added.",
+           "Stem describes: a reasoned explanation or conclusion drawn from observations, which may still be wrong."
+          ]
+         },
+         {
+          "label": "Neighbour to watch",
+          "cells": [
+           "Not inference, and not hypothesis.",
+           "Not observation, and not hypothesis."
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "type": "markdown",
+       "markdown": "## Mind trick: PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude\n\nSay PHEOC whenever a question asks for the order of investigation. Use it to eliminate any choice that concludes before observing or experiments before hypothesising. Use the trick at the moment of decision, not as decoration after answering: state it silently, let it eliminate at least one choice, then verify the survivor against the definition. A shortcut that cannot eliminate a choice is trivia; a shortcut that eliminates two is marks. Trap: real research loops back \u2014 a failed hypothesis sends you to a new problem. PHEOC is the exam order for one cycle, not a law that science never revisits a step. When the trick and a definition seem to disagree, trust the definition \u2014 tricks compress, and compression always loses edge cases. Write the trick on your scratch paper at the start of a practice set until it fires automatically, then stop writing it; automatic recall is the goal, and the writing is only scaffolding.",
+       "highlightedText": [
+        "PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude"
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "warning",
+       "title": "Trap alert",
+       "markdown": "Trap: real research loops back \u2014 a failed hypothesis sends you to a new problem. PHEOC is the exam order for one cycle, not a law that science never revisits a step.",
+       "highlightedText": []
+      },
+      {
+       "type": "markdown",
+       "markdown": "## Traps and misconceptions\n\nThe most expensive error in this lesson is swapping close neighbours, for example treating observation and inference as interchangeable when observation is information gathered with the senses or instruments, before any explanation is added while inference is a reasoned explanation or conclusion drawn from observations, which may still be wrong. Examiners build distractors from exactly these swaps, so any choice that feels familiar but slightly off probably is. Second, watch absolute words \u2014 always, never, only, all \u2014 because science statements with absolutes are usually false unless the definition itself is absolute. Third, check units and direction before numbers: many computation items are lost to kelvin versus Celsius, kilograms versus grams, or away-from versus toward, long before arithmetic begins. Fourth, do not let a long stem intimidate you; underline the quantity or concept actually asked, cross out story detail, and the question usually shrinks to one definition or one formula from this recap. Fifth, when two choices both look right, prefer the one that is right for the reason given in the stem, not merely true in general \u2014 true-but-irrelevan",
+       "highlightedText": []
+      }
+     ],
+     "questions": [
+      {
+       "id": "s1q1",
+       "question": "In this lesson, which term means: information gathered with the senses or instruments, before any explanation is added?",
+       "explanation": "Observation is information gathered with the senses or instruments, before any explanation is added.",
+       "difficulty": "easy",
+       "concept": "Scientific Method, Variables and Fair Tests",
+       "hint": "Recall the lesson shortcut: PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude.",
+       "tutor": {
+        "simple": "Observation is information gathered with the senses or instruments, before any explanation is added.",
+        "mnemonic": "PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude: Say PHEOC whenever a question asks for the order of investigation. Use it to eliminate any choice that concludes before observing or experiments before hypothesising.",
+        "example": "In Scientific Method, Variables and Fair Tests, anchor on this: Observation is information gathered with the senses or instruments, before any explanation is added.",
+        "whyWrong": [
+         {
+          "option": "independent variable",
+          "why": "Independent variable is the one factor the investigator deliberately changes in an experiment, a different idea in this lesson."
+         },
+         {
+          "option": "fair test",
+          "why": "Fair test is an experiment in which only the independent variable differs between groups, a different idea in this lesson."
+         },
+         {
+          "option": "law",
+          "why": "Law is a concise statement describing a consistent natural pattern, often as an equation, a different idea in this lesson."
+         }
+        ],
+        "whyCorrect": "The definition given is the definition of observation."
+       },
+       "tags": [
+        "investigation",
+        "scientific-method-variables-and-fair-tests"
+       ],
+       "incorrectExplanation": "Trap: real research loops back \u2014 a failed hypothesis sends you to a new problem. PHEOC is the exam order for one cycle, not a law that science never revisits a step.",
+       "type": "multiple-choice",
+       "options": [
+        "observation",
+        "independent variable",
+        "fair test",
+        "law"
+       ],
+       "answer": "observation"
+      },
+      {
+       "id": "s1q2",
+       "question": "What is the best definition of 'hypothesis'?",
+       "explanation": "Hypothesis: a testable, tentative prediction, often written as an if-then statement.",
+       "difficulty": "hard",
+       "concept": "Scientific Method, Variables and Fair Tests",
+       "hint": "Recall the lesson shortcut: PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude.",
+       "tutor": {
+        "simple": "Hypothesis: a testable, tentative prediction, often written as an if-then statement.",
+        "mnemonic": "PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude: Say PHEOC whenever a question asks for the order of investigation. Use it to eliminate any choice that concludes before observing or experiments before hypothesising.",
+        "example": "In Scientific Method, Variables and Fair Tests, anchor on this: Hypothesis: a testable, tentative prediction, often written as an if-then statement.",
+        "whyWrong": [
+         {
+          "option": "A factor kept the same across groups so it cannot explain the result.",
+          "why": "That defines controlled variable, not hypothesis."
+         },
+         {
+          "option": "A judgement supported by analysed data, stating whether the hypothesis was supported.",
+          "why": "That defines conclusion, not hypothesis."
+         },
+         {
+          "option": "A systematic influence that pushes results or interpretations in one direction.",
+          "why": "That defines bias, not hypothesis."
+         }
+        ],
+        "whyCorrect": "It states exactly what hypothesis means."
+       },
+       "tags": [
+        "investigation",
+        "scientific-method-variables-and-fair-tests"
+       ],
+       "incorrectExplanation": "Trap: real research loops back \u2014 a failed hypothesis sends you to a new problem. PHEOC is the exam order for one cycle, not a law that science never revisits a step.",
+       "type": "multiple-choice",
+       "options": [
+        "A factor kept the same across groups so it cannot explain the result.",
+        "A testable, tentative prediction, often written as an if-then statement.",
+        "A judgement supported by analysed data, stating whether the hypothesis was supported.",
+        "A systematic influence that pushes results or interpretations in one direction."
+       ],
+       "answer": "A testable, tentative prediction, often written as an if-then statement."
+      },
+      {
+       "id": "s1q3",
+       "question": "True or false: dependent variable is the factor that is measured to see whether it responds to the change.",
+       "explanation": "True. Dependent variable is the factor that is measured to see whether it responds to the change.",
+       "difficulty": "easy",
+       "concept": "Scientific Method, Variables and Fair Tests",
+       "hint": "Recall the lesson shortcut: PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude.",
+       "tutor": {
+        "simple": "True. Dependent variable is the factor that is measured to see whether it responds to the change.",
+        "mnemonic": "PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude: Say PHEOC whenever a question asks for the order of investigation. Use it to eliminate any choice that concludes before observing or experiments before hypothesising.",
+        "example": "In Scientific Method, Variables and Fair Tests, anchor on this: True. Dependent variable is the factor that is measured to see whether it responds to the change.",
+        "whyWrong": [
+         {
+          "option": "false",
+          "why": "The correct definition of dependent variable decides this."
+         }
+        ]
+       },
+       "tags": [
+        "investigation",
+        "scientific-method-variables-and-fair-tests"
+       ],
+       "incorrectExplanation": "Trap: real research loops back \u2014 a failed hypothesis sends you to a new problem. PHEOC is the exam order for one cycle, not a law that science never revisits a step.",
+       "type": "true-false",
+       "answer": "true"
+      }
+     ],
+     "linkedDeckIds": []
+    },
+    {
+     "title": "Measurement, SI Units, Graphs and Investigatory Skills",
+     "summary": "SI units and prefixes, accuracy versus precision, reading graphs and tables, and planning a school investigatory project from question to presentation.",
+     "objectives": [
+      "Define and distinguish the key terms of Measurement, SI Units, Graphs and Investigatory Skills",
+      "Apply the shortcut 'King Henry Died By Drinking Chocolate Milk' and state its trap",
+      "Answer scenario and computation items on this lesson under time pressure"
+     ],
+     "estimatedMinutes": 26,
+     "blocks": [
+      {
+       "type": "markdown",
+       "markdown": "# Measurement, SI Units, Graphs and Investigatory Skills\n\nSI units and prefixes, accuracy versus precision, reading graphs and tables, and planning a school investigatory project from question to presentation. This is a 25 to 30 minute recap, not a first encounter: it assumes Grades 7 to 10 science and the Science High Advance material, compresses them into the ideas an entrance exam can actually ask about, and flags the traps that cost marks. Work actively \u2014 cover definitions, say terms aloud, and do the checkpoints before reading their answers. Biology and chemistry receive somewhat more attention across this course, but every area here is examinable, and no part of this course claims to be official CSanSci coverage: the school has published no official topic list for this cycle, so this is a merged Junior High School recap plus breadth insurance.",
+       "highlightedText": [
+        "Measurement, SI Units, Graphs and Investigatory Skills"
+       ]
+      },
+      {
+       "type": "markdown",
+       "markdown": "## Core ideas, one by one\n\n\nRemember SI unit: the internationally agreed unit for a quantity, such as the metre, kilogram or second. The fastest check is to ask what would change if SI unit were absent or reversed \u2014 that contrast is what scenario questions test. Pair it mentally with the term before and after it in this recap, because examiners love swapping close neighbours.\n\nMetre means the SI unit of length, symbol m. When a question describes a situation instead of naming metre, translate the situation back into this definition before looking at the choices. Reading the choices first lets plausible wording pull you toward a neighbouring concept.\n\nFor kilogram, hold on to this: the SI unit of mass, symbol kg, equal to 1000 grams. A reliable self-test is to cover the term, read only the definition, and say the term aloud within three seconds. Slow recall in review becomes a guessed answer in the exam hall, so drill the slow ones twice.\n\nSecond is the SI unit of time, symbol s. In an exam stem, look for that exact relationship rather than a familiar-looking word: distractors usually borrow vocabulary from neighbouring ideas in this lesson. If you can state second in your own words",
+       "highlightedText": [
+        "SI unit"
+       ]
+      },
+      {
+       "type": "vocabulary",
+       "title": "Key vocabulary: Measurement, SI Units, Graphs and Investigatory Skills",
+       "markdown": "Cover the definitions and recall each term aloud.",
+       "content": {
+        "entries": [
+         {
+          "word": "SI unit",
+          "definition": "The internationally agreed unit for a quantity, such as the metre, kilogram or second.",
+          "example": "Exam cue: a stem describing 'the internationally agreed unit for a quantity, such as the metre, kilogram or second' is asking for SI unit."
+         },
+         {
+          "word": "metre",
+          "definition": "The SI unit of length, symbol m.",
+          "example": "Exam cue: a stem describing 'the SI unit of length, symbol m' is asking for metre."
+         },
+         {
+          "word": "kilogram",
+          "definition": "The SI unit of mass, symbol kg, equal to 1000 grams.",
+          "example": "Exam cue: a stem describing 'the SI unit of mass, symbol kg, equal to 1000 grams' is asking for kilogram."
+         },
+         {
+          "word": "second",
+          "definition": "The SI unit of time, symbol s.",
+          "example": "Exam cue: a stem describing 'the SI unit of time, symbol s' is asking for second."
+         },
+         {
+          "word": "kelvin",
+          "definition": "The SI unit of temperature, symbol K, with zero at absolute zero.",
+          "example": "Exam cue: a stem describing 'the SI unit of temperature, symbol K, with zero at absolute zero' is asking for kelvin."
+         },
+         {
+          "word": "ampere",
+          "definition": "The SI unit of electric current, symbol A.",
+          "example": "Exam cue: a stem describing 'the SI unit of electric current, symbol A' is asking for ampere."
+         }
+        ]
+       }
+      },
+      {
+       "type": "markdown",
+       "markdown": "## How the ideas connect\n\nThe spine of this lesson runs through SI unit, metre, kilogram, second, kelvin, ampere, mole, accuracy, precision, significant figures, independent axis, dependent axis, line graph, bar graph, mean, range. Do not memorise that list as a chant; instead trace cause and effect along it. Ask, for each neighbouring pair, which one comes first, which one depends on the other, and what evidence would show the link. Entrance questions rarely ask for a bare definition twice; they embed the definition in a farm, a coastline, a laboratory, a jeepney ride or a hospital scene and ask which idea explains it. The translation skill \u2014 scene to concept \u2014 is therefore worth more than any single fact. Practise it by inventing one scene per term: a scene you invented yourself is remembered far better than one you merely read. Where this lesson touches the Philippines, use that anchor deliberately: local examples such as monsoon rains, volcanic islands, coral reefs, rice fields and crowded circuits are exactly the contexts a Philippine science exam reaches for. Finally, connect outward: name one idea from an earlier lesson that this lesson depends on, and one later lesson that ",
+       "highlightedText": []
+      },
+      {
+       "type": "flowchart",
+       "title": "Process map: Measurement, SI Units, Graphs and Investigatory Skills",
+       "content": {
+        "steps": [
+         {
+          "label": "State the research question",
+          "kind": "start"
+         },
+         {
+          "label": "Review related literature",
+          "kind": "step"
+         },
+         {
+          "label": "Does the evidence fit?",
+          "kind": "decision",
+          "branch": "Yes -> continue \u00b7 No -> revise and repeat"
+         },
+         {
+          "label": "Write the methodology and materials list",
+          "kind": "step"
+         },
+         {
+          "label": "Collect and tabulate the data",
+          "kind": "step"
+         },
+         {
+          "label": "Analyse, conclude and present recommendations",
+          "kind": "end"
+         }
+        ]
+       }
+      },
+      {
+       "type": "markdown",
+       "markdown": "## Mind trick: King Henry Died By Drinking Chocolate Milk\n\nKilo, hecto, deca, base, deci, centi, milli \u2014 move the decimal one place per step. Use it for every prefix conversion before touching a calculator. Use the trick at the moment of decision, not as decoration after answering: state it silently, let it eliminate at least one choice, then verify the survivor against the definition. A shortcut that cannot eliminate a choice is trivia; a shortcut that eliminates two is marks. Trap: area and volume units move the decimal two or three places per step, because the unit is squared or cubed; King Henry alone undercounts them. When the trick and a definition seem to disagree, trust the definition \u2014 tricks compress, and compression always loses edge cases. Write the trick on your scratch paper at the start of a practice set until it fires automatically, then stop writing it; automatic recall is the goal, and the writing is only scaffolding.",
+       "highlightedText": [
+        "King Henry Died By Drinking Chocolate Milk"
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "warning",
+       "title": "Trap alert",
+       "markdown": "Trap: area and volume units move the decimal two or three places per step, because the unit is squared or cubed; King Henry alone undercounts them.",
+       "highlightedText": []
+      },
+      {
+       "type": "markdown",
+       "markdown": "## Traps and misconceptions\n\nThe most expensive error in this lesson is swapping close neighbours, for example treating SI unit and metre as interchangeable when SI unit is the internationally agreed unit for a quantity, such as the metre, kilogram or second while metre is the SI unit of length, symbol m. Examiners build distractors from exactly these swaps, so any choice that feels familiar but slightly off probably is. Second, watch absolute words \u2014 always, never, only, all \u2014 because science statements with absolutes are usually false unless the definition itself is absolute. Third, check units and direction before numbers: many computation items are lost to kelvin versus Celsius, kilograms versus grams, or away-from versus toward, long before arithmetic begins. Fourth, do not let a long stem intimidate you; underline the quantity or concept actually asked, cross out story detail, and the question usually shrinks to one definition or one formula from this recap. Fifth, when two choices both look right, prefer the one that is right for the reason given in the stem, not merely true in general \u2014 true-but-irrelevant is a designed distractor.",
+       "highlightedText": []
+      }
+     ],
+     "questions": [
+      {
+       "id": "s2q1",
+       "question": "Choose the term that fits: the SI unit of length, symbol m.",
+       "explanation": "Metre is the SI unit of length, symbol m.",
+       "difficulty": "medium",
+       "concept": "Measurement, SI Units, Graphs and Investigatory Skills",
+       "hint": "Recall the lesson shortcut: King Henry Died By Drinking Chocolate Milk.",
+       "tutor": {
+        "simple": "Metre is the SI unit of length, symbol m.",
+        "mnemonic": "King Henry Died By Drinking Chocolate Milk: Kilo, hecto, deca, base, deci, centi, milli \u2014 move the decimal one place per step. Use it for every prefix conversion before touching a calculator.",
+        "example": "In Measurement, SI Units, Graphs and Investigatory Skills, anchor on this: Metre is the SI unit of length, symbol m.",
+        "whyWrong": [
+         {
+          "option": "kelvin",
+          "why": "Kelvin is the SI unit of temperature, symbol K, with zero at absolute zero, a different idea in this lesson."
+         },
+         {
+          "option": "precision",
+          "why": "Precision is how close repeated measurements are to one another, regardless of truth, a different idea in this lesson."
+         },
+         {
+          "option": "line graph",
+          "why": "Line graph is a graph joining plotted points, best for showing how one quantity changes with another, a different idea in this lesson."
+         }
+        ],
+        "whyCorrect": "The definition given is the definition of metre."
+       },
+       "tags": [
+        "investigation",
+        "measurement-si-units-graphs-and-investigatory-skills"
+       ],
+       "incorrectExplanation": "Trap: area and volume units move the decimal two or three places per step, because the unit is squared or cubed; King Henry alone undercounts them.",
+       "type": "multiple-choice",
+       "options": [
+        "kelvin",
+        "precision",
+        "line graph",
+        "metre"
+       ],
+       "answer": "metre"
+      },
+      {
+       "id": "s2q2",
+       "question": "Which concept from the lesson is described as the SI unit of time, symbol s?",
+       "explanation": "Second is the SI unit of time, symbol s.",
+       "difficulty": "medium",
+       "concept": "Measurement, SI Units, Graphs and Investigatory Skills",
+       "hint": "Recall the lesson shortcut: King Henry Died By Drinking Chocolate Milk.",
+       "tutor": {
+        "simple": "Second is the SI unit of time, symbol s.",
+        "mnemonic": "King Henry Died By Drinking Chocolate Milk: Kilo, hecto, deca, base, deci, centi, milli \u2014 move the decimal one place per step. Use it for every prefix conversion before touching a calculator.",
+        "example": "In Measurement, SI Units, Graphs and Investigatory Skills, anchor on this: Second is the SI unit of time, symbol s.",
+        "whyWrong": [
+         {
+          "option": "mole",
+          "why": "Mole is the SI unit of amount of substance, symbol mol, a different idea in this lesson."
+         },
+         {
+          "option": "independent axis",
+          "why": "Independent axis is the horizontal x-axis, where the deliberately changed variable is plotted, a different idea in this lesson."
+         },
+         {
+          "option": "mean",
+          "why": "Mean is the arithmetic average found by adding values and dividing by how many there are, a different idea in this lesson."
+         }
+        ],
+        "whyCorrect": "The definition given is the definition of second."
+       },
+       "tags": [
+        "investigation",
+        "measurement-si-units-graphs-and-investigatory-skills"
+       ],
+       "incorrectExplanation": "Trap: area and volume units move the decimal two or three places per step, because the unit is squared or cubed; King Henry alone undercounts them.",
+       "type": "multiple-choice",
+       "options": [
+        "second",
+        "mole",
+        "independent axis",
+        "mean"
+       ],
+       "answer": "second"
+      },
+      {
+       "id": "s2q3",
+       "question": "True or false: ampere is the SI unit of electric current, symbol A.",
+       "explanation": "True. Ampere is the SI unit of electric current, symbol A.",
+       "difficulty": "medium",
+       "concept": "Measurement, SI Units, Graphs and Investigatory Skills",
+       "hint": "Recall the lesson shortcut: King Henry Died By Drinking Chocolate Milk.",
+       "tutor": {
+        "simple": "True. Ampere is the SI unit of electric current, symbol A.",
+        "mnemonic": "King Henry Died By Drinking Chocolate Milk: Kilo, hecto, deca, base, deci, centi, milli \u2014 move the decimal one place per step. Use it for every prefix conversion before touching a calculator.",
+        "example": "In Measurement, SI Units, Graphs and Investigatory Skills, anchor on this: True. Ampere is the SI unit of electric current, symbol A.",
+        "whyWrong": [
+         {
+          "option": "false",
+          "why": "The correct definition of ampere decides this."
+         }
+        ]
+       },
+       "tags": [
+        "investigation",
+        "measurement-si-units-graphs-and-investigatory-skills"
+       ],
+       "incorrectExplanation": "Trap: area and volume units move the decimal two or three places per step, because the unit is squared or cubed; King Henry alone undercounts them.",
+       "type": "true-false",
+       "answer": "true"
+      }
+     ],
+     "linkedDeckIds": []
+    }
+   ],
+   "quiz": {
+    "title": "Scientific Investigation and Measurement \u2014 module quiz",
+    "passingScore": 80,
+    "timeLimitMinutes": 12,
+    "questions": [
+     {
+      "id": "m1quiz1",
+      "question": "Module check: which term means information gathered with the senses or instruments, before any explanation is added?",
+      "explanation": "Observation is information gathered with the senses or instruments, before any explanation is added.",
+      "difficulty": "easy",
+      "concept": "Scientific Method, Variables and Fair Tests",
+      "hint": "Recall the lesson shortcut: PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude.",
+      "tutor": {
+       "simple": "Observation is information gathered with the senses or instruments, before any explanation is added.",
+       "mnemonic": "PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude: Say PHEOC whenever a question asks for the order of investigation. Use it to eliminate any choice that concludes before observing or experiments before hypothesising.",
+       "example": "In Scientific Method, Variables and Fair Tests, anchor on this: Observation is information gathered with the senses or instruments, before any explanation is added.",
+       "whyWrong": [
+        {
+         "option": "independent variable",
+         "why": "Independent variable is the one factor the investigator deliberately changes in an experiment, a different idea in this lesson."
+        },
+        {
+         "option": "fair test",
+         "why": "Fair test is an experiment in which only the independent variable differs between groups, a different idea in this lesson."
+        },
+        {
+         "option": "law",
+         "why": "Law is a concise statement describing a consistent natural pattern, often as an equation, a different idea in this lesson."
+        }
+       ],
+       "whyCorrect": "The definition given is the definition of observation."
+      },
+      "tags": [
+       "investigation",
+       "scientific-method-variables-and-fair-tests"
+      ],
+      "incorrectExplanation": "Trap: real research loops back \u2014 a failed hypothesis sends you to a new problem. PHEOC is the exam order for one cycle, not a law that science never revisits a step.",
+      "type": "multiple-choice",
+      "options": [
+       "observation",
+       "independent variable",
+       "fair test",
+       "law"
+      ],
+      "answer": "observation"
+     },
+     {
+      "id": "m1quiz2",
+      "question": "True or false: second is the SI unit of amount of substance, symbol mol.",
+      "explanation": "False. Second is the SI unit of time, symbol s. The statement actually describes mole.",
+      "difficulty": "medium",
+      "concept": "Measurement, SI Units, Graphs and Investigatory Skills",
+      "hint": "Recall the lesson shortcut: King Henry Died By Drinking Chocolate Milk.",
+      "tutor": {
+       "simple": "False. Second is the SI unit of time, symbol s. The statement actually describes mole.",
+       "mnemonic": "King Henry Died By Drinking Chocolate Milk: Kilo, hecto, deca, base, deci, centi, milli \u2014 move the decimal one place per step. Use it for every prefix conversion before touching a calculator.",
+       "example": "In Measurement, SI Units, Graphs and Investigatory Skills, anchor on this: False. Second is the SI unit of time, symbol s. The statement actually describes mole.",
+       "whyWrong": [
+        {
+         "option": "true",
+         "why": "The correct definition of second decides this."
+        }
+       ]
+      },
+      "tags": [
+       "investigation",
+       "measurement-si-units-graphs-and-investigatory-skills"
+      ],
+      "incorrectExplanation": "Trap: area and volume units move the decimal two or three places per step, because the unit is squared or cubed; King Henry alone undercounts them.",
+      "type": "true-false",
+      "answer": "false"
+     },
+     {
+      "id": "m1quiz3",
+      "question": "Module check: which term means the comparison group that does not receive the treatment being tested?",
+      "explanation": "Control group is the comparison group that does not receive the treatment being tested.",
+      "difficulty": "hard",
+      "concept": "Scientific Method, Variables and Fair Tests",
+      "hint": "Recall the lesson shortcut: PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude.",
+      "tutor": {
+       "simple": "Control group is the comparison group that does not receive the treatment being tested.",
+       "mnemonic": "PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude: Say PHEOC whenever a question asks for the order of investigation. Use it to eliminate any choice that concludes before observing or experiments before hypothesising.",
+       "example": "In Scientific Method, Variables and Fair Tests, anchor on this: Control group is the comparison group that does not receive the treatment being tested.",
+       "whyWrong": [
+        {
+         "option": "conclusion",
+         "why": "Conclusion is a judgement supported by analysed data, stating whether the hypothesis was supported, a different idea in this lesson."
+        },
+        {
+         "option": "bias",
+         "why": "Bias is a systematic influence that pushes results or interpretations in one direction, a different idea in this lesson."
+        },
+        {
+         "option": "inference",
+         "why": "Inference is a reasoned explanation or conclusion drawn from observations, which may still be wrong, a different idea in this lesson."
+        }
+       ],
+       "whyCorrect": "The definition given is the definition of control group."
+      },
+      "tags": [
+       "investigation",
+       "scientific-method-variables-and-fair-tests"
+      ],
+      "incorrectExplanation": "Trap: real research loops back \u2014 a failed hypothesis sends you to a new problem. PHEOC is the exam order for one cycle, not a law that science never revisits a step.",
+      "type": "multiple-choice",
+      "options": [
+       "conclusion",
+       "control group",
+       "bias",
+       "inference"
+      ],
+      "answer": "control group"
+     }
+    ]
+   }
+  }
+ ],
+ "finalExam": {
+  "title": "CSanSci Prep \u2014 Science final exam",
+  "passingScore": 75,
+  "timeLimitMinutes": 30,
+  "questions": [
+   {
+    "id": "final1",
+    "question": "True or false: inference is the factor that is measured to see whether it responds to the change.",
+    "explanation": "False. Inference is a reasoned explanation or conclusion drawn from observations, which may still be wrong. The statement actually describes dependent variable.",
+    "difficulty": "medium",
+    "concept": "Scientific Method, Variables and Fair Tests",
+    "hint": "Recall the lesson shortcut: PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude.",
+    "tutor": {
+     "simple": "False. Inference is a reasoned explanation or conclusion drawn from observations, which may still be wrong. The statement actually describes dependent variable.",
+     "mnemonic": "PHEOC \u2014 Problem, Hypothesis, Experiment, Observe, Conclude: Say PHEOC whenever a question asks for the order of investigation. Use it to eliminate any choice that concludes before observing or experiments before hypothesising.",
+     "example": "In Scientific Method, Variables and Fair Tests, anchor on this: False. Inference is a reasoned explanation or conclusion drawn from observations, which may still be wrong. The statement actually describes dependent variable.",
+     "whyWrong": [
+      {
+       "option": "true",
+       "why": "The correct definition of inference decides this."
+      }
+     ]
+    },
+    "tags": [
+     "investigation",
+     "scientific-method-variables-and-fair-tests"
+    ],
+    "incorrectExplanation": "Trap: real research loops back \u2014 a failed hypothesis sends you to a new problem. PHEOC is the exam order for one cycle, not a law that science never revisits a step.",
+    "type": "true-false",
+    "answer": "false"
+   },
+   {
+    "id": "final2",
+    "question": "Across the course, which term means a structure of different tissues working together, such as the heart or leaf?",
+    "explanation": "Organ is a structure of different tissues working together, such as the heart or leaf.",
+    "difficulty": "hard",
+    "concept": "Characteristics of Life, Levels of Organization and Classification",
+    "hint": "Recall the lesson shortcut: Dear King Philip Came Over For Good Soup.",
+    "tutor": {
+     "simple": "Organ is a structure of different tissues working together, such as the heart or leaf.",
+     "mnemonic": "Dear King Philip Came Over For Good Soup: Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species \u2014 broad to specific. Use it to rank any two taxa before comparing them.",
+     "example": "In Characteristics of Life, Levels of Organization and Classification, anchor on this: Organ is a structure of different tissues working together, such as the heart or leaf.",
+     "whyWrong": [
+      {
+       "option": "community",
+       "why": "Community is all the different populations living and interacting in an area, a different idea in this lesson."
+      },
+      {
+       "option": "binomial nomenclature",
+       "why": "Binomial nomenclature is the two-part scientific naming system: genus name plus specific epithet, a different idea in this lesson."
+      },
+      {
+       "option": "homeostasis",
+       "why": "Homeostasis is keeping internal conditions stable despite changes outside the body, a different idea in this lesson."
+      }
+     ],
+     "whyCorrect": "The definition given is the definition of organ."
+    },
+    "tags": [
+     "biology",
+     "characteristics-of-life-levels-of-organization-and-classification"
+    ],
+    "incorrectExplanation": "Trap: the species name is genus plus specific epithet together; the second word alone is not the species name, and only the genus is capitalised.",
+    "type": "multiple-choice",
+    "options": [
+     "organ",
+     "community",
+     "binomial nomenclature",
+     "homeostasis"
+    ],
+    "answer": "organ"
+   },
+   {
+    "id": "final3",
+    "question": "[final] What does 'antibody' mean in the context of Human Body Systems: How the Body Works as One?",
+    "explanation": "Antibody: a protein produced by white blood cells that binds a specific antigen.",
+    "difficulty": "hard",
+    "concept": "Human Body Systems: How the Body Works as One",
+    "hint": "Recall the lesson shortcut: Nerves are wires, hormones are mail.",
+    "tutor": {
+     "simple": "Antibody: a protein produced by white blood cells that binds a specific antigen.",
+     "mnemonic": "Nerves are wires, hormones are mail: Nervous signals travel fast along neurons to specific targets; hormones travel slowly in blood to many targets and last longer. Sort any control question by speed and route.",
+     "example": "In Human Body Systems: How the Body Works as One, anchor on this: Antibody: a protein produced by white blood cells that binds a specific antigen.",
+     "whyWrong": [
+      {
+       "option": "Tissue connecting bone to bone at a joint.",
+       "why": "That defines ligament, not antibody."
+      },
+      {
+       "option": "Tiny air sacs in the lungs where gas exchange with blood occurs.",
+       "why": "That defines alveoli, not antibody."
+      },
+      {
+       "option": "A vessel carrying blood away from the heart under high pressure.",
+       "why": "That defines artery, not antibody."
+      }
+     ],
+     "whyCorrect": "It states exactly what antibody means."
+    },
+    "tags": [
+     "biology",
+     "human-body-systems-how-the-body-works-as-one"
+    ],
+    "incorrectExplanation": "Trap: arteries carry blood away from the heart and veins toward it \u2014 the pulmonary artery carries deoxygenated blood, so oxygen content does not define the vessel.",
+    "type": "multiple-choice",
+    "options": [
+     "Tissue connecting bone to bone at a joint.",
+     "A protein produced by white blood cells that binds a specific antigen.",
+     "Tiny air sacs in the lungs where gas exchange with blood occurs.",
+     "A vessel carrying blood away from the heart under high pressure."
+    ],
+    "answer": "A protein produced by white blood cells that binds a specific antigen."
+   }
+  ]
+ }
+}
