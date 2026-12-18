@@ -53,8 +53,40 @@ jobs:
         run: |
           xcodebuild build \
             -project Knowly.xcodeproj -scheme Knowly \
+            -configuration Release \
             -destination "generic/platform=iOS" \
+            -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO
+
+      # Unsigned .ipa for Sideloadly (Fred, 18 Dec 2026). This is just a zip
+      # of Payload/Knowly.app from the unsigned device build above: no
+      # certificate, no provisioning profile, no entitlements. Sideloadly
+      # re-signs it on Fred's computer with his Apple ID. Free-account
+      # signing expires after 7 days and must be refreshed; push/APNs and
+      # other entitlement-gated capabilities do not work. See
+      # docs/phase1/07-sideloadly-unsigned-ipa.md. Packaging an .ipa in CI
+      # still does NOT establish physical-device iOS 16 operation.
+      - name: Package unsigned .ipa (Payload/Knowly.app, for Sideloadly)
+        run: |
+          APP_PATH="DerivedData/Build/Products/Release-iphoneos/Knowly.app"
+          test -d "$APP_PATH"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP_PATH/Info.plist"
+          rm -rf Payload Knowly-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry Knowly-unsigned.ipa Payload
+          unzip -l Knowly-unsigned.ipa > /tmp/ipa-listing.txt
+          head -20 /tmp/ipa-listing.txt
+          ls -lh Knowly-unsigned.ipa
+
+      - name: Upload unsigned .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Knowly-unsigned-ipa
+          path: Knowly-unsigned.ipa
+          retention-days: 7
+          if-no-files-found: error
 
       - name: List available simulators (honesty log)
         run: xcrun simctl list devices available
