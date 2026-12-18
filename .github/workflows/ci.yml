@@ -115,6 +115,13 @@ jobs:
             -resultBundlePath TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO
 
+
+      - name: Print unit test failure summary (annotations)
+        if: failure()
+        run: |
+          xcrun xcresulttool get test-results summary --path TestResults.xcresult > /tmp/summary.json || true
+          head -c 3000 /tmp/summary.json | while IFS= read -r line; do echo "::error::$line"; done || true
+
       # UI preview screenshots (Fred's chosen preview method). Simulator
       # iOS 18.6 / iPhone 16 geometry — NOT physical iPhone 8 Plus iOS 16
       # validation, which remains outstanding (docs/phase1/04).
