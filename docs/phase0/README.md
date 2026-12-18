@@ -6,7 +6,7 @@ Constraints honored throughout: iOS 16.0 minimum, iPhone 8 Plus primary device, 
 
 ## Baseline
 
-Local tree `~/workspace/work/pr90/repo` — Knowly 5.3.0, main `6383465` + PR #93 sync fixes (tree = merged head `7486c0e`). **Known gap: PR #92 mobile UI (`7711b60`, in current main `e12f1dc`) is not in this tree** and must be re-audited before Phase 1. No clone/fetch was attempted. The 5.0.0 clone at `~/workspace/knowly-repo` was not used.
+Local tree `~/workspace/work/pr90/repo` — Knowly 5.3.0, main `6383465` + pre-final PR #93 sync fixes, tree `4232b19`; merged head `7486c0e` was **not** the audited tree, and sync-adjacent conclusions are unproven until the `4232b19 → 7486c0e` delta is itemised. **Known gap: PR #92 mobile UI (`7711b60`, in current main `e12f1dc`) is not in this tree** and must be re-audited before Phase 1. No clone/fetch was attempted. The 5.0.0 clone at `~/workspace/knowly-repo` was not used.
 
 ## Deliverables
 
@@ -33,4 +33,4 @@ Local tree `~/workspace/work/pr90/repo` — Knowly 5.3.0, main `6383465` + PR #9
 
 ## Phase 0 exit status
 
-Not yet met. Blockers: live Supabase dump, Mac access route, backup-v2 fixture generation, notebook page-order ruling, PR #92 re-audit. See doc 09. Static audit only — suite catalogued not run, no Swift compiled, no device tested.
+Not yet met. Blockers: live Supabase dump, Mac access route, backup-v2 fixture generation, notebook page-order ruling, PR #92 re-audit, baseline delta `4232b19 → 7486c0e` itemisation (sync-adjacent conclusions). See doc 09. Static audit only — suite catalogued not run, no Swift compiled, no device tested.

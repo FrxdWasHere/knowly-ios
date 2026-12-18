@@ -120,11 +120,18 @@ Three different version numbers are easy to conflate:
 path (the iOS 16 fallback branches) is dead code in default CI until Tier B or C
 exercises it. That gap must be named in every status report, not smoothed over.
 
-A related trap: **Xcode 27 drops the floor.** Apple's table gives Xcode 27 simulator
-and device support as iOS 17 or later [8] — it cannot run an iOS 16 simulator or debug
-Fred's iPhone 8 Plus at all. The `xcode-27` runner label and any future default that
-moves to Xcode 27 must be avoided until the iOS 16 floor is deliberately dropped.
-Pinning Xcode 26.x is what protects the floor.
+A related trap, stated precisely: **Xcode 27 drops iOS 16 *testing*, not the
+iOS 16 deployment target.** Apple's table lists Xcode 27 deployment targets
+as iOS 15–27, so an iOS 16.0 deployment target still builds fine under
+Xcode 27 [8]. What floors at iOS 17 is device/simulator support: Xcode 27
+cannot run an iOS 16 simulator or debug Fred's iPhone 8 Plus at all. So the
+three axes above stay separate — deployment target (iOS 16, buildable under
+Xcode 27), base SDK, and simulator/device testing (iOS 17+ under Xcode 27).
+The `xcode-27` runner label and any future default that moves to Xcode 27
+must be avoided **for iOS 16 device/simulator testing** — Fred's iPhone
+debugging still needs Xcode ≤26.x — but Xcode 27 does not by itself force
+raising the deployment floor. Pinning Xcode 26.x protects floor *testing*,
+not floor *buildability*.
 
 ## 4. Recommended runner/Xcode pairing
 
@@ -136,7 +143,9 @@ Pinning Xcode 26.x is what protects the floor.
   (pinned, not `macos-latest`).** Catches newest-SDK breakage and iOS 26.x runtime
   behaviour early, before it becomes the only option.
 - **Never:** `macos-latest` (moves under you), `macos-14` (retired), `-large`/`-xlarge`
-  (billed), `xcode-27` (kills iOS 16 testing), Intel labels (no benefit here).
+  (billed), `xcode-27` (kills iOS 16 device/simulator testing, though the
+  iOS 16 deployment target still builds under it — §3), Intel labels (no
+  benefit here).
 
 ## 5. Tier B experiment: downloading an iOS 16.x simulator runtime in-job
 
@@ -275,6 +284,32 @@ jobs:
         with: { name: xcresult, path: '*.xcresult', retention-days: 7 }
   # nightly-latest: macos-26 + Xcode_26.6 + iOS 26.5 destination, full UI suite
   # floor-runtime: manual; xcodebuild -downloadPlatform iOS -buildVersion 16.7 (§5)
+  unsigned-ipa:
+    # Manual dispatch only — NOT every PR. Produces the unsigned device .ipa
+    # the Windows sideloading route (§8.2) re-signs. WARNING: this repo is
+    # public, so the uploaded artifact is downloadable by anyone and
+    # re-signable by anyone; it must contain no account data, no test-account
+    # credentials, and no secrets — it is a bare unsigned build only.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@<pinned-sha>
+      - name: Select pinned Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.3.app
+      - name: Build (device, unsigned, deployment target iOS 16.0)
+        run: xcodebuild build -scheme Knowly -destination 'generic/platform=iOS' -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO
+      - name: Package unsigned .ipa (Payload/ zip of the device .app)
+        run: |
+          APP_PATH=$(find DerivedData/Build/Products -maxdepth 2 -name 'Knowly.app' -path '*iphoneos*' | head -n 1)
+          test -n "$APP_PATH"
+          rm -rf Payload Knowly-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r Knowly-unsigned.ipa Payload
+      - name: Upload unsigned .ipa (short retention; public artifact — see warning above)
+        uses: actions/upload-artifact@<pinned-sha>
+        with: { name: Knowly-unsigned-ipa, path: Knowly-unsigned.ipa, retention-days: 7 }
 ```
 
 ## 7. What CI cannot validate (Tier C only — Fred's iPhone 8 Plus)
@@ -300,9 +335,15 @@ on-device check before any release claim:
   at accessibility sizes on a 5.5" 1080p screen, Reduce Motion, contrast in sunlight.
   CI can check labels exist; it cannot check usability.
 - **Signing & distribution:** provisioning, TestFlight, App Store submission/review,
-  app thinning, install/upgrade/migration of real user data on device. All require
-  an Apple Developer Program membership (paid) and, for upload, a signed archive —
-  out of scope at zero budget, and CI unsigned builds prove none of it.
+  app thinning, install/upgrade/migration of real user data on device. These
+  split by membership tier, and CI unsigned builds prove none of them:
+  a free Personal Team covers development install/upgrade on Fred's own
+  device (7-day profile expiry, app/device caps, no push/iCloud
+  entitlements — §8.1), so on-device install/migration testing is **not**
+  blocked on payment; paid Apple Developer Program membership is required
+  for TestFlight/App Store distribution, restricted capabilities
+  (push/iCloud/etc.), and, for upload, a signed archive — that part is out
+  of scope at zero budget.
 - **iOS 16.7-specific behaviour** unless/until §5 works — and even then, simulator
   ≠ device.
 
@@ -317,8 +358,13 @@ on-device check before any release claim:
    test sessions as batched checklists against that 7-day clock. No TestFlight, no
    push/iCloud entitlements on a free account.
 2. **Sideloading from Windows (possible, with real caveats).** Tools in the
-   AltStore/SideStore family re-sign an unsigned `.ipa` (which CI can produce as a
-   device build artifact) with a free Apple Account from Windows, under the same
+   AltStore/SideStore family re-sign an unsigned `.ipa` with a free Apple
+   Account from Windows. CI produces that artifact only via the
+   manual-dispatch `unsigned-ipa` job sketched in §6.6 (device `.app`
+   packaged as `Payload/` zip, uploaded with short retention) — not on
+   every PR; and because this repo is public, that artifact is downloadable
+   by anyone and re-signable by anyone, so it must never carry account data
+   or secrets. Installation runs under the same
    7-day / 3-app limits [13], with periodic refresh requiring the PC and phone on
    the same network. Caveats: it means giving Apple Account credentials to
    unofficial third-party software (security risk; never put them in CI secrets or
@@ -350,8 +396,11 @@ on-device check before any release claim:
    accept Windows sideloading stopgap (with the credential caveat), or defer device
    testing and accept that performance/feel/hardware features stay unvalidated
    until a Mac is available?
-5. **Confirm the iOS 16 floor stays** knowing it forbids Xcode 27 tooling [8] and
-   forces availability-fallback code paths that CI mostly cannot execute — or is
+5. **Confirm the iOS 16 floor stays** knowing Xcode 27 still builds an
+   iOS 16 deployment target (deployment targets iOS 15–27 [8]) but cannot
+   run/debug iOS 16 devices or simulators (support floors at iOS 17), so
+   floor testing needs Xcode ≤26.x, and the floor forces
+   availability-fallback code paths that CI mostly cannot execute — or is
    raising the floor (e.g. iOS 17/18) ever on the table if Tier B fails?
 
 ## 10. Sources (accessed 18 Dec 2026)
@@ -375,8 +424,9 @@ on-device check before any release claim:
    retention, 1–90 days public; cache 10 GB default, 7-day eviction):
    https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository
 8. Apple Developer — Xcode SDK and system requirements (Xcode 26.6: deployment
-   targets iOS 15–26.5, simulator/device iOS 15+; Xcode 27: simulator/device
-   iOS 17+): https://developer.apple.com/support/xcode
+   targets iOS 15–26.5, simulator/device iOS 15+; Xcode 27: deployment
+   targets iOS 15–27, simulator/device iOS 17+):
+   https://developer.apple.com/support/xcode
 9. Apple Developer — Upcoming Requirements (Xcode 26 / iOS 26 SDK required for
    App Store Connect uploads since 28 Apr 2026):
    https://developer.apple.com/news/upcoming-requirements/

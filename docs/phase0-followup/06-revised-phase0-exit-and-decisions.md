@@ -104,8 +104,9 @@ The "16 decisions" above were not complete. Added:
     the public repo. Default until ruled: private-only.
 18. **Native navigation option** — doc 01 §6 options A/B/C; Fred's ruling before
     Phase 1 shell work (not frozen by this PR). Includes dock-label truncation.
-19. **iOS 16 floor confirmation** — keep floor (forbids Xcode 27, CI executes
-    18.6+) or raise it (doc 04 §9.5).
+19. **iOS 16 floor confirmation** — keep floor (Xcode 27 still builds an
+    iOS 16 deployment target, but iOS 16 device/simulator testing needs
+    Xcode ≤26.x; CI executes 18.6+) or raise it (doc 04 §9.5).
 20. **Backup import UX** — preview/confirmation behaviour for v1 (doc 03 §11.7).
 21. **CI governance** — workflow CODEOWNERS/branch protection, $0 Actions
     spending limit, fork-PR approvals, secret scanning, artifact/log privacy
@@ -113,7 +114,9 @@ The "16 decisions" above were not complete. Added:
     tests, log redaction), small-screen simulator destination + CI a11y checks.
 
 Gate split clarification: Phase 0 exit proper = dump reconciled + fixtures
-generated/verified + page-order ruling. Mac route, licence, bundle ID, #92 phone
-eyeball, and security/a11y acceptance bars are Phase 1 entry gates. Baseline
+generated/verified + page-order ruling (ruled: Fred approved notebook Option A
+with its named deviations — doc 05 §7) + baseline delta `4232b19 → 7486c0e`
+itemised and sync-adjacent conclusions reconciled. Mac route, licence, bundle
+ID, #92 phone eyeball, and security/a11y acceptance bars are Phase 1 entry gates. Baseline
 correction: Phase 0 tree was `4232b19`, not `7486c0e`-equivalent (doc 01 addendum);
 sync-adjacent "docs stand" claim is unproven until that delta is itemised.

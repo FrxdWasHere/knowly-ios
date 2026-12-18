@@ -315,13 +315,29 @@ reached. Where feasible, a second leg feeds captured parts back through
 `buildBackupBundle` and diffs manifests (counts identical; `createdAt`/
 `byteSize` allowed to differ only as §7.3/§7.4 specify).
 
+**Third leg — test the stored result, not only the apply arguments
+(required for F-09).** The capturing leg above asserts the state JSON
+*passed to* `importState`, i.e. pre-normalization; fields dropped by
+`normalizeState` during import are unobservable there, which is exactly
+what F-09 exists to measure ("record which unknowns survive TS
+apply/re-export", §3). So for F-09, additionally import the fixture into
+the real TS store (`importState` against stubbed storage), then export
+the resulting state and diff unknown-field survival against the fixture;
+record the survivors and drops in the manifest expectation (§6). The
+five-write/apply-result assertions above still run unchanged. The
+stubbing route is covered by the harness-dependency decision already
+open in §11.8 — no new ruling is needed for this leg.
+
 ### 7.3 `byteSize` — pin, don't fix (yet)
 
 Known quirk (inventory §1.1): `manifest.byteSize` is the **compact**
 `JSON.stringify(bundle)` UTF-8 length; the downloaded file is pretty-printed,
-so `byteSize` ≠ file size. Validation asserts the compact-length identity
-exactly (recompute compact stringify of the parsed bundle, compare), and
-records file bytes separately. Whether native export reproduces
+so `byteSize` ≠ file size. Validation asserts the placeholder-aware
+identity exactly (final compact length = `byteSize + (digits(byteSize) − 1)`,
+per the addendum) for every fixture **except F-11c**, whose `byteSize` is
+deliberately wrong (§3) and which is instead checked against its recorded
+mismatch exactly — mirroring the §7.1.2 recount wording. File bytes are
+recorded separately either way. Whether native export reproduces
 compact-size semantics or writes true file size is a disclosed-deviation
 decision for Fred (§11) — fixtures must pin current behaviour either way,
 and F-11c proves parse never validates it.
@@ -492,7 +508,9 @@ Generation is done when **all** hold:
 3. Double-generation byte-identical; regeneration-from-clean-checkout
    reproduces committed hashes.
 4. §7.1 pre-freeze validation passes for all fixtures, including exact
-   error strings, independent recount, closure scan, `byteSize` identity.
+   error strings, independent recount, closure scan, and the
+   placeholder-aware `byteSize` identity for every fixture except F-11c,
+   which is checked against its recorded mismatch exactly (§7.3).
 5. §7.2 TS apply-capture round-trip passes for all parse-ok fixtures;
    negatives never reach apply.
 6. F-14a demonstrably contains the Potato field and its restore points

@@ -5,7 +5,7 @@ No native feature coding has started. Nothing here was compiled, run on Xcode, o
 
 ## Audit baseline and its one known gap
 
-- Source audited: local tree `~/workspace/work/pr90/repo`, Knowly **5.3.0**, main `6383465` plus the PR #93 sync-fix commits (tree equivalent to merged head `7486c0e`).
+- Source audited: local tree `~/workspace/work/pr90/repo`, Knowly **5.3.0**, main `6383465` plus pre-final PR #93 sync-fix commits, tree `4232b19`; merged head `7486c0e` was **not** the audited tree, and sync-adjacent conclusions are unproven until the `4232b19 → 7486c0e` delta is itemised.
 - **Missing vs current main `e12f1dc`: PR #92 mobile UI overhaul** (head `7711b60`, merged 17 Dec 2026). Mobile presentation evidence, app-shell/mobile-layout tests, and any tokens it touched must be re-audited against post-#92 main before Phase 1 freezes navigation/design. No fresh clone/fetch was attempted; this gap is named, not hidden.
 - The older clone `~/workspace/knowly-repo` is 5.0.0 and was not used as evidence.
 - Spec §2.1 counts check out against this tree: 231 test files, 9 Supabase migrations, backup-v2 present. `src/lib/types.ts` 823 lines, `schema.ts` 1,385, `srs.ts` 728, `notes/types.ts` 329, `backup-v2.ts` 287.

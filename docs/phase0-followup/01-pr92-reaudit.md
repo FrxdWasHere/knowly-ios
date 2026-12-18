@@ -8,8 +8,9 @@ Phase 0 follow-up, task 1. Spec: `~/workspace/user/files/Knowly_Native_iOS_Rewri
 
 ## 0. Method and provenance
 
-- Baseline tree: `~/workspace/work/pr90/repo` = main `6383465` + PR #93 tree `7486c0e`
-  (Phase 0 README). Current main audited: `e12f1dc` (merge of PR #92, head `7711b60`;
+- Baseline tree: `~/workspace/work/pr90/repo` = main `6383465` + pre-final-#93
+  sync fixes, tree `4232b19` — **not** `7486c0e`-equivalent (`7486c0e`, the final
+  #93 head, was not the audited tree; see addendum). Current main audited: `e12f1dc` (merge of PR #92, head `7711b60`;
   PR #93 merged first as `034f533`, head `7486c0e`; both merged 17 Dec 2026 ~21:07 Asia/Manila).
 - Source obtained only via the GitHub API connector (`custom.github`, `bin/github_api.py`
   `call` import): `GET /repos/FrxdWasHere/knowly/compare/6383465...e12f1dc`,
@@ -44,13 +45,13 @@ perfectly disjoint — no file is touched by both — so attribution is exact:
 | #93 | `7486c0e` → `034f533` | 7 | +1201/−220 | Chunked cloud-sync CodeRabbit fixes: `src/lib/cloud-app-state.ts` (+test), `cloud-account-switch.ts` (+guard test), `src/store/cloud-sync.tsx`, `cloud-sync-erase.test.ts`, `supabase/migrations/20261217110000_unlimited_sync_chunks.sql` |
 | #92 | `7711b60` → `e12f1dc` | 8 | +414/−115 | Mobile UI: `src/components/app-shell.tsx`, `src/styles.css`, `src/lib/theme-dom.ts`, `src/routes/__root.tsx`, `src/routes/index.tsx`, `src/routes/login.tsx`, `src/lib/mobile-layout.test.ts`, `src/lib/theme-dom.test.ts` |
 
-Because the Phase 0 baseline tree already contains the #93 tree, **the entire delta
-between the Phase 0 audit and current main, for shell/mobile/tokens, is #92's 8 files**.
-Nothing in #93 touches presentation; its implications were already in Phase 0 docs
-01/03/04/06 (sync guards, erase semantics, migration re-run still owed by Fred —
-unchanged by #92). Conversely, nothing in #92 touches AppState, backup-v2, Supabase,
+For shell/mobile/tokens, **the entire delta between the Phase 0 audit and current
+main is #92's 8 files** — that separation stands, as nothing in #93 touches
+presentation. Conversely, nothing in #92 touches AppState, backup-v2, Supabase,
 SRS, or any route's feature logic: Phase 0 docs 01–04 and the route inventory in 05
-stand as written. Only 05's mobile-presentation caveat, 06's shell/mobile test counts,
+stand as written **except sync-adjacent material**, which is unproven until the
+`4232b19 → 7486c0e` baseline delta is itemised (the audited tree was pre-final-#93;
+see addendum). Only 05's mobile-presentation caveat, 06's shell/mobile test counts,
 07's control-ladder/density/theme sections, and the README known-gap need the
 corrections in §7.
 
@@ -67,7 +68,7 @@ eyeball. That eyeball is still the outstanding acceptance test for everything in
 
 ### 2.1 Before → after
 
-| Aspect | Baseline (`6383465`+`7486c0e`) | Current main `e12f1dc` |
+| Aspect | Baseline (`6383465`+`4232b19`) | Current main `e12f1dc` |
 |---|---|---|
 | Mobile primary nav (<768px) | In-flow bar under the sticky header: horizontal `overflow-x-auto` pill scroller; "More" could sit off-screen at 360–430px and the bar scrolled away | Fixed bottom thumb dock, always visible: `print-hide fixed inset-x-0 bottom-0 z-40 … md:hidden` with left/right safe-area padding (`src/components/app-shell.tsx:1006`); inner bar `mx-3 mb-[max(0.75rem,env(safe-area-inset-bottom))] … rounded-2xl border bg-surface p-1.5 shadow-float` (:1009) |
 | Item shape | Inline pill, icon+label in a row, `min-h-11`, 13px, `shrink-0 whitespace-nowrap` | Equal-width column, icon over label, `min-h-14 flex-1 flex-col … text-[11px]` (:582–583); active = coral fill (`data-[status=active]:bg-primary`), unchanged semantics |
@@ -438,7 +439,7 @@ Whichever option: these #92 behaviours translate as requirements, not layout cop
 | `src/lib/mobile-layout.test.ts` | +48/−0 | 156 → 204 | +3 static guards |
 | `src/lib/theme-dom.test.ts` | +96/−5 | 881 → 972 | Fake-DOM fix, theme-color + explicit-motion cases |
 
-#93 files (for separation only; already in baseline): `src/lib/cloud-app-state.ts`
+#93 files (for separation only; final head `7486c0e` was **not** in the audited baseline tree `4232b19` — pre-final-#93 sync fixes were): `src/lib/cloud-app-state.ts`
 +304/−56, `src/lib/cloud-app-state.test.ts` +281/−1, `src/store/cloud-sync.tsx`
 +143/−5, `src/store/cloud-sync-erase.test.ts` +111/−134,
 `src/lib/cloud-account-switch.ts` +27/−2,

@@ -191,14 +191,18 @@ on-open repair replicate §2.1–2.3 precisely, including bundle round-trip orde
   as native reorder/insert writes `pageIds` only; eventual migration to A still needed if
   order loss is ever fixed, then with more divergent data.
 
-## 7. Recommendation (Fred decides)
+## 7. Recommendation (approved by Fred — Option A)
 
 **Option A**, because scenarios 1–3 (§3) show `pageIds` is already the order users see and
 manipulate — the editor, PDF export, and page numbers all follow it — while `createdAt`
 order is only observable through bundle `pages[]`, where it actively destroys user intent on
-re-import (§2.3). A preserves displayed order through every path, keeps `createdAt` intact
-as data, and its one deviation (bundle `pages[]` in displayed order) makes native bundles
-open *correctly* in the existing web importer rather than incorrectly. B is the only option
+re-import (§2.3). A preserves displayed order through every path and keeps `createdAt` intact
+as data, with two named deviations: (1) bundle `pages[]` in displayed order, which makes
+native bundles open *correctly* in the existing web importer rather than incorrectly; and
+(2) duplicate `pageIds` entries de-duplicated to first occurrence (web displays a duplicated
+entry twice, with no de-duplication on repair), plus dangling IDs dropped at import.
+**Approved by Fred** (recorded in PR #2's body): Option A with those deviations — the
+approval is read as covering the addendum's named deviations. B is the only option
 that silently reorders existing notebooks; C is defensible only if bug-for-bug parity
 outranks fixing order loss for v1. Sub-decisions bundled with A, also Fred's: bundle-import
 seeding from `pageIds` vs `pages[]` (rule 3), and whether on-open orphan adoption/dangling

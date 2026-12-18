@@ -257,20 +257,43 @@ order by c.relname;
 
 ### Q6 — Views definitions, if any (file: `06-views.csv`)
 
-Skip if Q1 showed no views/materialized views.
+Skip the two definition queries if Q1 showed no views/materialized views.
+`reloptions` carries the view security options (`security_invoker` /
+`security_barrier`) — a view without `security_invoker` runs with its owner's
+rights, so this column is part of the security model, not decoration.
 
 ```sql
-select schemaname, viewname, definition
-from pg_views
-where schemaname = 'public'
-order by viewname;
+select v.schemaname, v.viewname, c.reloptions, v.definition
+from pg_views v
+join pg_namespace n on n.nspname = v.schemaname
+join pg_class c on c.relnamespace = n.oid and c.relname = v.viewname
+where v.schemaname = 'public'
+order by v.viewname;
 ```
 
 ```sql
-select schemaname, matviewname, definition
-from pg_matviews
-where schemaname = 'public'
-order by matviewname;
+select v.schemaname, v.matviewname, c.reloptions, v.definition
+from pg_matviews v
+join pg_namespace n on n.nspname = v.schemaname
+join pg_class c on c.relnamespace = n.oid and c.relname = v.matviewname
+where v.schemaname = 'public'
+order by v.matviewname;
+```
+
+Plus RLS enabled/forced flags for the two non-`public` tables whose policies
+Q5 collects (save as `06b-storage-realtime-rls.csv`; a missing row means that
+table does not exist, which is itself the answer):
+
+```sql
+select n.nspname as schema_name,
+       c.relname as table_name,
+       c.relrowsecurity as rls_enabled,
+       c.relforcerowsecurity as rls_forced
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where (n.nspname, c.relname) in (('storage', 'objects'),
+                                 ('realtime', 'messages'))
+order by n.nspname, c.relname;
 ```
 
 ### Q7a — Function/RPC inventory, no bodies (file: `07a-functions-inventory.csv`)
@@ -292,7 +315,7 @@ join pg_namespace n on n.oid = p.pronamespace
 join pg_language l on l.oid = p.prolang
 where n.nspname = 'public'
   and not exists (select 1 from pg_depend d
-                  where d.objid = p.oid and d.deptype = 'e')
+                  where d.objid = p.oid and d.deptype = 'e' and classid = 'pg_proc'::regclass)
 order by p.proname, arguments;
 ```
 
@@ -310,25 +333,103 @@ select p.proname as function_name,
 from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
+  and p.prokind in ('f', 'p')
   and not exists (select 1 from pg_depend d
-                  where d.objid = p.oid and d.deptype = 'e')
+                  where d.objid = p.oid and d.deptype = 'e' and classid = 'pg_proc'::regclass)
 order by p.proname, arguments;
+```
+
+The `prokind in ('f', 'p')` filter is load-bearing: `pg_get_functiondef`
+errors on aggregates. Inventory aggregates separately (names/arguments/owner
+only, save as `07c-aggregates.csv`; empty is an answer):
+
+```sql
+select p.proname as aggregate_name,
+       pg_get_function_identity_arguments(p.oid) as arguments,
+       pg_get_userbyid(p.proowner) as owner_role
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public'
+  and p.prokind = 'a'
+  and not exists (select 1 from pg_depend d
+                  where d.objid = p.oid and d.deptype = 'e' and classid = 'pg_proc'::regclass)
+order by p.proname, arguments;
+```
+
+Non-`public` helper schemas, names first (save as `07d-helper-schemas.csv`) —
+if a helper schema beyond the usual Supabase system schemas appears, Muse
+will ask for its function inventory next; do not improvise that here:
+
+```sql
+select nspname as schema_name
+from pg_namespace
+where nspname not like 'pg\_%'
+  and nspname <> 'information_schema'
+order by nspname;
+```
+
+Extension-owned function execute grants (save as
+`07e-extension-function-grants.csv`) — Q7a/Q7b/Q14 exclude extension-owned
+functions, but who can call them (e.g. `pg_net`) is still part of the audit.
+A null `proacl` means the default ACL (owner full + `PUBLIC` EXECUTE), so it
+is expanded with `acldefault` before `aclexplode`; an explicit empty ACL
+stays empty. Grantee `0` is `PUBLIC`:
+
+```sql
+select n.nspname as schema_name,
+       p.proname as function_name,
+       pg_get_function_identity_arguments(p.oid) as arguments,
+       case when a.grantee = 0 then 'PUBLIC'
+            else pg_get_userbyid(a.grantee) end as grantee,
+       a.privilege_type,
+       a.is_grantable
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+cross join lateral aclexplode(
+  coalesce(p.proacl, acldefault('f'::"char", p.proowner))) a
+where exists (select 1 from pg_depend d
+              where d.objid = p.oid and d.deptype = 'e' and classid = 'pg_proc'::regclass)
+order by n.nspname, p.proname, arguments, grantee, a.privilege_type;
 ```
 
 ### Q8 — Triggers (file: `08-triggers.csv`)
 
 `tgenabled`: `O` = enabled, `D` = disabled (a disabled guard is a finding, send as-is).
+The filter is on the trigger **function's** schema, not the table's: this
+captures triggers whose function is in `public` regardless of table schema —
+including any `auth.users` profile-creation or `storage.objects` triggers —
+while still selecting no `auth` rows, only trigger metadata.
 
 ```sql
-select c.relname as table_name,
+select table_ns.nspname as table_schema,
+       c.relname as table_name,
        t.tgname as trigger_name,
        t.tgenabled as enabled_code,
+       func_ns.nspname as function_schema,
+       p.proname as function_name,
        pg_get_triggerdef(t.oid) as definition
 from pg_trigger t
 join pg_class c on c.oid = t.tgrelid
-join pg_namespace n on n.oid = c.relnamespace
-where n.nspname = 'public' and not t.tgisinternal
-order by c.relname, t.tgname;
+join pg_namespace table_ns on table_ns.oid = c.relnamespace
+join pg_proc p on p.oid = t.tgfoid
+join pg_namespace func_ns on func_ns.oid = p.pronamespace
+where func_ns.nspname = 'public' and not t.tgisinternal
+order by table_ns.nspname, c.relname, t.tgname;
+```
+
+Plus event triggers (save as `08b-event-triggers.csv`; empty is an answer) —
+name/event/function only:
+
+```sql
+select e.evtname as event_trigger_name,
+       e.evtevent as event,
+       e.evtenabled as enabled_code,
+       func_ns.nspname as function_schema,
+       p.proname as function_name
+from pg_event_trigger e
+join pg_proc p on p.oid = e.evtfoid
+join pg_namespace func_ns on func_ns.oid = p.pronamespace
+order by e.evtname;
 ```
 
 ### Q9 — Storage buckets config (file: `09-buckets.csv`)
@@ -418,42 +519,106 @@ where sequence_schema = 'public'
 order by sequence_name;
 ```
 
-### Q14 — Grants and roles, names only (files: `14a`–`14e`)
+### Q14 — Grants and roles, names only (files: `14a`–`14g`)
 
-Table grants:
+Grants come from the catalog ACLs (`aclexplode`), **not** the
+`information_schema` grant views: those views are privilege-filtered and can
+silently omit `anon`/`authenticated` grants — exactly the reachability this
+section exists to measure. A **null** ACL means the default ACL (for
+functions: owner full + `PUBLIC` EXECUTE), and `aclexplode(null)` yields no
+rows, so each query expands
+`aclexplode(coalesce(<acl>, acldefault(<kind>, <owner>)))` first.
+`coalesce` preserves an explicit empty ACL (`'{}'`) as empty — only null
+gets the default. Grantee `0` renders as `PUBLIC`, otherwise the role name.
 
-```sql
-select grantee, table_name, privilege_type, is_grantable
-from information_schema.role_table_grants
-where table_schema = 'public'
-order by table_name, grantee, privilege_type;
-```
-
-Column grants (often empty — empty is an answer):
-
-```sql
-select grantee, table_name, column_name, privilege_type, is_grantable
-from information_schema.column_privileges
-where table_schema = 'public'
-order by table_name, column_name, grantee;
-```
-
-Routine (function execute) grants — who can call each RPC, incl. `PUBLIC`/`anon`:
+Table/view/sequence grants (file: `14a-table-grants.csv`):
 
 ```sql
-select grantee, routine_name, privilege_type, is_grantable
-from information_schema.role_routine_grants
-where routine_schema = 'public'
-order by routine_name, grantee;
+select n.nspname as schema_name,
+       c.relname as object_name,
+       case c.relkind when 'r' then 'table'
+                      when 'p' then 'partitioned table'
+                      when 'v' then 'view'
+                      when 'm' then 'materialized view'
+                      when 'f' then 'foreign table'
+                      when 'S' then 'sequence'
+                      else c.relkind::text end as object_kind,
+       case when a.grantee = 0 then 'PUBLIC'
+            else pg_get_userbyid(a.grantee) end as grantee,
+       a.privilege_type,
+       a.is_grantable
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+cross join lateral aclexplode(
+  coalesce(c.relacl,
+           acldefault(case when c.relkind = 'S' then 's'::"char"
+                           else 'r'::"char" end,
+                      c.relowner))) a
+where n.nspname = 'public'
+  and c.relkind in ('r', 'p', 'v', 'm', 'f', 'S')
+order by c.relname, grantee, a.privilege_type;
 ```
 
-Schema usage + default privileges:
+Column grants (file: `14b-column-grants.csv`; often empty — empty is an
+answer). Only non-null `attacl` rows are expanded: a null column ACL means
+no column-level grants beyond the table ACL above, not a default grant:
 
 ```sql
-select nspname as schema_name, nspacl as acl
-from pg_namespace
-where nspname in ('public', 'storage', 'realtime');
+select n.nspname as schema_name,
+       c.relname as table_name,
+       att.attname as column_name,
+       case when a.grantee = 0 then 'PUBLIC'
+            else pg_get_userbyid(a.grantee) end as grantee,
+       a.privilege_type,
+       a.is_grantable
+from pg_attribute att
+join pg_class c on c.oid = att.attrelid
+join pg_namespace n on n.oid = c.relnamespace
+cross join lateral aclexplode(att.attacl) a
+where n.nspname = 'public'
+  and att.attacl is not null
+  and att.attnum > 0
+  and not att.attisdropped
+order by c.relname, att.attnum, grantee, a.privilege_type;
 ```
+
+Function execute grants — who can call each RPC, incl. `PUBLIC`/`anon`
+(file: `14c-function-grants.csv`; extension-owned functions are excluded
+here as in Q7a and covered by the `07e` query in Q7b instead):
+
+```sql
+select p.proname as function_name,
+       pg_get_function_identity_arguments(p.oid) as arguments,
+       case when a.grantee = 0 then 'PUBLIC'
+            else pg_get_userbyid(a.grantee) end as grantee,
+       a.privilege_type,
+       a.is_grantable
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+cross join lateral aclexplode(
+  coalesce(p.proacl, acldefault('f'::"char", p.proowner))) a
+where n.nspname = 'public'
+  and not exists (select 1 from pg_depend d
+                  where d.objid = p.oid and d.deptype = 'e' and classid = 'pg_proc'::regclass)
+order by p.proname, arguments, grantee, a.privilege_type;
+```
+
+Schema usage grants (file: `14d-schema-grants.csv`):
+
+```sql
+select n.nspname as schema_name,
+       case when a.grantee = 0 then 'PUBLIC'
+            else pg_get_userbyid(a.grantee) end as grantee,
+       a.privilege_type,
+       a.is_grantable
+from pg_namespace n
+cross join lateral aclexplode(
+  coalesce(n.nspacl, acldefault('n'::"char", n.nspowner))) a
+where n.nspname in ('public', 'storage', 'realtime')
+order by n.nspname, grantee, a.privilege_type;
+```
+
+Default privileges (file: `14e-default-privileges.csv`):
 
 ```sql
 select pg_get_userbyid(defaclrole) as for_role,
@@ -519,16 +684,32 @@ Rules for Route B:
 - `--schema-only` and `--schema=public` are both mandatory. **Never dump the `auth`
   schema** (that is user data territory) and never run a dump without `--schema-only`.
 - Keep privileges in the dump (do **not** add `--no-privileges`) — grants are part of what
-  we need, and they contain role names only. `--no-owner` just removes noise.
+  we need, and they contain role names only. `--no-owner` removes owner names
+  from the dump (noise for restore purposes), but function owners are still
+  needed — a `security definer` function's effective role is its owner — so
+  run the Q7a inventory (which captures `owner_role`) alongside the dump;
+  see the still-needed list below.
 - `pg_dump` major version should be ≥ the server major version (Q15); an older client
   against a newer server can fail or silently miss things. If it errors, send the error
   text (URI redacted) and fall back to Route A — do not hunt for flags that widen scope.
 - A schema-only dump is **not automatically safe to send**: it still contains function
   bodies, column defaults, and comments. Run the full §4 scan on the `.sql` file first.
-- Route B replaces Q1–Q8 and Q11–Q14 for the `public` schema only. Still needed either
-  way: Q0/Q0b (migration state), Q9 (buckets), Q10 (realtime), the `storage`/`realtime`
-  rows of Q5, and all of §5 (dashboard config). Route A alone is complete; Route B is a
-  convenience, not a shortcut around redaction.
+- Route B replaces Q1–Q6, Q7b, Q12, Q13, and Q14's public-schema grant blocks
+  only — a `--schema=public` dump does not contain Q8's cross-schema triggers
+  (e.g. on `auth.users`/`storage.objects` with a `public` function), Q14d
+  schema grants for `storage`/`realtime`, the `07d` helper-schema list, `07e`
+  extension-function grants, the Q11 extension inventory, or Q14's cluster
+  role attributes/memberships, and `--no-owner` strips the function owners
+  Q7a captures. Still needed either way: Q0/Q0b (migration state), Q7a
+  (function owners), Q8 (all of it), `07d`, `07e`, Q9 (buckets), Q10
+  (realtime), Q11 (extensions), the `storage`/`realtime` rows of Q5 and the
+  Q6 storage/realtime RLS-flag query, Q14d, Q14's default-privileges, roles,
+  and memberships queries, and all of §5 (dashboard config). Route A alone is
+  complete; Route B is a convenience, not a shortcut around redaction.
+- Credential handling (addendum item 6, folded in): never put the password in
+  argv or shell history — connection URI without password plus password via
+  silent prompt into `PGPASSWORD` for that command only, or `.pgpass`. Keep
+  the dump file outside any repo folder and delete it securely after sending.
 - If the Supabase CLI is already linked on Fred's machine, `supabase db dump --schema public
   -f knowly-schema-public.sql` is equivalent; the access token likewise never gets sent.
   Do not install/link anything new just for this.
@@ -679,7 +860,9 @@ Do not query any internal hooks table directly — it can contain header values.
 - [ ] Q0 + Q0b migration history and probes
 - [ ] Q1 tables/views + RLS flags · Q2 columns · Q3 constraints · Q4 indexes
 - [ ] Q5 policies (public/storage/realtime) + Q5b RLS gaps
-- [ ] Q6 views (if any) · Q7a function inventory · Q7b function bodies · Q8 triggers
+- [ ] Q6 views (if any) + storage/realtime RLS flags · Q7a function inventory ·
+      Q7b function bodies + aggregates/helper schemas/extension grants ·
+      Q8 triggers + event triggers
 - [ ] Q9 buckets · Q10 realtime publication · Q11 extensions · Q12 enums/domains
 - [ ] Q13 sequences (no values) · Q14 grants/roles (names only) · Q15 server version
 - [ ] §5 dashboard config: edge functions, webhooks, auth, API, cron-if-any
@@ -693,10 +876,10 @@ Do not query any internal hooks table directly — it can contain header values.
 
 Blockers found in specialist review; these supersede the sections above where they conflict:
 
-1. **Triggers outside `public` (fixes Q8 blind spot).** Also run a variant selecting triggers whose trigger *function* is in `public` regardless of table schema (captures `auth.users` profile-creation and `storage.objects` triggers; still no auth rows). Include event triggers (`pg_event_trigger`) name/event/function only.
-2. **Grants via catalog, not information_schema (fixes Q14).** `information_schema` grant views are privilege-filtered and can silently omit `anon`/`authenticated` grants. Use `aclexplode` over `pg_class.relacl`, `pg_proc.proacl`, `pg_namespace.nspacl` instead.
-3. **View security options.** Add `reloptions` (`security_invoker`/`security_barrier`) to Q6; capture RLS enabled/forced for `storage.objects` and `realtime.messages`, not only `public`.
-4. **Functions.** Filter `prokind in ('f','p')` for `pg_get_functiondef` (aggregates error); inventory aggregates separately. Include non-`public` helper schemas if any exist (names first), and extension execute grants (e.g. `pg_net` callability).
+1. **Triggers outside `public` (fixes Q8 blind spot).** Also run a variant selecting triggers whose trigger *function* is in `public` regardless of table schema (captures `auth.users` profile-creation and `storage.objects` triggers; still no auth rows). Include event triggers (`pg_event_trigger`) name/event/function only. *(Folded into Q8 above as runnable SQL — no separate variant to run.)*
+2. **Grants via catalog, not information_schema (fixes Q14).** `information_schema` grant views are privilege-filtered and can silently omit `anon`/`authenticated` grants. Use `aclexplode` over `pg_class.relacl`, `pg_proc.proacl`, `pg_namespace.nspacl` instead. *(Folded into Q14 above, with null ACLs expanded via `acldefault` before `aclexplode` — no separate query to run.)*
+3. **View security options.** Add `reloptions` (`security_invoker`/`security_barrier`) to Q6; capture RLS enabled/forced for `storage.objects` and `realtime.messages`, not only `public`. *(Folded into Q6 above.)*
+4. **Functions.** Filter `prokind in ('f','p')` for `pg_get_functiondef` (aggregates error); inventory aggregates separately. Include non-`public` helper schemas if any exist (names first), and extension execute grants (e.g. `pg_net` callability). *(Folded into the Q7b section above, files `07c`/`07d`/`07e`.)*
 5. **Auth config additions (§5.3):** auth hooks (custom access-token/MFA/send-email — presence only), anonymous sign-ins, MFA, manual identity linking.
 6. **Route B credential fix (supersedes §3):** never put the password in argv or shell history. Connection URI without password + password via silent prompt (`read -s` / `Read-Host -AsSecureString` into `PGPASSWORD` for that command only) or `.pgpass`. Dump file: keep outside any repo folder, note location, delete securely after sending.
 7. **Redaction additions (§4):** also search `sb_publishable`, `authorization`, `x-api-key`, `apikey`, `ghp_`, `github_pat_`, `sk-`, `AKIA`, `service-role`, push `p256dh`/`endpoint`, pooler hostnames. Object comments can hide secrets — scan them if Route B. Wrap Route A session: `BEGIN; SET TRANSACTION READ ONLY;` … `ROLLBACK;` as paste-error hardening.

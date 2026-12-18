@@ -26,7 +26,7 @@ course/lesson/deck. Everything is JSON-serializable; media (image/audio/backgrou
 | Writes | Whole-record `put` per notebook/page, 3 retries with 100/200/400 ms backoff; change listeners notify cloud sync | `db.ts:36-48,84-145` |
 | Delete notebook | Transaction: notebook + all pages via by-notebook index | `db.ts:97-109` |
 | Replace-all (cloud/backup apply) | Clear both stores, then put every notebook/page in one transaction | `db.ts:156-166` |
-| Bundle import write order | Pages first, then notebook (failure ⇒ orphan pages adopted on next open, never a notebook claiming missing pages) | `db.ts:414-425` |
+| Bundle import write order | Pages first, then notebook (never a notebook claiming missing pages). Pages missing from an *existing* notebook's `pageIds` are adopted on open; a failed bundle import instead leaves pages under a new notebook ID that does not exist, so there is no notebook to open and they are **not** recovered by opening anything — native importer should roll back or surface them explicitly | `db.ts:414-425` |
 | PDF import write order | Pages first, then notebook; on failure, already-written pages are deleted (rollback) | `pdf.ts:28-51` |
 | Tab sync | BroadcastChannel-style messages (page/notebook updated) — runtime only, not persisted | `tab-sync.ts:12-125` |
 
@@ -55,8 +55,8 @@ a second Core Data store/configuration or a separate SQLite-backed document stor
 | `defaultTemplate` | `PageTemplate` | no | `PageTemplate (String enum)` | Attr String (raw value) | C (notes) + B2 (notes) + notebook bundle | — |
 | `width` | `number` | no | `Double` | Attr Double | C (notes) + B2 (notes) + notebook bundle | — |
 | `height` | `number` | no | `Double` | Attr Double | C (notes) + B2 (notes) + notebook bundle | — |
-| `sections` | `NotebookSection[]` | yes | `[NotebookSection]` | Relationship → NotebookSectionEntity (ordered, sortIndex) | C (notes) + B2 (notes) + notebook bundle | Order is meaningful; persist sortIndex |
-| `type` | `"notebook" \| "textbook"` | yes | `String enum (notebook/textbook)` | Attr String (raw value) | C (notes) + B2 (notes) + notebook bundle | notebook|textbook; missing = notebook (legacy) |
+| `sections` | `NotebookSection[]` | yes | `[NotebookSection]` | Relationship → NotebookSectionEntity (ordered, sortIndex) | C (notes) + B2 (notes) + notebook bundle | Order is meaningful; persist sortIndex. Section wire ID is owner-scoped — unique on `(notebook, wireId)`, no global unique constraint (bundle import keeps section IDs) |
+| `type` | `"notebook" \| "textbook"` | yes | `String enum (notebook/textbook)` | Attr String (raw value) | C (notes) + B2 (notes) + notebook bundle | notebook\|textbook; missing = notebook (legacy) |
 | `moduleIds` | `string[]` | yes | `[String]` | Transformable [String] | C (notes) + B2 (notes) + notebook bundle | Id references; dangling-id risk on delete |
 | `linkedCourseId` | `string` | yes | `String` | Attr String | C (notes) + B2 (notes) + notebook bundle | Id reference; dangling-id risk on delete |
 | `linkedLessonId` | `string` | yes | `String` | Attr String | C (notes) + B2 (notes) + notebook bundle | Id reference; dangling-id risk on delete |
@@ -80,7 +80,7 @@ a second Core Data store/configuration or a separate SQLite-backed document stor
 | `template` | `PageTemplate` | no | `PageTemplate (String enum)` | Attr String (raw value) | C (notes) + B2 (notes) + notebook bundle | — |
 | `width` | `number` | no | `Double` | Attr Double | C (notes) + B2 (notes) + notebook bundle | — |
 | `height` | `number` | no | `Double` | Attr Double | C (notes) + B2 (notes) + notebook bundle | — |
-| `elements` | `NoteElement[]` | no | `[NoteElement]` | Relationship → NoteElementEntity (ordered, zIndex=sortIndex) or per-page Binary blob (see doc 02 §7) | C (notes) + B2 (notes) + notebook bundle | Order is meaningful; persist sortIndex |
+| `elements` | `NoteElement[]` | no | `[NoteElement]` | Relationship → NoteElementEntity (ordered, zIndex=sortIndex) or per-page Binary blob (see doc 02 §7) | C (notes) + B2 (notes) + notebook bundle | Order is meaningful; persist sortIndex. Element wire ID is owner-scoped — unique on `(page, wireId)`, no global unique constraint (bundle import keeps element IDs) |
 | `paperMode` | `NotePaperMode` | yes | `NotePaperMode (String enum)` | Attr String (raw value) | C (notes) + B2 (notes) + notebook bundle | Missing = light (legacy); never bulk-rewrite ink |
 | `sectionId` | `string` | yes | `String` | Attr String | C (notes) + B2 (notes) + notebook bundle | Id reference; dangling-id risk on delete |
 | `background` | `string` | yes | `String` | File (managed image) + Attr relative path; data URL only on wire | C (notes) + B2 (notes) + notebook bundle | PDF/image page background data URL (JPEG 0.86 for PDF import) |
@@ -95,7 +95,7 @@ a second Core Data store/configuration or a separate SQLite-backed document stor
 |---|---|---|---|---|---|---|
 | `id` | `string` | no | `String` | Attr String | C (notes) + B2 (notes) + notebook bundle | Stable string id, keep verbatim |
 | `type` | `"stroke"` | no | `"stroke"` | Transformable (Codable JSON Data) | C (notes) + B2 (notes) + notebook bundle | — |
-| `tool` | `"pen" \| "pencil" \| "highlighter"` | no | `String enum (pen/pencil/highlighter)` | Attr String (raw value) | C (notes) + B2 (notes) + notebook bundle | pen|pencil|highlighter (subset of NoteTool) |
+| `tool` | `"pen" \| "pencil" \| "highlighter"` | no | `String enum (pen/pencil/highlighter)` | Attr String (raw value) | C (notes) + B2 (notes) + notebook bundle | pen\|pencil\|highlighter (subset of NoteTool) |
 | `points` | `number[]` | no | `[Double]` | Binary Data (packed [Double]/Float32 triples) on element entity | C (notes) + B2 (notes) + notebook bundle | Flat [x,y,pressure] triples, page coords; ≥6 numbers, len%3==0 enforced on import |
 | `color` | `string` | no | `String` | Attr String | C (notes) + B2 (notes) + notebook bundle | — |
 | `width` | `number` | no | `Double` | Attr Double | C (notes) + B2 (notes) + notebook bundle | — |
@@ -340,9 +340,9 @@ app can play. Duration/waveform/transcript are optional; older elements have non
 2. **Highlighter z-order exception** is render-only; stored order ≠ visual order (§6.3).
 3. **All media inline as data URLs** (image/audio/background) — cloud snapshot and backup size, no dedupe, no mime field (must parse data URL header). Native file extraction + re-encode boundary is the biggest notebook migration risk after strokes.
 4. **No rotation, no element lock/group, no per-element timestamps** — schema is minimal; native features beyond this need wire-compat decisions.
-5. **Bundle import re-ids notebook/pages but keeps section/element ids**; cloud/backup apply preserves all ids. Two identity regimes to implement and test separately.
+5. **Bundle import re-ids notebook/pages but keeps section/element ids**; cloud/backup apply preserves all ids. Two identity regimes to implement and test separately. Native identity for sections/elements must therefore be owner-scoped (unique on `(notebook, wireId)` / `(page, wireId)`) or internal-ID-plus-wire-ID-attribute; no global unique constraint on section/element wire IDs.
 6. **Search inconsistency**: transcript feeds study text (`types.ts:318-329`) but not note search (`db.ts:195-203`); tape label is searched, shape/image alt/audio label are not.
 7. **Textbook/module/link fields** (`type`, `moduleIds`, `linkedCourseId/LessonId/DeckId`) couple notebooks to AppState entities with dangling-id risk; deleting a module/course does not clean notebook links today (verify in chunk B).
 8. **Sanitize-on-import is lossy by design** (drops invalid elements/pages fields) — native importer must match drop/repair decisions or golden bundle tests will diff.
-9. `favorite` index in IndexedDB is on a boolean (works in IDB as 0/1-ish key range in practice via idb) — native just indexes the Bool attribute; no compat concern.
-10. Orphan pages (bundle/PDF import failure, replace-all races) are a known state; native store needs an orphan-adoption/repair pass on open, mirroring `withDefaultSection` repair.
+9. `favorite` index in IndexedDB is on a boolean, but booleans are not valid IndexedDB keys: a record with `favorite: true` is stored yet produces no index entry, and `idb` does not coerce it to `1` — so the `by-favorite` index is effectively empty for boolean values. Native indexing the Bool attribute is therefore a (harmless) behaviour difference, not parity.
+10. Orphan pages (bundle/PDF import failure, replace-all races) are a known state. Orphan adoption on open only covers pages missing from an *existing* notebook's `pageIds` (mirroring `withDefaultSection` repair); pages left by a failed bundle import sit under a notebook ID that does not exist and are **not** recovered by opening anything — native importer should roll back or surface them explicitly.

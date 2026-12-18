@@ -40,11 +40,13 @@
 | `createdAt` | string | `new Date().toISOString()` at build time |
 | `owner` | string | `state.settings.displayName ?? ""` — display name only, **not** account id/email |
 | `counts` | object | See §1.2 |
-| `byteSize` | number | UTF-8 byte length of `JSON.stringify(bundle)` (compact) — see caveat below |
+| `byteSize` | number | UTF-8 byte length of the compact `JSON.stringify(bundle)` serialised with `byteSize: 0` placeholder, then assigned — see caveat below |
 
-**byteSize caveat (must replicate or consciously fix):** `buildBackupBundle` sets
-`manifest.byteSize = new TextEncoder().encode(JSON.stringify(bundle)).length` (compact JSON, and
-self-referential only in digit count), but the Settings download writes
+**byteSize caveat (must replicate or consciously fix):** `buildBackupBundle` serialises the
+bundle with `byteSize: 0` placeholder, measures the UTF-8 byte length of that compact JSON, then
+assigns the result to `manifest.byteSize`. Final compact length is therefore
+`byteSize + (digits(byteSize) − 1)`, **not** `byteSize` itself for multi-digit values. The Settings
+download additionally writes
 `JSON.stringify(bundle, null, 2)` (`src/routes/_authenticated/settings.tsx`, filename
 `knowly-full-backup-YYYY-MM-DD.json`). So the manifest `byteSize` is **not** the size of the file
 the user actually gets, despite the comment claiming it is. Native export must decide: reproduce

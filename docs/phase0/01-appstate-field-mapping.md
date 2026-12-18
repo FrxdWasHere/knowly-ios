@@ -14,7 +14,7 @@ Enum/union catalogue in §3. Notebook schema is doc 02.
 
 | Topic | Rule |
 |---|---|
-| IDs | All ids are `string`, **not** UUIDs (formats vary: `pg_…`, `nb_…`, `sc_…`, `el_…`, deck/question ids from `createId`). Native: `String` attribute, unique constraint per entity, keep verbatim on import. Do not convert to `UUID`. |
+| IDs | All ids are `string`, **not** UUIDs (formats vary: `pg_…`, `nb_…`, `sc_…`, `el_…`, deck/question ids from `createId`). Native: `String` attribute, unique constraint per entity, keep verbatim on import — **except notebook children**: wire IDs preserved verbatim, but identity is owner-scoped (unique on `(notebook, wireId)` for sections, `(page, wireId)` for elements), or a separate internal ID with wire ID stored as an attribute; **no global unique constraint on section/element wire IDs** (bundle import re-ids notebook/pages but keeps section/element IDs, so importing the same bundle twice would collide — doc 02 §5). Do not convert to `UUID`. |
 | Timestamps | TS `number` = epoch **milliseconds**. Native domain type `Date`; Core Data `Date` attribute; wire/backup/cloud export must re-emit integer epoch-ms. Fields named `*At`, `due`, `lastReviewed`, `lastSeen`, `date` (SessionSummary), `takenAt`, `exportedAt`. |
 | TS `number` ambiguity | Int vs Double is **not** in the type. Tables assign Int to counts/durations/ms and Double to fractions/percentages/ease/interval. Percentages and `interval` may hold fractional values in the wild — decode tolerantly (Double) even where Int is proposed, or round-trip breaks. |
 | Optionality | `Opt? = yes` means `field?:` — key may be **absent** in JSON. Distinct from `\| null` (key present, null value: `Progress.lastStudyDay`, `Settings.avatarImage/wallpaper`, `QuizConfig` timers). Native Codable must distinguish absent vs null on export for byte-stable round-trip where it matters (timers, avatar). |
@@ -29,7 +29,7 @@ Enum/union catalogue in §3. Notebook schema is doc 02.
 |---|---|---|---|
 | Local autosave blob | Whole AppState JSON, IndexedDB key `studyforge.state.v1` (+ `.corrupt` quarantine), localStorage fallback | `potatoMode` removed; `wallpaper: null`, `avatarImage: null` (both live in their own IndexedDB stores). Exception: if the device-key write for Potato could not be verified, potatoMode is retained in this device-local blob only. | `knowly.tsx:113,121,1470-1492` |
 | Cloud snapshot (C) | `Partial<AppState> & Partial<CloudLocalContent> & {notes}`, gzip+chunked over 10 MiB/row, 256 MiB raw ceiling | Only `potatoMode` stripped (top-level **and** inside every restore point). Avatar/wallpaper data URLs **do** travel (in-memory values). `developerMode`, `profileSyncPending` travel. | `cloud-sync.tsx:275-309`, `cloud-app-state.ts:12-42` |
-| Backup-v2 (B2) | `{kind:"knowly-backup", version:2, manifest, state, notes, localContent, avatar, wallpaper}` | ⚠ Caller passes **raw in-memory state** (`settings.tsx:645`), so `state.settings.potatoMode/avatarImage/wallpaper` are present inside `state` **in addition to** top-level `avatar`/`wallpaper`. Potato is ignored on import (`importState` forces device value), so this is duplication/leak-of-device-pref into the file, not a behaviour bug — native exporter must strip inside `state` and keep only top-level media. | `backup-v2.ts:54-66,97-115`, `settings.tsx:645` |
+| Backup-v2 (B2) | `{kind:"knowly-backup", version:2, manifest, state, notes, localContent, avatar, wallpaper}` | ⚠ Caller passes **raw in-memory state** (`settings.tsx:645`), so `state.settings.potatoMode/avatarImage/wallpaper` are present inside `state` **in addition to** top-level `avatar`/`wallpaper`. Potato is ignored on import (`importState` forces device value), so this is duplication/leak-of-device-pref into the file, not a behaviour bug — stripping inside `state` and keeping only top-level media is the **proposed deviation D-POTATO-1/D-MEDIA-1, pending Fred's approval** (followup/03 §8; byte-parity is the fallback if rejected), not an adopted requirement. | `backup-v2.ts:54-66,97-115`, `settings.tsx:645` |
 | Legacy v1 export | Raw AppState JSON | `potatoMode` removed, `avatarImage: null`; **`wallpaper` is NOT nulled** (asymmetry vs avatar). Importing a v1 file therefore restores wallpaper but clears avatar. | `knowly.tsx:3356-3370` |
 | Restore points | `RestorePoint[]` in localStorage `studyforge.snapshots.v1`; also inside C and B2 `localContent` | `potatoMode` stripped on create and on cloud/backup transit; avatar/wallpaper inside `data.settings` are whatever the snapshot captured. | `cloud-local-content.ts:6-45`, `snapshots.tsx:73,110` |
 | Module print pages | `Record<moduleId, string[]>` under `knowly.module-print-pages.v1.*`; inside C/B2 `localContent` | Not part of AppState; adjacent content that must migrate with it. | `cloud-local-content.ts:4,15-25` |
@@ -42,7 +42,7 @@ Enum/union catalogue in §3. Notebook schema is doc 02.
 demo import, restore, reset, sign-out leaves it standing), and `withoutDeviceLocalSettings` removes the key entirely
 (not `false`) at every serialization boundary (`knowly.tsx:126-177,1892-1906,3239-3245`). One-time adoption from the
 old blob happens only for this device's own storage, never for imported/cloud state (`knowly.tsx:179-228`).
-**Native:** `UserDefaults` device pref, never in Core Data account store, never in C/B2/v1 export; on import ignore any
+**Native:** `UserDefaults` device pref, never in Core Data account store; keeping it out of C/B2/v1 export is the **proposed deviation D-POTATO-1/D-MEDIA-1 pending Fred's approval** (followup/03 §8; the device-local pref itself is the standing rule — the wire-format deviation is what awaits his ruling), not yet adopted; on import ignore any
 `potatoMode` key present (old backups, current B2 files). Survives sign-out/account switch/demo.
 
 ### 2.2 Theme (split device/account — different from Potato)
@@ -469,7 +469,7 @@ per `normalizeState` behaviour; strict decode would brick import of newer backup
 | `questions` | `Question[]` | no | `[Question]` | Relationship → QuestionEntity (ordered; owner=module) | C+B2+v1 | Order is meaningful; persist sortIndex |
 | `linkedDeckIds` | `string[]` | no | `[String]` | Transformable [String] | C+B2+v1 | Id references; dangling-id risk on delete |
 | `estimatedMinutes` | `number` | no | `Int` | Attr Integer 64 | C+B2+v1 | — |
-| `difficulty` | `1 \| 2 \| 3` | no | `Int (1–3; validate)` | Transformable (Codable JSON Data) | C+B2+v1 | 1|2|3 |
+| `difficulty` | `1 \| 2 \| 3` | no | `Int (1–3; validate)` | Transformable (Codable JSON Data) | C+B2+v1 | 1\|2\|3 |
 | `notes` | `string` | yes | `String` | Attr String | C+B2+v1 | — |
 | `notebookId` | `string` | yes | `String` | Attr String | C+B2+v1 | Textbook notebook hosting this module; inverse of NotebookMeta.moduleIds |
 | `labelIds` | `string[]` | yes | `[String]` | Transformable [String] | C+B2+v1 | Id references; dangling-id risk on delete |
@@ -737,17 +737,17 @@ per `normalizeState` behaviour; strict decode would brick import of newer backup
 | `TimelineContent.events[]` | `date: string`, `label: string`, `detail?: string` | `types.ts:248` | Codable struct inside parent Transformable |
 | `WorkedProblemContent.steps[]` | `title?: string`, `body: string` | `types.ts:254` | Codable struct inside parent Transformable |
 | `ComparisonTableContent.rows[]` | `label: string`, `cells: string[]` | `types.ts:260` | Codable struct inside parent Transformable |
-| `FlowchartContent.steps[]` | `label: string`, `kind?: start|step|decision|end`, `detail?: string`, `branch?: string` | `types.ts:265-271` | Codable struct inside parent Transformable |
+| `FlowchartContent.steps[]` | `label: string`, `kind?: start\|step\|decision\|end`, `detail?: string`, `branch?: string` | `types.ts:265-271` | Codable struct inside parent Transformable |
 | `ReadingPassageContent.questions[] (extends BlockChoiceQuestion)` | `lineStart?: number`, `lineEnd?: number` | `types.ts:295` | Codable struct inside parent Transformable |
 | `VocabularyContent.entries[]` | `word: string`, `pronunciation?: string`, `definition: string`, `example?: string` | `types.ts:299` | Codable struct inside parent Transformable |
 | `FormulaContent.variables[]` | `symbol: string`, `meaning: string` | `types.ts:305` | Codable struct inside parent Transformable |
 | `MindMapContent.branches[]` | `label: string`, `children?: string[]` | `types.ts:310` | Codable struct inside parent Transformable |
-| `ScenarioContent.choices[]` | `label: string`, `outcome: string`, `verdict?: best|okay|poor` | `types.ts:315` | Codable struct inside parent Transformable |
+| `ScenarioContent.choices[]` | `label: string`, `outcome: string`, `verdict?: best\|okay\|poor` | `types.ts:315` | Codable struct inside parent Transformable |
 | `ModuleProgress.questionStats{}` | `attempts: number`, `correct: number`, `lastAnsweredAt: number (epoch ms)` | `types.ts:478` | Codable struct inside parent Transformable |
 | `CourseProgress.questionStats{}` | `attempts: number`, `correct: number`, `lastSeen: number (epoch ms)` | `types.ts:499` | Codable struct inside parent Transformable |
 | `Progress.conceptStats{}` | `correct: number`, `total: number` | `types.ts:624` | Codable struct inside parent Transformable |
 | `Settings.customTheme / customThemes[].colors` | `background: string`, `surface: string`, `surface2: string`, `foreground: string`, `primary: string`, `accent: string` | `types.ts:670-688` | Codable struct inside parent Transformable |
-| `Settings.customThemes[]` | `id: string`, `label: string`, `mode: dark|light`, `colors: palette (above)` | `types.ts:679-689` | Codable struct inside parent Transformable |
+| `Settings.customThemes[]` | `id: string`, `label: string`, `mode: dark\|light`, `colors: palette (above)` | `types.ts:679-689` | Codable struct inside parent Transformable |
 | `Settings.sidebarGroups[]` | `id: string`, `label: string`, `visible: boolean` | `types.ts:717` | Codable struct inside parent Transformable |
 | `BackupManifest.counts` | `decks: number`, `cards: number`, `courses: number`, `modules: number`, `sessions: number`, `notebooks: number`, `notebookPages: number`, `restorePoints: number`, `modulePrintPages: number` | `backup-v2.ts:38-48` | Codable struct inside parent Transformable |
 

@@ -48,6 +48,15 @@ the lockfile — so lockfile values are cited as the record, matching
   4. **Name/logo:** CC licence covers copyright material, not trademark;
      "Knowly" name/logo use in the App Store is a separate question
      (spec §16 decision 1–2: bundle ID/display name still open).
+- **This iOS repo's existing licence (unreconciled):** the
+  `FrxdWasHere/knowly-ios` repo already declares MIT (`LICENSE`: "MIT
+  License, Copyright (c) 2026 Frederic Liam De Guzman"), while the audited
+  web tree is CC BY-NC-SA 4.0 (above). Their intended scopes are
+  unreconciled. **Pending Fred's ruling:** is MIT intended for the iOS repo
+  (code and/or docs), or is it a repo-creation default to be
+  replaced/dual-licensed alongside the pending web licence decision? This
+  records the question only; it does not answer it, and no `LICENSE` change
+  is made here.
 - Recommendation: decide the native app's licence *before* Phase 1
   (same CC BY-NC-SA, dual-licence own code, or relicense), and record
   contributor/provenance status. Nothing in the dependency tree (§2)
@@ -88,7 +97,7 @@ no native counterpart, **Keep** = same service/concept carries over.
 |---|---|---|---|
 | perfect-freehand | 1.2.3 | MIT | Eq: PencilKit / own stroke rendering (spec §8; stroke-model fidelity is a §16 risk) |
 | react-markdown, remark-gfm, remark-parse, unified | 10.1.0, 4.0.1, 11.0.0, 11.0.5 | MIT | Eq: Markdown rendering (AttributedString is limited; likely a Swift Markdown package — new licence to audit) |
-| katex, rehype-katex, remark-math | 0.19.1, 7.0.1, 6.0.0 | MIT | Eq: math typesetting — no first-party iOS KaTeX; options (bundled KaTeX in WKWebView, Swift math lib, image rendering) each carry licence/perf tradeoffs; KaTeX fonts are MIT-package assets (60 font files in `node_modules/katex/dist/fonts`) |
+| katex, rehype-katex, remark-math | 0.19.1, 7.0.1, 6.0.0 | MIT | Eq: math typesetting — no first-party iOS KaTeX; options (bundled KaTeX in WKWebView, Swift math lib, image rendering) each carry licence/perf tradeoffs; KaTeX code is MIT, but KaTeX fonts are SIL Open Font License 1.1 (e.g. `KaTeX_Main-Regular.ttf` name table, Reserved Font Name `KaTeX_Main`; 60 font files in `node_modules/katex/dist/fonts`) — bundling must include the OFL notice, and modified fonts may not use the reserved name |
 | zod | 4.6.7 | MIT | Eq: Codable + validation of import JSON (own code) |
 | idb | 8.0.4 | ISC | Eq: Core Data (spec §7) |
 
@@ -180,8 +189,11 @@ shared.
   redistributed. Map to iOS system faces or bundled OFL families.
 - Astryx's Figtree is intentionally not imported
   (`src/astryx-themes.ts`) — no Figtree licence question unless revived.
-- KaTeX math fonts: MIT package assets; if KaTeX is embedded natively
-  (e.g. WKWebView), its licence + font notices travel with it.
+- KaTeX math fonts: SIL Open Font License 1.1 (Reserved Font Name
+  `KaTeX_Main`), distinct from the MIT-licensed KaTeX code; if KaTeX is
+  embedded natively (e.g. WKWebView), include the OFL notice and do not use
+  the reserved name for modified fonts. (Separate from the bundled Knowly
+  fonts above.)
 
 ## 5. Assets & icons
 
