@@ -48,13 +48,33 @@ enum DesignTokens {
     /// 44pt minimum touch target, independent of text scale (PR #92 rule).
     static let minimumTouchTarget: CGFloat = 44
 
+    /// Bundled Knowly fonts (OFL-1.1, static files in Resources/Fonts,
+    /// registered via UIAppFonts). Dynamic Type via relativeTo; system
+    /// fallback if a font fails to load. PostScript names verified from
+    /// the TTF name tables.
     enum Typography {
-        // Bundled-font audit pending (Phase 0 doc 08: OFL-1.1). Until fonts are
-        // bundled, use system fonts with Dynamic Type text styles; never fixed
-        // point sizes that ignore accessibility scaling.
-        static let displayFamily = "Space Grotesk"   // pending bundling
-        static let bodyFamily = "DM Sans"            // pending bundling
-        static let monoFamily = "JetBrains Mono"     // pending bundling
+        static func display(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
+            make("SpaceGrotesk-Bold", size, style, .default, .bold)
+        }
+        static func title(_ size: CGFloat = 22) -> Font {
+            make("SpaceGrotesk-SemiBold", size, .title2, .default, .semibold)
+        }
+        static func body(_ size: CGFloat = 17, relativeTo style: Font.TextStyle = .body) -> Font {
+            make("DMSans-Regular", size, style, .default, .regular)
+        }
+        static func headline(_ size: CGFloat = 17) -> Font {
+            make("DMSans-SemiBold", size, .headline, .default, .semibold)
+        }
+        static func mono(_ size: CGFloat = 15, relativeTo style: Font.TextStyle = .subheadline) -> Font {
+            make("JetBrainsMono-Medium", size, style, .monospaced, .medium)
+        }
+        private static func make(_ name: String, _ size: CGFloat, _ style: Font.TextStyle,
+                                 _ design: Font.Design, _ weight: Font.Weight) -> Font {
+            if UIFont(name: name, size: size) != nil {
+                return .custom(name, size: size, relativeTo: style)
+            }
+            return .system(style, design: design).weight(weight)
+        }
     }
 
     /// Motion tokens in milliseconds (Phase 0 doc 07). Entrance is slowest; exits are quicker than entrances.

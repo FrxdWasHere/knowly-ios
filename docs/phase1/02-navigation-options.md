@@ -21,3 +21,16 @@ Implemented in `Knowly/App/PlaceholderShellView.swift` (`AppShellView`,
 destinations are later phases. Options A/B as originally presented are in
 Phase 0 follow-up doc 01 section 6 and PR #2 history; C was chosen over
 mirroring the dock literally (A) and study-first demotion of social (B).
+
+
+## Standing design rule — homepage accents (Fred, 18 Dec 2026)
+The homepage-accent revision applies to existing AND all future screens:
+visible animated dot-grid texture on landing/dashboard headers (static
+under Potato/reduced-motion), coral + grape flat color blocks, hard offset
+ink shadows on hero/sticker cards, 3px rules, mono tabular counts,
+sticker-style library cards, grape for XP/level/selected states, coral
+primary/due. Dense study screens stay Bound Edition calm; dark-mode
+no-box rule and light-paper rule intact; AA contrast; A10 performance.
+Knowly fonts bundled: Space Grotesk (display), DM Sans (body), JetBrains
+Mono (counts/labels), OFL-1.1 static files, UIAppFonts-registered,
+Dynamic Type scaling with system fallbacks.

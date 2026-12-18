@@ -59,3 +59,16 @@ names (fonts not yet bundled; system fallback).
 ## Proposed [P] not built as existing
 Sign in with Apple shown dashed/labelled Proposed only. Handwriting
 recognition not built. Google OAuth not drawn as existing.
+
+
+## Standing design rule — homepage accents (Fred, 18 Dec 2026)
+The homepage-accent revision applies to existing AND all future screens:
+visible animated dot-grid texture on landing/dashboard headers (static
+under Potato/reduced-motion), coral + grape flat color blocks, hard offset
+ink shadows on hero/sticker cards, 3px rules, mono tabular counts,
+sticker-style library cards, grape for XP/level/selected states, coral
+primary/due. Dense study screens stay Bound Edition calm; dark-mode
+no-box rule and light-paper rule intact; AA contrast; A10 performance.
+Knowly fonts bundled: Space Grotesk (display), DM Sans (body), JetBrains
+Mono (counts/labels), OFL-1.1 static files, UIAppFonts-registered,
+Dynamic Type scaling with system fallbacks.

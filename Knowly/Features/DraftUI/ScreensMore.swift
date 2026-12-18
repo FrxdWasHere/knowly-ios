@@ -264,7 +264,7 @@ struct ProgressHomeView: View {
         DraftScreen("Progress") {
             HeroCard {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Level 7").font(.title.bold()).foregroundStyle(K.ink.color)
+                    Text("Level 7").font(DesignTokens.Typography.display(28, relativeTo: .title)).foregroundStyle(K.ink.color)
                     MonoCount(text: "340 / 500 XP · Streak 12 days (demo)")
                     ProgressRule(fraction: 0.68)
                 }

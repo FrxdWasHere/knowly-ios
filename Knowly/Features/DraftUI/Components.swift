@@ -137,7 +137,7 @@ struct SectionHead: View {
     let title: String
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
+            Text(title).font(DesignTokens.Typography.title()).accessibilityAddTraits(.isHeader)
             Rectangle().fill(K.coralInk.color).frame(width: 48, height: 3)
         }
         .foregroundStyle(K.ink.color)
@@ -148,7 +148,7 @@ struct MonoCount: View {
     let text: String
     var size: Font = .subheadline
     var body: some View {
-        Text(text).font(size.monospaced()).foregroundStyle(K.mutedInk.color)
+        Text(text).font(DesignTokens.Typography.mono(15)).foregroundStyle(K.mutedInk.color)
     }
 }
 
@@ -190,6 +190,7 @@ struct DraftScreen<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
         }
+        .font(DesignTokens.Typography.body())
         .background(K.paper.color.ignoresSafeArea())
         .navigationTitle(title)
         .toolbarBackground(K.paper.color, for: .navigationBar)

@@ -12,7 +12,7 @@ struct LandingView: View {
             ZStack(alignment: .leading) {
                 DotGridBackground().frame(height: 150)
                 VStack(alignment: .leading, spacing: 8) {
-                Text("Knowly").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                Text("Knowly").font(DesignTokens.Typography.display(34)).accessibilityAddTraits(.isHeader)
                 Rectangle().fill(K.coralInk.color).frame(width: 72, height: 3)
                 Text("Decks, courses, cheat sheets and handwritten notebooks. Free, and it works offline with no account.")
                 }
@@ -126,7 +126,7 @@ struct DashboardView: View {
             ZStack(alignment: .leading) {
                 DotGridBackground(tint: K.grape.color).frame(height: 84)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Today").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                    Text("Today").font(DesignTokens.Typography.display(34)).accessibilityAddTraits(.isHeader)
                     Rectangle().fill(K.coralInk.color).frame(width: 64, height: 3)
                 }
                 .foregroundStyle(K.ink.color)
