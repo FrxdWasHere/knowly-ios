@@ -24,10 +24,20 @@ final class Phase6ScreenshotTests: XCTestCase {
         // Lower rows sit under the sheet detent and are not
         // hittable; search filters the destination to the top
         // (Phase 2 pattern).
-        let searchField = app.searchFields.firstMatch
-        if searchField.waitForExistence(timeout: 5) {
-            searchField.tap()
-            searchField.typeText(title)
+        // Scroll the sheet list first (collection view, not the
+        // app: app-level swipes drag the sheet detent instead).
+        let row0 = app.staticTexts[title].firstMatch
+        var swipes = 0
+        while !(row0.exists && row0.isHittable) && swipes < 3 {
+            app.collectionViews.firstMatch.swipeUp()
+            swipes += 1
+        }
+        if !(row0.exists && row0.isHittable) {
+            let searchField = app.searchFields.firstMatch
+            if searchField.waitForExistence(timeout: 5) {
+                searchField.tap()
+                searchField.typeText(title + "\n")
+            }
         }
         let row = app.staticTexts[title].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10),
