@@ -441,8 +441,8 @@ enum CramEngine {
                 ?? Shuffling.shuffled(items)
         case .weakest:
             items.sort {
-                ($1.card.map(SrsEngine.weakness) ?? 0)
-                    > ($0.card.map(SrsEngine.weakness) ?? 0)
+                ($0.card.map(SrsEngine.weakness) ?? 0)
+                    > ($1.card.map(SrsEngine.weakness) ?? 0)
             }
         case .unseen:
             items.sort {
