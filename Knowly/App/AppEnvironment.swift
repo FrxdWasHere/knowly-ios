@@ -38,9 +38,13 @@ final class AppEnvironment: ObservableObject {
         #else
         let screenshotMode = false
         #endif
-        self.persistence = persistence
-            ?? (screenshotMode ? PersistenceController(inMemory: true)
-                               : .shared)
+        if let persistence {
+            self.persistence = persistence
+        } else if screenshotMode {
+            self.persistence = PersistenceController(inMemory: true)
+        } else {
+            self.persistence = .shared
+        }
         self.log = log
         let files = screenshotMode
             ? FileStorageService(
