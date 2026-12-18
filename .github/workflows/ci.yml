@@ -10,7 +10,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "phase1-foundation"]
+    branches: [main, "phase1-foundation", "phase2-data-backup"]
   pull_request:
   workflow_dispatch:
 
@@ -28,6 +28,19 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+
+      - name: Verify backup-v2 fixture hashes (Phase 2)
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path("KnowlyTests/Fixtures/BackupV2")
+          manifest = json.loads((root / "manifest.json").read_text())
+          bad = [e["file"] for e in manifest["fixtures"]
+                 if hashlib.sha256((root / e["file"]).read_bytes()).hexdigest() != e["sha256"]]
+          print(f"{len(manifest['fixtures'])} fixtures, mismatches: {bad}")
+          sys.exit(1 if bad else 0)
+          PY
 
       - name: Select pinned Xcode 26.3
         run: |

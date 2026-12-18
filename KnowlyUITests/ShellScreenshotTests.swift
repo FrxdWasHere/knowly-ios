@@ -50,4 +50,31 @@ final class ShellScreenshotTests: XCTestCase {
             screenshot(app, name: "06-more-sheet-search-note")
         }
     }
+
+    /// Phase 2: real backup-v2 screen (Settings > Backup and restore).
+    func testBackupSettingsScreenshot() throws {
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["More"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["More"].tap()
+        XCTAssertTrue(app.navigationBars["More"].waitForExistence(timeout: 10))
+        let searchField = app.searchFields.firstMatch
+        if searchField.waitForExistence(timeout: 5) {
+            searchField.tap()
+            searchField.typeText("settings")
+        }
+        let settings = app.staticTexts["Settings"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
+        settings.tap()
+        let backup = app.staticTexts["Backup and restore"].firstMatch
+        if !backup.waitForExistence(timeout: 3) {
+            app.swipeUp()
+        }
+        XCTAssertTrue(backup.waitForExistence(timeout: 5))
+        backup.tap()
+        XCTAssertTrue(app.navigationBars["Backup and restore"].waitForExistence(timeout: 5))
+        screenshot(app, name: "07-backup-settings")
+        app.swipeUp()
+        screenshot(app, name: "07b-backup-settings-recovery")
+    }
 }

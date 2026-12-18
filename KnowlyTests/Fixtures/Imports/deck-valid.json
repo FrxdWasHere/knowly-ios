@@ -1,0 +1,4 @@
+{"title":"Fixture Deck","subject":"Biology","tags":["cells"],"questions":[
+ {"type":"multiple-choice","question":"Which organelle makes ATP?","options":["Mitochondrion","Ribosome"],"answer":"Mitochondrion","explanation":"Respiration.","difficulty":"easy","concept":"Cells","tutor":{"whyCorrect":"Site of respiration.","whyWrong":[{"option":"Ribosome","why":"Makes proteins."}]}},
+ {"type":"word-bank","question":"Water moves by ___ across a ___ membrane.","blanks":["osmosis","semipermeable"],"wordBank":["osmosis","semipermeable","diffusion"],"explanation":"Osmosis.","incorrectExplanation":"Not active transport."},
+ {"type":"matching","question":"Match.","pairs":[{"left":"DNA","right":"Nucleus"},{"left":"ATP","right":"Mitochondrion"}],"explanation":"x","incorrectExplanation":"y"}]}

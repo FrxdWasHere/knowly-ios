@@ -1,7 +1,8 @@
 import Foundation
 
 /// Repository protocols (spec section 5). Views never touch Core Data or
-/// Supabase directly; implementations land in Phase 2/3/5.
+/// Supabase directly. Phase 2 implementations: CoreDataLibraryStore +
+/// BackupImportService (payload-preserving; see docs/phase2/01).
 
 protocol DeckRepository {
     func allDeckIDs() async throws -> [String]

@@ -409,11 +409,14 @@ struct SettingsView: View {
             Text("Leech threshold: 3 lapses (read-only)").font(.footnote)
                 .foregroundStyle(K.mutedInk.color)
             SectionHead(title: "Backup and restore")
-            SecondaryButton(title: "Export backup (backup-v2)")
-            SecondaryButton(title: "Import backup")
+            NavigationLink { BackupSettingsView() } label: {
+                DraftRow(title: "Backup and restore",
+                         detail: "Export · import preview · recovery points",
+                         systemImage: "externaldrive.badge.timemachine")
+            }
+            .accessibilityIdentifier("settings.backup")
             Text("Import preview shows owner, date, app version and counts. Importing replaces your entire library on this device. There is no merge. Corrupt input never touches the library.")
                 .font(.footnote).foregroundStyle(K.mutedInk.color)
-            DraftRow(title: "Restore points (demo)", detail: "Date · size · Restore", systemImage: "clock.arrow.circlepath")
             SectionHead(title: "Account")
             NavigationLink { SignInView() } label: {
                 DraftRow(title: "Account", detail: "Sign in · sync status", systemImage: "person.circle")

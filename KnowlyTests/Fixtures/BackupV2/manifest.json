@@ -1,0 +1,341 @@
+{
+  "fixtures": [
+    {
+      "id": "F-07a",
+      "file": "derived/f07a-truncated.knowly-backup.json",
+      "class": "B",
+      "expectedParse": "error",
+      "sha256": "d1361fc234b4aa886aa7e2b5c9803799fcfb6ba0163cb542906a342ed12352a0",
+      "bytes": 2525,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "Fixtures/generate_derived.py",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-08",
+      "file": "derived/f08-future-version.knowly-backup.json",
+      "class": "B",
+      "expectedParse": "error",
+      "sha256": "bbac89c1231b33b212ac5d544d77a4c9311718e07b6901cb517990c9261b6cb7",
+      "bytes": 5047,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "Fixtures/generate_derived.py",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-09",
+      "file": "derived/f09-unknown-fields.knowly-backup.json",
+      "class": "B",
+      "expectedParse": "ok",
+      "sha256": "456a4710b09e0a29eb2a1a53bea1545cbe9f8719f51c283b4f6d45ac1842f50a",
+      "bytes": 637572,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "Fixtures/generate_derived.py",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-10a",
+      "file": "derived/f10a-missing-state-decks.knowly-backup.json",
+      "class": "B",
+      "expectedParse": "error",
+      "sha256": "66c14123a626e4034031100357d878b5b90bc96bf195ce8cc1c69451c316bb23",
+      "bytes": 5030,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "Fixtures/generate_derived.py",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-10b",
+      "file": "derived/f10b-missing-notes-pages.knowly-backup.json",
+      "class": "B",
+      "expectedParse": "error",
+      "sha256": "2eadea8185d1aca6cc4e8d9892016008d4cd3183f7bde86896d9df84c8a8f014",
+      "bytes": 5030,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "Fixtures/generate_derived.py",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-10c",
+      "file": "derived/f10c-missing-restore-points.knowly-backup.json",
+      "class": "B",
+      "expectedParse": "error",
+      "sha256": "7eb744b2df33b067fdb818324890fe6e86d1b5b4c07591e6bab0bb22217a4c6a",
+      "bytes": 5022,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "Fixtures/generate_derived.py",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-10d",
+      "file": "derived/f10d-missing-version.knowly-backup.json",
+      "class": "B",
+      "expectedParse": "error",
+      "sha256": "1a27ac562feb94536f62aeacafdb88a0e69d603722bd521e78921e981b6831f0",
+      "bytes": 5031,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "Fixtures/generate_derived.py",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-10e",
+      "file": "derived/f10e-wrong-kind.knowly-backup.json",
+      "class": "B",
+      "expectedParse": "error",
+      "sha256": "e413031b85ee9ecaac1f8478a82881634ff11680cdbf7f7026ce8003d106c88a",
+      "bytes": 5044,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "Fixtures/generate_derived.py",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-11a",
+      "file": "derived/f11a-missing-manifest.knowly-backup.json",
+      "class": "B",
+      "expectedParse": "ok",
+      "sha256": "5d513a857ffe2abaf8f49ecc00a56e874aafc5ad7cb15052e6976270f57e40bd",
+      "bytes": 4676,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "Fixtures/generate_derived.py",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-11c",
+      "file": "derived/f11c-lying-manifest.knowly-backup.json",
+      "class": "B",
+      "expectedParse": "ok-with-warning",
+      "sha256": "3a7766581f003a2601ac356580ae4a3dc03c16d8ca6731a4574304f4d2da7771",
+      "bytes": 637458,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "Fixtures/generate_derived.py",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-17a",
+      "file": "derived/f17a-garbage-deck.knowly-backup.json",
+      "class": "B",
+      "expectedParse": "error",
+      "sha256": "b6b89b0729c58515aeca6301358dcdd44b2c7f500a7168921a4821a9870c65e8",
+      "bytes": 637485,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "Fixtures/generate_derived.py",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-17b",
+      "file": "derived/f17b-orphan-page.knowly-backup.json",
+      "class": "B",
+      "expectedParse": "error",
+      "sha256": "d272f143ef577230bdced30e990969971545d4d353a91ac502177634b261cc7b",
+      "bytes": 637672,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "Fixtures/generate_derived.py",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-17c",
+      "file": "derived/f17c-duplicate-deck-ids.knowly-backup.json",
+      "class": "B",
+      "expectedParse": "error",
+      "sha256": "4b548fcb8489431f1d3ad237512066de24b6b3f8e69ddf3635ff97609efa71b3",
+      "bytes": 686437,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "Fixtures/generate_derived.py",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-01a",
+      "file": "source/f01a-full-trimmed.knowly-backup.json",
+      "class": "A2",
+      "expectedParse": "ok",
+      "sha256": "9b4fc709edbbf56f63c97593946f701055a9a15e5e2831843eda0a592476fc4f",
+      "bytes": 637446,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "buildBackupBundle",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-02",
+      "file": "source/f02-signed-out.knowly-backup.json",
+      "class": "A2",
+      "expectedParse": "ok",
+      "sha256": "914db3d89a84a6738d0af85c782a3ef14b739fb092191d05e87e99f146701f22",
+      "bytes": 5047,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "buildBackupBundle",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-03",
+      "file": "source/f03-notebook-attachments.knowly-backup.json",
+      "class": "A2",
+      "expectedParse": "ok",
+      "sha256": "dc8ac7a8ac6e9a863186780f64925b8a21d53bd68749120f78029c0aaa0b9a33",
+      "bytes": 198158,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "buildBackupBundle",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-13",
+      "file": "source/f13-empty-library.knowly-backup.json",
+      "class": "A2",
+      "expectedParse": "ok",
+      "sha256": "2d7a406d1ce80a1770277a2caba0db3316f5d7d7975672ce3a52906022925fa0",
+      "bytes": 5061,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "buildBackupBundle",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-14a",
+      "file": "source/f14a-potato-leak.knowly-backup.json",
+      "class": "A2",
+      "expectedParse": "ok",
+      "sha256": "2007f2ce9d499590c44f0a5f3516106c9fe1bcf188e97ac0816a028dc8947ade",
+      "bytes": 637095,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "buildBackupBundle",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-07b",
+      "file": "synthetic/f07b-non-object.knowly-backup.json",
+      "class": "C",
+      "expectedParse": "error",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "hand-written synthetic-negative",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-07c",
+      "file": "synthetic/f07c-empty.knowly-backup.json",
+      "class": "C",
+      "expectedParse": "error",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "hand-written synthetic-negative",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "F-12",
+      "file": "synthetic/f12-v1-raw-state.knowly-backup.json",
+      "class": "C",
+      "expectedParse": "error-legacy",
+      "sha256": "1d4edad8246e8f1835f64caf94218469fe8b28591e760cdcbaa621705a8ae637",
+      "bytes": 67,
+      "generator": {
+        "repo": "knowly (web)",
+        "commit": "4232b194001923e22a42981cd5dcb2ba92d46869",
+        "appVersion": "5.3.0",
+        "bundleVersion": 2,
+        "entryPoint": "hand-written synthetic-negative",
+        "fixedNow": "2026-01-15T12:00:00.000Z"
+      }
+    }
+  ],
+  "notes": "Class A2 = real web buildBackupBundle over synthetic seed subsets (storage gather bypassed, disclosed). Class B = one scripted mutation of F-01a. Class C = synthetic-negative, never format evidence. F-14a contains state.settings.potatoMode:true by design (web leak); restore points stripped by real stripRestorePointDeviceSettings. Baseline: web tree 4232b19 inspected; main e12f1dc not present in local trees, delta unverified."
+}
