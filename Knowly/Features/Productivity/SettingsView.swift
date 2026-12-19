@@ -68,9 +68,7 @@ struct SettingsView: View {
             Toggle(isOn: $deviceSettings.potatoMode) {
                 VStack(alignment: .leading) {
                     Text("Potato Mode")
-                    Text("Turns off animation and texture on this "
-                         + "device. Never synced or backed up. "
-                         + "This device only.")
+                    Text("Turns off animation and texture on this device. Stored on this device, never synced to your Knowly account.")
                         .font(.footnote)
                         .foregroundStyle(K.mutedInk.color)
                 }

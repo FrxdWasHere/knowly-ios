@@ -9,13 +9,7 @@ struct KnowlyApp: App {
     init() {
         LaunchMetrics.markLaunchStart()
         // Space Grotesk large titles (bundled, OFL); system fallback if absent.
-        if let font = UIFont(name: "SpaceGrotesk-Bold", size: 32) {
-            let appearance = UINavigationBarAppearance()
-            appearance.configureWithDefaultBackground()
-            appearance.largeTitleTextAttributes = [.font: font]
-            UINavigationBar.appearance().standardAppearance = appearance
-            UINavigationBar.appearance().scrollEdgeAppearance = appearance
-        }
+        LargeTitleAppearance.shared.apply()
     }
 
     var body: some Scene {
@@ -138,6 +132,60 @@ struct RootView: View {
             default:
                 break
             }
+        }
+    }
+}
+
+/// Large-title font scaled with Dynamic Type: UIFontMetrics against the
+/// .largeTitle text style, reapplied whenever the content size category
+/// changes while the app runs (PR #2 CodeRabbit follow-up).
+private final class LargeTitleAppearance {
+    static let shared = LargeTitleAppearance()
+
+    private init() {
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(apply),
+            name: UIContentSizeCategory.didChangeNotification, object: nil)
+    }
+
+    @objc func apply() {
+        guard let base = UIFont(name: "SpaceGrotesk-Bold", size: 34) else { return }
+        let font = UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: base)
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithDefaultBackground()
+        appearance.largeTitleTextAttributes = [.font: font]
+        UINavigationBar.appearance().standardAppearance = appearance
+        UINavigationBar.appearance().scrollEdgeAppearance = appearance
+        // The appearance proxy only affects bars created later; bars
+        // already on screen keep their launch-time font unless updated
+        // in place when the content size category changes. Traversal
+        // touches live UIKit views, so it runs on the main thread
+        // (the proxy above is already set synchronously either way).
+        let updateExistingBars = {
+            for scene in UIApplication.shared.connectedScenes {
+                guard let windowScene = scene as? UIWindowScene else { continue }
+                for window in windowScene.windows {
+                    Self.updateNavigationBars(in: window, appearance: appearance)
+                }
+            }
+        }
+        if Thread.isMainThread {
+            updateExistingBars()
+        } else {
+            DispatchQueue.main.async(execute: updateExistingBars)
+        }
+    }
+
+    private static func updateNavigationBars(in view: UIView,
+                                             appearance: UINavigationBarAppearance) {
+        if let bar = view as? UINavigationBar {
+            bar.standardAppearance = appearance
+            bar.scrollEdgeAppearance = appearance
+            bar.compactAppearance = appearance
+            bar.compactScrollEdgeAppearance = appearance
+        }
+        for subview in view.subviews {
+            updateNavigationBars(in: subview, appearance: appearance)
         }
     }
 }

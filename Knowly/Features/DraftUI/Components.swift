@@ -61,7 +61,14 @@ struct ErrorBanner: View {
             Rectangle().fill(K.coralInk.color).frame(width: 3)
             VStack(alignment: .leading, spacing: 6) {
                 Text(message).font(.subheadline)
-                if let actionTitle { Button(actionTitle) {}.font(.subheadline.weight(.semibold)) }
+                if let actionTitle {
+                    Button {} label: {
+                        Text(actionTitle)
+                            .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .font(.subheadline.weight(.semibold))
+                }
             }
             Spacer()
         }
@@ -108,6 +115,8 @@ struct ProgressRule: View {
         .frame(height: 3)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Progress")
+        // Same clamp as the bar width, so VoiceOver can never announce
+        // an out-of-range percent a caller computed.
         .accessibilityValue("\(Int(min(max(fraction, 0), 1) * 100)) percent")
     }
 }
@@ -156,12 +165,30 @@ struct SectionHead: View {
 
 struct MonoCount: View {
     let text: String
-    var size: Font = .subheadline
+    var size: Font.TextStyle = .subheadline
     var body: some View {
-        // Phase 8: honour the requested size (previously ignored,
-        // always 15pt mono) while keeping the mono face.
-        Text(text).font(size.monospaced())
+        Text(text)
+            .font(DesignTokens.Typography.mono(pointSize, relativeTo: size))
             .foregroundStyle(K.mutedInk.color)
+    }
+
+    /// Base point size per text style, scaled by Dynamic Type via
+    /// Typography.mono's relativeTo (PR #2 CodeRabbit follow-up: the
+    /// requested size was previously ignored, always rendering 15pt).
+    private var pointSize: CGFloat {
+        switch size {
+        case .largeTitle: return 34
+        case .title: return 28
+        case .title2: return 22
+        case .title3: return 20
+        case .headline, .body: return 17
+        case .callout: return 16
+        case .subheadline: return 15
+        case .footnote: return 13
+        case .caption: return 12
+        case .caption2: return 11
+        @unknown default: return 15
+        }
     }
 }
 
