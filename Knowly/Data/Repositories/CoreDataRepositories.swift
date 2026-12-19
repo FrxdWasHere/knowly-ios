@@ -74,11 +74,129 @@ final class CoreDataLibraryStore {
     func courses() async throws -> [EntityRecord] { try await fetchRecords(entity: "CourseEntity") }
     func modules() async throws -> [EntityRecord] { try await fetchRecords(entity: "ModuleEntity") }
     func notebooks() async throws -> [EntityRecord] { try await fetchRecords(entity: "NotebookEntity") }
-    func saveDeck(_ record: EntityRecord) async throws { try await upsert(entity: "DeckEntity", record: record) }
+    /// Save a deck payload and re-sync its extracted QuestionEntity rows
+    /// (Phase 3 editing; snapshot/export read the payload, queries read rows).
+    func saveDeck(_ record: EntityRecord) async throws {
+        let context = persistence.newBackgroundContext()
+        try await context.perform {
+            let request = NSFetchRequest<NSManagedObject>(entityName: "DeckEntity")
+            request.predicate = NSPredicate(format: "id == %@", record.id)
+            request.fetchLimit = 1
+            let deckObject = try context.fetch(request).first
+                ?? NSEntityDescription.insertNewObject(
+                    forEntityName: "DeckEntity", into: context)
+            deckObject.setValue(record.id, forKey: "id")
+            deckObject.setValue(record.title, forKey: "title")
+            deckObject.setValue(NSNumber(value: record.sortIndex), forKey: "sortIndex")
+            deckObject.setValue(try record.payload.serializedData(),
+                                forKey: "payloadJSON")
+            if deckObject.entity.attributesByName["subject"] != nil {
+                deckObject.setValue(record.payload["subject"]?.stringValue,
+                                    forKey: "subject")
+            }
+            if deckObject.entity.attributesByName["deckDescription"] != nil {
+                deckObject.setValue(record.payload["description"]?.stringValue,
+                                    forKey: "deckDescription")
+            }
+            if deckObject.entity.attributesByName["isFavorite"] != nil {
+                deckObject.setValue(
+                    NSNumber(value: record.payload["favorite"]?.boolValue ?? false),
+                    forKey: "isFavorite")
+            }
+            let questionRequest = NSFetchRequest<NSManagedObject>(
+                entityName: "QuestionEntity")
+            questionRequest.predicate = NSPredicate(format: "deck.id == %@",
+                                                    record.id)
+            for stale in try context.fetch(questionRequest) {
+                context.delete(stale)
+            }
+            for (index, question) in (record.payload["questions"]?.arrayValue
+                                      ?? []).enumerated() {
+                let object = NSEntityDescription.insertNewObject(
+                    forEntityName: "QuestionEntity", into: context)
+                object.setValue(question["id"]?.stringValue ?? UUID().uuidString,
+                                forKey: "id")
+                if object.entity.attributesByName["sortIndex"] != nil {
+                    object.setValue(NSNumber(value: index), forKey: "sortIndex")
+                }
+                if object.entity.attributesByName["payloadJSON"] != nil {
+                    object.setValue(try question.serializedData(),
+                                    forKey: "payloadJSON")
+                }
+                object.setValue(question["type"]?.stringValue, forKey: "typeRawValue")
+                object.setValue(question["question"]?.stringValue, forKey: "question")
+                object.setValue(question["answer"]?.stringValue, forKey: "answer")
+                object.setValue(question["explanation"]?.stringValue,
+                                forKey: "explanation")
+                object.setValue(question["difficulty"]?.stringValue,
+                                forKey: "difficulty")
+                object.setValue(question["concept"]?.stringValue, forKey: "concept")
+                object.setValue(deckObject, forKey: "deck")
+            }
+            try context.save()
+        }
+    }
     func saveCourse(_ record: EntityRecord) async throws { try await upsert(entity: "CourseEntity", record: record) }
     func saveModule(_ record: EntityRecord) async throws { try await upsert(entity: "ModuleEntity", record: record) }
     func saveNotebook(_ record: EntityRecord) async throws { try await upsert(entity: "NotebookEntity", record: record) }
-    func deleteDeck(id: String) async throws { try await delete(entity: "DeckEntity", id: id) }
+    func deleteDeck(id: String) async throws {
+        let context = persistence.newBackgroundContext()
+        try await context.perform {
+            for entity in ["QuestionEntity", "DeckEntity"] {
+                let request = NSFetchRequest<NSManagedObject>(entityName: entity)
+                request.predicate = entity == "DeckEntity"
+                    ? NSPredicate(format: "id == %@", id)
+                    : NSPredicate(format: "deck.id == %@", id)
+                for object in try context.fetch(request) { context.delete(object) }
+            }
+            try context.save()
+        }
+    }
+
+    /// AppState residual (settings/progress/savedQuizSessions/quizResults…).
+    /// Decks/courses/modules/cheatSheets live in their entities; the
+    /// residual keeps empty arrays for those keys (Phase 2 replaceAll).
+    func libraryState() async throws -> JSONValue {
+        let context = persistence.newBackgroundContext()
+        return try await context.perform {
+            let request = NSFetchRequest<NSManagedObject>(
+                entityName: "LibraryStateEntity")
+            request.fetchLimit = 1
+            guard let object = try context.fetch(request).first,
+                  let data = object.value(forKey: "stateJSON") as? Data,
+                  let state = try? JSONValue.parse(data) else {
+                return .object([:])
+            }
+            return state
+        }
+    }
+
+    /// Update only stateJSON; localContent/avatar/wallpaper are preserved.
+    func saveLibraryState(_ state: JSONValue) async throws {
+        let context = persistence.newBackgroundContext()
+        try await context.perform {
+            let request = NSFetchRequest<NSManagedObject>(
+                entityName: "LibraryStateEntity")
+            request.fetchLimit = 1
+            let object = try context.fetch(request).first
+                ?? NSEntityDescription.insertNewObject(
+                    forEntityName: "LibraryStateEntity", into: context)
+            object.setValue("library", forKey: "id")
+            var residual = state
+            for key in ["decks", "courses", "modules", "cheatSheets"]
+            where residual[key] != nil {
+                residual.set(key, .array([]))
+            }
+            // Potato is device-local: never persist it in AppState.
+            if var settings = residual["settings"] {
+                settings.set("potatoMode", nil)
+                residual.set("settings", settings)
+            }
+            object.setValue(try residual.serializedData(), forKey: "stateJSON")
+            object.setValue(Date(), forKey: "updatedAt")
+            try context.save()
+        }
+    }
     func deleteCourse(id: String) async throws { try await delete(entity: "CourseEntity", id: id) }
     func deleteModule(id: String) async throws { try await delete(entity: "ModuleEntity", id: id) }
     func deleteNotebook(id: String) async throws {

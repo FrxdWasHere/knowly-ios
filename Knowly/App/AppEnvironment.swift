@@ -3,6 +3,7 @@ import Foundation
 
 /// App-wide environment. Deliberately small: no global library object.
 /// Feature view models are scoped per feature (spec section 5.4).
+@MainActor
 final class AppEnvironment: ObservableObject {
     let persistence: PersistenceController
     let log: AppLog
@@ -11,6 +12,9 @@ final class AppEnvironment: ObservableObject {
     let libraryStore: CoreDataLibraryStore
     let backupService: BackupImportService
     let fileStorage: FileStorageService
+    /// Phase 3 core learning: decks/questions/SRS/quiz over the Phase 2
+    /// payload repositories. Local-first; no account required.
+    let learningStore: LearningStore
 
     init(persistence: PersistenceController = .shared, log: AppLog = AppLog()) {
         self.persistence = persistence
@@ -20,5 +24,6 @@ final class AppEnvironment: ObservableObject {
         libraryStore = store
         fileStorage = files
         backupService = BackupImportService(store: store, files: files)
+        learningStore = LearningStore(store: store)
     }
 }

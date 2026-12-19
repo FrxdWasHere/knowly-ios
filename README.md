@@ -6,8 +6,11 @@ Local study works offline with no account; Supabase is optional.
 No analytics, tracking, ads, subscriptions, or in-app AI service.
 
 ## Status
-- Phase 0 behavioral audit + follow-up: PR #1 (`phase0-audit`), open.
-- Phase 1 foundation: `phase1-foundation` branch / PR, open.
+- Phases 0-2 merged (audit, foundation, data + backup-v2).
+- Phase 3 core learning: `phase3-core-learning` branch / PR, open.
+  Deck library/editor, nine question types, grading, study, SRS +
+  Daily Review, bookmarks/notes/suspended, Weak Spots, Leeches, Cram,
+  Learning Paths, quiz/results/saved resume. See docs/phase3/.
   Plan and decision docs in `docs/phase1/`.
 - Navigation Option C and notebook page ordering Option A approved
   18 Dec 2026 (docs/phase1/02 and 03).

@@ -21,6 +21,7 @@ struct KnowlyApp: App {
         WindowGroup {
             AppShellView()
                 .environmentObject(environment)
+                .environmentObject(environment.learningStore)
                 .environmentObject(deviceSettings)
         }
     }
