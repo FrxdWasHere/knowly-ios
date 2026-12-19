@@ -1,0 +1,60 @@
+name: Generate Ventura Xcode project
+
+# One-off helper (19 Dec 2026): Fred's local XcodeGen was killed on
+# macOS Ventura, so generate Knowly.xcodeproj in CI with XcodeGen
+# pinned to 2.38.0 (pre-objectVersion-77 format, opens in Xcode 15.2).
+# Standard runner only, zero spending. Never merge this branch as-is
+# without Fred's say-so; the artifact is the deliverable.
+
+on:
+  push:
+    branches: ["ventura-xcodeproj-artifact"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    name: Generate Knowly.xcodeproj (XcodeGen 2.38.0)
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned XcodeGen 2.38.0
+        run: |
+          curl -fsSL -o /tmp/xcodegen.zip \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/2.38.0/xcodegen.zip"
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen
+          BIN="$(find /tmp/xcodegen -type f -name xcodegen -perm -u+x | head -n 1)"
+          echo "binary: $BIN"
+          "$BIN" --version
+          echo "XCODEGEN_BIN=$BIN" >> "$GITHUB_ENV"
+
+      - name: Generate project
+        run: |
+          "$XCODEGEN_BIN" generate
+          ls -la Knowly.xcodeproj
+          grep -m1 "objectVersion" Knowly.xcodeproj/project.pbxproj
+          grep -m1 "LastUpgradeCheck" Knowly.xcodeproj/project.pbxproj || true
+          grep -m2 "IPHONEOS_DEPLOYMENT_TARGET" Knowly.xcodeproj/project.pbxproj
+          OV="$(grep -m1 -o 'objectVersion = [0-9]*' Knowly.xcodeproj/project.pbxproj | grep -o '[0-9]*')"
+          echo "objectVersion=$OV"
+          if [ "$OV" -ge 77 ]; then
+            echo "::error::objectVersion $OV too new for Xcode 15.2"
+            exit 1
+          fi
+
+      - name: Zip project
+        run: |
+          ditto -c -k --keepParent Knowly.xcodeproj Knowly-xcodeproj-ventura-inner.zip
+          ls -lh Knowly-xcodeproj-ventura-inner.zip
+          unzip -l Knowly-xcodeproj-ventura-inner.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Knowly-xcodeproj-ventura
+          path: Knowly-xcodeproj-ventura-inner.zip
+          if-no-files-found: error
