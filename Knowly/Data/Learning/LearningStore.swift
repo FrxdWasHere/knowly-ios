@@ -280,9 +280,20 @@ final class LearningStore: ObservableObject {
     // MARK: Library state (saved quizzes, results, SRS config)
 
     private func persistLibraryState() async throws {
-        libraryState.set("savedQuizSessions",
-                         .array(savedQuizzes.map(\.payload)))
-        try await store.saveLibraryState(libraryState)
+        // Overlay only Phase 3 keys on the fresh residual so Phase 4
+        // course/module progress + highlights are never clobbered by a
+        // stale in-memory copy (and vice versa in CourseStore).
+        var residual = try await store.libraryState()
+        residual.set("savedQuizSessions",
+                     .array(savedQuizzes.map(\.payload)))
+        if let settings = libraryState["settings"] {
+            residual.set("settings", settings)
+        }
+        if let results = libraryState["quizResults"] {
+            residual.set("quizResults", results)
+        }
+        libraryState = residual
+        try await store.saveLibraryState(residual)
     }
 
     func saveSavedQuiz(_ session: SavedQuizSession) async {

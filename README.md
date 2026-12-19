@@ -11,6 +11,11 @@ No analytics, tracking, ads, subscriptions, or in-app AI service.
   Deck library/editor, nine question types, grading, study, SRS +
   Daily Review, bookmarks/notes/suspended, Weak Spots, Leeches, Cram,
   Learning Paths, quiz/results/saved resume. See docs/phase3/.
+- Phase 4 courses/modules: `phase4-courses-modules` branch / PR,
+  stacked on Phase 3, open. Course/module editors + readers, lessons,
+  assessments/progress, all 17 block types, native Markdown + math,
+  checkpoint questions, highlights, cheat sheets, course/module JSON
+  import. See docs/phase4/.
   Plan and decision docs in `docs/phase1/`.
 - Navigation Option C and notebook page ordering Option A approved
   18 Dec 2026 (docs/phase1/02 and 03).
@@ -33,4 +38,4 @@ zero spending. Never use `-large`/`-xlarge` runner labels (billed even
 on public repos).
 
 ## Licence
-See LICENSE. (Licence ruling vs App Store terms still open.)
+MIT. See LICENSE.

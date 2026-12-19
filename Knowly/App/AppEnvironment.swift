@@ -15,6 +15,9 @@ final class AppEnvironment: ObservableObject {
     /// Phase 3 core learning: decks/questions/SRS/quiz over the Phase 2
     /// payload repositories. Local-first; no account required.
     let learningStore: LearningStore
+    /// Phase 4 courses/modules/cheat sheets over the same payload
+    /// repositories. Local-first; no account required.
+    let courseStore: CourseStore
 
     init(persistence: PersistenceController = .shared, log: AppLog = AppLog()) {
         self.persistence = persistence
@@ -25,5 +28,6 @@ final class AppEnvironment: ObservableObject {
         fileStorage = files
         backupService = BackupImportService(store: store, files: files)
         learningStore = LearningStore(store: store)
+        courseStore = CourseStore(store: store)
     }
 }

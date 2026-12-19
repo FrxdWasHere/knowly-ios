@@ -16,6 +16,7 @@ struct KnowlyApp: App {
             AppShellView()
                 .environmentObject(environment)
                 .environmentObject(environment.learningStore)
+                .environmentObject(environment.courseStore)
                 .environmentObject(deviceSettings)
         }
     }
