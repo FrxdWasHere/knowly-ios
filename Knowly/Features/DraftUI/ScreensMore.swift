@@ -1,73 +1,14 @@
 import SwiftUI
 import Charts
 
-// Draft screens 2.12-2.18. Demo data only, labelled.
+// Draft screens 2.13-2.18. Demo data only, labelled.
 // 2.9-2.11 are real Phase 4 screens (Features/Courses).
 
 // Phase 4 replaced the 2.9-2.11 drafts (course reader, module
 // reader/editor, cheat sheets) with real screens in Features/Courses.
 
-struct NotebooksView: View {
-    var body: some View {
-        DraftScreen("Notebooks") {
-            NavigationLink { NotebookCanvasView() } label: {
-                DraftRow(title: "Biology notes (demo)", detail: "Sections · pages in sortIndex order",
-                         systemImage: "book.closed")
-            }
-            DraftRow(title: "Math scratch (demo)", detail: "PDF annotation overlay", systemImage: "pencil.and.outline")
-            Text("Page order: explicit sortIndex seeded from pageIds (Option A). createdAt is historical metadata only.")
-                .font(.footnote).foregroundStyle(K.mutedInk.color)
-            PrimaryButton(title: "New notebook")
-            StatesShowcase(empty: "No notebooks yet. Create one to write by hand or annotate a PDF.",
-                           error: "This page couldn't be loaded. Your other pages are fine.")
-        }
-    }
-}
-
-struct NotebookCanvasView: View {
-    @State private var strokes: [[CGPoint]] = []
-    @State private var current: [CGPoint] = []
-    @State private var tool = "Pen"
-    var body: some View {
-        DraftScreen("Notebook page") {
-            HStack {
-                ForEach(["Undo", "Redo"], id: \.self) { action in
-                    Button(action) { if action == "Undo", !strokes.isEmpty { strokes.removeLast() } }
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-                Spacer()
-                MonoCount(text: "Page 1 (demo)", size: .caption)
-            }
-            PaperSurface {
-                Canvas { context, _ in
-                    for stroke in strokes + [current] where stroke.count > 1 {
-                        var path = Path()
-                        path.move(to: stroke[0])
-                        for point in stroke.dropFirst() { path.addLine(to: point) }
-                        context.stroke(path, with: .color(K.paperInk.color), lineWidth: 2)
-                    }
-                }
-                .frame(height: 380)
-                .gesture(DragGesture(minimumDistance: 0)
-                    .onChanged { current.append($0.location) }
-                    .onEnded { _ in strokes.append(current); current = [] })
-                .accessibilityLabel("Drawing canvas. Draw with your finger. Typed text and sticky notes are the accessible path.")
-            }
-            .overlay(RoundedRectangle(cornerRadius: 6).stroke(K.hairline.color))
-            HStack(spacing: 8) {
-                ForEach(["Pen", "Highlighter", "Eraser", "Select", "Insert"], id: \.self) { name in
-                    Button(name) { tool = name }
-                        .font(.footnote.weight(tool == name ? .bold : .regular))
-                        .frame(minHeight: 44)
-                        .foregroundStyle(tool == name ? K.coralInk.color : K.ink.color)
-                        .accessibilityLabel("\(name)\(tool == name ? ", selected" : "")")
-                }
-            }
-            Text("Insert: shapes, text, sticky note, study tape, image, audio. Paper: blank, ruled, grid, dot. PDF pages import as backgrounds; ink is a separate overlay.")
-                .font(.footnote).foregroundStyle(K.mutedInk.color)
-        }
-    }
-}
+// Phase 5 replaced the 2.12 notebook drafts (list + canvas) with real
+// screens in Features/Notebooks.
 
 struct PromptForgeView: View {
     @State private var kind = 0

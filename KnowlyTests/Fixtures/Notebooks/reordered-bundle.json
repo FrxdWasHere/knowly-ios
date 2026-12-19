@@ -1,0 +1,236 @@
+{
+ "format": "knowly-notebook",
+ "version": 1,
+ "exportedAt": 1700000000000,
+ "notebook": {
+  "id": "nb-reordered",
+  "title": "Reordered fixture",
+  "subject": "Biology",
+  "color": "#35c2a1",
+  "emoji": "🔬",
+  "tags": [
+   "fixture"
+  ],
+  "favorite": true,
+  "createdAt": 1690000000000,
+  "updatedAt": 1695000000000,
+  "lastOpenedAt": 1695000000000,
+  "pageIds": [
+   "pg-c",
+   "pg-a",
+   "pg-b",
+   "pg-a",
+   "pg-dangling"
+  ],
+  "bookmarkedPageIds": [
+   "pg-b",
+   "pg-missing"
+  ],
+  "defaultTemplate": "lined",
+  "width": 794,
+  "height": 1123,
+  "sections": [
+   {
+    "id": "sc-keep-1",
+    "name": "Notes",
+    "color": "#35c2a1",
+    "createdAt": 1690000000000
+   },
+   {
+    "id": "sc-keep-2",
+    "name": "Lab",
+    "color": "#f2a65a",
+    "createdAt": 1690000001000
+   }
+  ],
+  "type": "notebook",
+  "linkedDeckId": "deck-bio"
+ },
+ "pages": [
+  {
+   "id": "pg-a",
+   "notebookId": "nb-reordered",
+   "template": "lined",
+   "width": 794,
+   "height": 1123,
+   "paperMode": "light",
+   "templateOpacity": 80,
+   "sectionId": "sc-keep-1",
+   "createdAt": 1690001000000,
+   "updatedAt": 1690001000000,
+   "elements": [
+    {
+     "id": "el-stroke",
+     "type": "stroke",
+     "tool": "pen",
+     "points": [
+      10,
+      10,
+      0.5,
+      100,
+      40,
+      0.7,
+      200,
+      20,
+      0.6
+     ],
+     "color": "#2563eb",
+     "width": 5,
+     "opacity": 1
+    },
+    {
+     "id": "el-high",
+     "type": "stroke",
+     "tool": "highlighter",
+     "points": [
+      10,
+      80,
+      0.5,
+      300,
+      80,
+      0.5
+     ],
+     "color": "#fde68a",
+     "width": 24,
+     "opacity": 0.65
+    },
+    {
+     "id": "el-text",
+     "type": "text",
+     "x": 64,
+     "y": 100,
+     "width": 400,
+     "height": 60,
+     "text": "Mitochondria makes ATP",
+     "fontSize": 24,
+     "color": "#1f2937",
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "id": "el-sticky",
+     "type": "sticky",
+     "x": 500,
+     "y": 100,
+     "width": 200,
+     "height": 160,
+     "text": "Revise Krebs cycle",
+     "color": "#fef3a5"
+    },
+    {
+     "id": "el-tape",
+     "type": "tape",
+     "x": 64,
+     "y": 300,
+     "width": 300,
+     "height": 56,
+     "color": "#f8d477",
+     "revealed": false,
+     "label": "ATP synthase"
+    },
+    {
+     "id": "el-shape",
+     "type": "shape",
+     "shape": "arrow",
+     "x": 100,
+     "y": 450,
+     "width": -160,
+     "height": 90,
+     "stroke": "#059669",
+     "strokeWidth": 3
+    },
+    {
+     "id": "el-image",
+     "type": "image",
+     "x": 400,
+     "y": 420,
+     "width": 240,
+     "height": 160,
+     "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+     "alt": "Cell diagram"
+    },
+    {
+     "id": "el-audio",
+     "type": "audio",
+     "x": 64,
+     "y": 620,
+     "width": 340,
+     "height": 84,
+     "src": "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=",
+     "label": "Lecture",
+     "durationMs": 65000,
+     "waveform": [
+      0.2,
+      0.8,
+      0.4
+     ],
+     "transcript": "The mitochondria is the powerhouse of the cell."
+    },
+    {
+     "id": "el-unknown",
+     "type": "hologram",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "el-bad-stroke",
+     "type": "stroke",
+     "tool": "pen",
+     "points": [
+      1,
+      2
+     ],
+     "color": "#000000",
+     "width": 4,
+     "opacity": 1
+    }
+   ]
+  },
+  {
+   "id": "pg-b",
+   "notebookId": "nb-reordered",
+   "template": "grid",
+   "width": 794,
+   "height": 1123,
+   "paperMode": "dark",
+   "sectionId": "sc-keep-2",
+   "searchText": "Imported PDF text about osmosis",
+   "createdAt": 1690002000000,
+   "updatedAt": 1690002000000,
+   "elements": [
+    {
+     "id": "el-dark",
+     "type": "text",
+     "x": 64,
+     "y": 64,
+     "width": 400,
+     "height": 60,
+     "text": "Dark page",
+     "fontSize": 28,
+     "color": "#e7e4de"
+    }
+   ]
+  },
+  {
+   "id": "pg-c",
+   "notebookId": "nb-reordered",
+   "template": "cornell",
+   "width": 816,
+   "height": 1056,
+   "sectionId": "sc-unknown",
+   "createdAt": 1690003000000,
+   "updatedAt": 1690003000000,
+   "elements": []
+  },
+  {
+   "id": "pg-d",
+   "notebookId": "nb-reordered",
+   "template": "dotted",
+   "width": 794,
+   "height": 1123,
+   "createdAt": 1690000500000,
+   "updatedAt": 1690000500000,
+   "elements": []
+  }
+ ]
+}

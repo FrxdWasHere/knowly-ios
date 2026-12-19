@@ -16,6 +16,12 @@ No analytics, tracking, ads, subscriptions, or in-app AI service.
   assessments/progress, all 17 block types, native Markdown + math,
   checkpoint questions, highlights, cheat sheets, course/module JSON
   import. See docs/phase4/.
+- Phase 5 notebooks/media: `phase5-notebooks-media` branch / PR,
+  stacked on Phase 4, open. Notebook list/sections/pages, custom
+  triple-stroke canvas (no PencilKit source of truth), all 7 element
+  types editable, undo/redo, PDFKit import + annotation overlay,
+  audio record/playback/manual transcript, search + study text,
+  bundle round-trip, file-backed media. See docs/phase5/.
   Plan and decision docs in `docs/phase1/`.
 - Navigation Option C and notebook page ordering Option A approved
   18 Dec 2026 (docs/phase1/02 and 03).

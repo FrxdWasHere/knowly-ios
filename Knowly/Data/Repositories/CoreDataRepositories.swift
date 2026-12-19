@@ -15,9 +15,14 @@ struct EntityRecord: Equatable {
 
 final class CoreDataLibraryStore {
     let persistence: PersistenceController
+    /// Phase 5 media boundary: notebook image/audio/background bytes are
+    /// managed files locally, data URLs on the wire (NotebookMedia).
+    let mediaFiles: FileStorageService
 
-    init(persistence: PersistenceController) {
+    init(persistence: PersistenceController,
+         mediaFiles: FileStorageService = FileStorageService()) {
         self.persistence = persistence
+        self.mediaFiles = mediaFiles
     }
 
     // MARK: Generic payload CRUD
@@ -236,6 +241,170 @@ final class CoreDataLibraryStore {
         }
     }
 
+    /// Pages of one notebook in display order (incremental: opening a
+    /// notebook never faults in other notebooks' pages).
+    func notebookPages(notebookID: String) async throws -> [EntityRecord] {
+        let context = persistence.newBackgroundContext()
+        return try await context.perform {
+            let request = NSFetchRequest<NSManagedObject>(
+                entityName: "NotebookPageEntity")
+            request.predicate = NSPredicate(
+                format: "notebook.id == %@", notebookID)
+            request.sortDescriptors = [
+                NSSortDescriptor(key: "sortIndex", ascending: true)]
+            return try context.fetch(request).compactMap { object in
+                guard let id = object.value(forKey: "id") as? String,
+                      let data = object.value(forKey: "payloadJSON") as? Data,
+                      let payload = try? JSONValue.parse(data) else {
+                    return nil
+                }
+                return EntityRecord(
+                    id: id, title: "",
+                    sortIndex: (object.value(forKey: "sortIndex")
+                        as? NSNumber)?.intValue ?? 0,
+                    payload: payload)
+            }
+        }
+    }
+
+    /// All pages, for on-demand notebook search only. Never call this to
+    /// open a notebook (incremental loading rule).
+    func allNotebookPages() async throws -> [EntityRecord] {
+        let context = persistence.newBackgroundContext()
+        return try await context.perform {
+            let request = NSFetchRequest<NSManagedObject>(
+                entityName: "NotebookPageEntity")
+            request.sortDescriptors = [
+                NSSortDescriptor(key: "sortIndex", ascending: true)]
+            return try context.fetch(request).compactMap { object in
+                guard let id = object.value(forKey: "id") as? String,
+                      let data = object.value(forKey: "payloadJSON") as? Data,
+                      let payload = try? JSONValue.parse(data) else {
+                    return nil
+                }
+                return EntityRecord(
+                    id: id, title: "",
+                    sortIndex: (object.value(forKey: "sortIndex")
+                        as? NSNumber)?.intValue ?? 0,
+                    payload: payload)
+            }
+        }
+    }
+
+    /// Save notebook meta + its pages in ONE context save, so an
+    /// interrupted autosave cannot leave pageIds claiming unsaved pages
+    /// or sortIndex half-renumbered. Sections sync from the meta
+    /// payload; pages not in `pages` but listed in `deletedPageIDs` are
+    /// removed. Media data URLs in page payloads are extracted to
+    /// managed files before persisting.
+    func saveNotebookWithPages(notebook: EntityRecord,
+                               pages: [EntityRecord],
+                               deletedPageIDs: [String] = []) async throws {
+        let mediaFiles = mediaFiles
+        let context = persistence.newBackgroundContext()
+        try await context.perform {
+            func fetchOne(_ entity: String, id: String) throws
+                -> NSManagedObject? {
+                let request = NSFetchRequest<NSManagedObject>(
+                    entityName: entity)
+                request.predicate = NSPredicate(format: "id == %@", id)
+                request.fetchLimit = 1
+                return try context.fetch(request).first
+            }
+            func date(_ value: JSONValue?) -> Date? {
+                value?.numberValue.map {
+                    Date(timeIntervalSince1970: $0 / 1000)
+                }
+            }
+            let notebookObject = try fetchOne(
+                "NotebookEntity", id: notebook.id)
+                ?? NSEntityDescription.insertNewObject(
+                    forEntityName: "NotebookEntity", into: context)
+            notebookObject.setValue(notebook.id, forKey: "id")
+            notebookObject.setValue(notebook.title, forKey: "title")
+            if notebookObject.entity.attributesByName["sortIndex"] != nil {
+                notebookObject.setValue(
+                    NSNumber(value: notebook.sortIndex), forKey: "sortIndex")
+            }
+            notebookObject.setValue(
+                try notebook.payload.serializedData(), forKey: "payloadJSON")
+            notebookObject.setValue(
+                date(notebook.payload["createdAt"]), forKey: "createdAt")
+            notebookObject.setValue(
+                date(notebook.payload["updatedAt"]), forKey: "updatedAt")
+
+            // Sync section rows from payload (owner-scoped wire ids).
+            let sectionRequest = NSFetchRequest<NSManagedObject>(
+                entityName: "NotebookSectionEntity")
+            sectionRequest.predicate = NSPredicate(
+                format: "notebook.id == %@", notebook.id)
+            for stale in try context.fetch(sectionRequest) {
+                context.delete(stale)
+            }
+            var sectionObjects: [String: NSManagedObject] = [:]
+            for (index, section) in (notebook.payload["sections"]?
+                .arrayValue ?? []).enumerated() {
+                let object = NSEntityDescription.insertNewObject(
+                    forEntityName: "NotebookSectionEntity", into: context)
+                object.setValue(section["id"]?.stringValue
+                    ?? UUID().uuidString, forKey: "id")
+                object.setValue(section["name"]?.stringValue ?? "",
+                                forKey: "title")
+                object.setValue(NSNumber(value: index), forKey: "sortIndex")
+                if object.entity.attributesByName["payloadJSON"] != nil {
+                    object.setValue(try section.serializedData(),
+                                    forKey: "payloadJSON")
+                }
+                object.setValue(notebookObject, forKey: "notebook")
+                if let id = section["id"]?.stringValue {
+                    sectionObjects[id] = object
+                }
+            }
+
+            for page in pages {
+                let payload = NotebookMedia.extractMedia(
+                    in: page.payload, files: mediaFiles)
+                // Owner-scoped page ids: match within this notebook.
+                let request = NSFetchRequest<NSManagedObject>(
+                    entityName: "NotebookPageEntity")
+                request.predicate = NSPredicate(
+                    format: "id == %@ AND notebook.id == %@",
+                    page.id, notebook.id)
+                request.fetchLimit = 1
+                let object = try context.fetch(request).first
+                    ?? NSEntityDescription.insertNewObject(
+                        forEntityName: "NotebookPageEntity", into: context)
+                object.setValue(page.id, forKey: "id")
+                object.setValue(NSNumber(value: page.sortIndex),
+                                forKey: "sortIndex")
+                object.setValue(try payload.serializedData(),
+                                forKey: "payloadJSON")
+                object.setValue(date(payload["createdAt"]),
+                                forKey: "createdAt")
+                object.setValue(date(payload["updatedAt"]),
+                                forKey: "updatedAt")
+                object.setValue(notebookObject, forKey: "notebook")
+                if let sectionID = payload["sectionId"]?.stringValue {
+                    object.setValue(sectionObjects[sectionID],
+                                    forKey: "section")
+                } else {
+                    object.setValue(nil, forKey: "section")
+                }
+            }
+            for deletedID in deletedPageIDs {
+                let request = NSFetchRequest<NSManagedObject>(
+                    entityName: "NotebookPageEntity")
+                request.predicate = NSPredicate(
+                    format: "id == %@ AND notebook.id == %@",
+                    deletedID, notebook.id)
+                for object in try context.fetch(request) {
+                    context.delete(object)
+                }
+            }
+            try context.save()
+        }
+    }
+
     // MARK: Whole-library snapshot (backup export / import apply)
 
     struct Snapshot {
@@ -250,6 +419,7 @@ final class CoreDataLibraryStore {
     /// notes `pages[]` are written in sortIndex display order (Option A
     /// intentional bug fix vs web bundle export; createdAt untouched).
     func snapshot() async throws -> Snapshot {
+        let mediaFiles = mediaFiles
         let context = persistence.newBackgroundContext()
         return try await context.perform {
             func payloads(_ entity: String) throws -> [JSONValue] {
@@ -274,14 +444,17 @@ final class CoreDataLibraryStore {
                 }
             }
 
-            // Pages grouped by notebook, each in display order.
+            // Pages grouped by notebook, each in display order. Media
+            // refs re-encode to data URLs at this wire boundary.
             let pageRequest = NSFetchRequest<NSManagedObject>(entityName: "NotebookPageEntity")
             pageRequest.sortDescriptors = [NSSortDescriptor(key: "sortIndex", ascending: true)]
             var pagesByNotebook: [String: [JSONValue]] = [:]
             for object in try context.fetch(pageRequest) {
                 guard let data = object.value(forKey: "payloadJSON") as? Data,
-                      let payload = try? JSONValue.parse(data),
-                      let owner = payload["notebookId"]?.stringValue else { continue }
+                      let rawPayload = try? JSONValue.parse(data),
+                      let owner = rawPayload["notebookId"]?.stringValue else { continue }
+                let payload = NotebookMedia.resolveMedia(
+                    in: rawPayload, files: mediaFiles)
                 pagesByNotebook[owner, default: []].append(payload)
             }
             var notebooks = try payloads("NotebookEntity")
@@ -310,6 +483,7 @@ final class CoreDataLibraryStore {
     /// save throws, nothing is committed (Core Data transaction) and the
     /// caller still holds the pre-import recovery point.
     func replaceAll(with parsed: BackupV2.Parsed) async throws {
+        let mediaFiles = mediaFiles
         let context = persistence.newBackgroundContext()
         try await context.perform {
             for entity in ["DeckEntity", "QuestionEntity", "CourseEntity", "CourseModuleEntity",
@@ -392,8 +566,11 @@ final class CoreDataLibraryStore {
                 }
             }
 
-            // Notebooks: seed sortIndex from pageIds (Option A).
-            let pages = parsed.notes["pages"]?.arrayValue ?? []
+            // Notebooks: seed sortIndex from pageIds (Option A). Media
+            // data URLs extract to managed files (wire -> local).
+            let pages = (parsed.notes["pages"]?.arrayValue ?? []).map {
+                NotebookMedia.extractMedia(in: $0, files: mediaFiles)
+            }
             let pagesByID = Dictionary(pages.compactMap { page in
                 page["id"]?.stringValue.map { ($0, page) }
             }, uniquingKeysWith: { first, _ in first })

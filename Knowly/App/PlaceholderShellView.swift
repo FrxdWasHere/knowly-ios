@@ -57,6 +57,7 @@ enum ShellConfiguration {
 struct AppShellView: View {
     @EnvironmentObject private var learning: LearningStore
     @EnvironmentObject private var courses: CourseStore
+    @EnvironmentObject private var notebooks: NotebookStore
     @State private var selectedTab = "dashboard"
 
     @ViewBuilder
@@ -110,6 +111,7 @@ struct AppShellView: View {
         .task {
             await learning.loadIfNeeded()
             await courses.loadIfNeeded()
+            await notebooks.loadIfNeeded()
         }
     }
 }
@@ -170,7 +172,7 @@ struct MoreSheetView: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
     }
 }
 
