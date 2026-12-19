@@ -17,10 +17,44 @@ final class DeviceLocalSettings: ObservableObject {
     @Published var inAppReduceMotion: Bool {
         didSet { defaults.set(inAppReduceMotion, forKey: "deviceLocal.reduceMotion") }
     }
+    /// Device theme override (UI draft 2.17): wins over the account
+    /// theme for display; imports and sync never change it.
+    enum ThemeOverride: String {
+        case account, light, dark
+    }
+    @Published var themeOverride: ThemeOverride {
+        didSet {
+            defaults.set(themeOverride.rawValue,
+                         forKey: "deviceLocal.themeOverride")
+        }
+    }
 
-    init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        potatoMode = defaults.bool(forKey: "deviceLocal.potatoMode")
-        inAppReduceMotion = defaults.bool(forKey: "deviceLocal.reduceMotion")
+    init(defaults: UserDefaults? = nil) {
+        // Screenshot launch overrides (Fred's all-screens gallery)
+        // are DEBUG-only, non-persisting (didSet does not fire in
+        // init), and backed by a volatile defaults suite so a
+        // screenshot run can never flip real device settings.
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        let screenshotMode = args.contains {
+            $0.hasPrefix("-knowly-seed-")
+                || $0.hasPrefix("-knowly-show-")
+                || $0.hasPrefix("-knowly-force-") }
+        #else
+        let args: [String] = []
+        let screenshotMode = false
+        #endif
+        let resolved = defaults ?? (screenshotMode
+            ? UserDefaults(suiteName:
+                "knowly.screenshots.\(UUID().uuidString)") ?? .standard
+            : .standard)
+        self.defaults = resolved
+        potatoMode = args.contains("-knowly-force-potato")
+            || resolved.bool(forKey: "deviceLocal.potatoMode")
+        inAppReduceMotion = resolved.bool(forKey: "deviceLocal.reduceMotion")
+        themeOverride = args.contains("-knowly-force-dark") ? .dark
+            : ThemeOverride(
+                rawValue: resolved.string(
+                    forKey: "deviceLocal.themeOverride") ?? "") ?? .account
     }
 }

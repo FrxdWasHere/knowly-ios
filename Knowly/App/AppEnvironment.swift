@@ -21,12 +21,38 @@ final class AppEnvironment: ObservableObject {
     /// Phase 5 notebooks/media over the same payload repositories;
     /// media bytes are managed files via the Phase 2 file service.
     let notebookStore: NotebookStore
+    /// Phase 6 productivity: progress/XP/streaks, history, journal,
+    /// timetable, settings over the AppState residual.
+    let productivityStore: ProductivityStore
 
-    init(persistence: PersistenceController = .shared, log: AppLog = AppLog()) {
-        self.persistence = persistence
+    init(persistence: PersistenceController? = nil,
+         log: AppLog = AppLog()) {
+        // Screenshot/seed launch arguments are DEBUG-only and use
+        // ephemeral storage, so demo data can never enter a real
+        // library, backup, or sync snapshot (hire blocker).
+        #if DEBUG
+        let screenshotMode = ProcessInfo.processInfo.arguments
+            .contains { $0.hasPrefix("-knowly-seed-")
+                || $0.hasPrefix("-knowly-show-")
+                || $0.hasPrefix("-knowly-force-") }
+        #else
+        let screenshotMode = false
+        #endif
+        if let persistence {
+            self.persistence = persistence
+        } else if screenshotMode {
+            self.persistence = PersistenceController(inMemory: true)
+        } else {
+            self.persistence = .shared
+        }
         self.log = log
-        let files = FileStorageService()
-        let store = CoreDataLibraryStore(persistence: persistence,
+        let files = screenshotMode
+            ? FileStorageService(
+                root: FileManager.default.temporaryDirectory
+                    .appendingPathComponent(
+                        "KnowlyScreenshots-\(UUID().uuidString)"))
+            : FileStorageService()
+        let store = CoreDataLibraryStore(persistence: self.persistence,
                                          mediaFiles: files)
         libraryStore = store
         fileStorage = files
@@ -34,5 +60,6 @@ final class AppEnvironment: ObservableObject {
         learningStore = LearningStore(store: store)
         courseStore = CourseStore(store: store)
         notebookStore = NotebookStore(store: store, files: files)
+        productivityStore = ProductivityStore(store: store)
     }
 }

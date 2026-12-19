@@ -20,6 +20,7 @@ struct StudyLaunch: Identifiable {
 /// no schedule.
 struct StudySessionView: View {
     @EnvironmentObject private var learning: LearningStore
+    @EnvironmentObject private var productivity: ProductivityStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let launch: StudyLaunch
@@ -39,6 +40,11 @@ struct StudySessionView: View {
     @State private var startedAt = Date()
     @State private var finished = false
     @State private var confirmingExit = false
+    @State private var xpEarned = 0
+    @State private var combo = 0
+    @State private var bestCombo = 0
+    @State private var recorded = false
+    @State private var conceptStats: [String: (correct: Int, total: Int)] = [:]
     @State private var noteText = ""
     @State private var showingNote = false
     @FocusState private var answerFocused: Bool
@@ -285,6 +291,19 @@ struct StudySessionView: View {
         let correct = grade != .again
         answered += 1
         if correct { correctCount += 1 }
+        // Phase 6 XP: web xpForReviewGrade by recall strength.
+        if productivity.settings.xpEnabled {
+            xpEarned += Gamification.xpForReviewGrade(
+                grade, difficulty: item.question.difficulty)
+        }
+        combo = correct ? combo + 1 : 0
+        bestCombo = max(bestCombo, combo)
+        if let concept = item.question.concept, !concept.isEmpty {
+            let previous = conceptStats[concept] ?? (0, 0)
+            conceptStats[concept] = (
+                previous.correct + (correct ? 1 : 0),
+                previous.total + 1)
+        }
         gradeCounts[grade, default: 0] += 1
         let key = item.id
         let capped = SrsEngine.capRetryGrade(
@@ -315,6 +334,21 @@ struct StudySessionView: View {
 
     private func cramGrade(correct: Bool) {
         answered += 1
+        if let item = current {
+            if productivity.settings.xpEnabled, correct {
+                xpEarned += Gamification.xpForAnswer(
+                    correct: true, skipped: false,
+                    difficulty: item.question.difficulty, combo: combo)
+            }
+            combo = correct ? combo + 1 : 0
+            bestCombo = max(bestCombo, combo)
+            if let concept = item.question.concept, !concept.isEmpty {
+                let previous = conceptStats[concept] ?? (0, 0)
+                conceptStats[concept] = (
+                    previous.correct + (correct ? 1 : 0),
+                    previous.total + 1)
+            }
+        }
         if correct {
             correctCount += 1
         } else if let item = current, !requeued.contains(item.id) {
@@ -331,8 +365,27 @@ struct StudySessionView: View {
         flashcardRevealed = false
         if index + 1 >= queue.count {
             finished = true
+            recordFinishedSession()
         } else {
             index += 1
+        }
+    }
+
+    /// Fold the finished session into progress/history exactly
+    /// once (web recordSession). Cram counts as study; its SRS
+    /// schedule stays untouched.
+    private func recordFinishedSession() {
+        guard !recorded, answered > 0 else { return }
+        recorded = true
+        let input = SessionRecordInput(
+            mode: "study", deckTitles: [launch.title],
+            answered: answered, correct: correctCount, skipped: 0,
+            durationMs: elapsedSeconds * 1000, xpEarned: xpEarned,
+            bestCombo: bestCombo, conceptStats: conceptStats)
+        Task {
+            await productivity.loadIfNeeded()
+            await productivity.recordSession(
+                input, decks: learning.decks)
         }
     }
 
@@ -362,7 +415,8 @@ struct StudySessionView: View {
                                       size: .largeTitle)
                             Text(answered == 0 ? "No cards graded."
                                  : "\(accuracyPercent)% accuracy · "
-                                   + "\(elapsedSeconds)s")
+                                   + "\(elapsedSeconds)s · "
+                                     + "+\(xpEarned) XP")
                                 .foregroundStyle(K.ink.color)
                             if launch.mode == .study {
                                 Text("Again \(gradeCounts[.again] ?? 0) · "

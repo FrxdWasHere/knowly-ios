@@ -157,6 +157,7 @@ struct QuizResultData: Identifiable {
 
 struct QuizSessionView: View {
     @EnvironmentObject private var learning: LearningStore
+    @EnvironmentObject private var productivity: ProductivityStore
     @Environment(\.dismiss) private var dismiss
     let launch: QuizLaunch
 
@@ -537,6 +538,12 @@ struct QuizSessionView: View {
                     hintUsed: false,
                     retryPreviousGrade: launch.retryGrades[record.questionId])
             }
+            // Phase 6: real XP via web combo replay (was xpEarned 0
+            // in Phase 3), honoring settings.xpEnabled + config.
+            let xpEarned = Gamification.xpForAnswers(
+                records,
+                xpEnabled: session.config.xpEnabled
+                    && productivity.settings.xpEnabled)
             let resultPayload: JSONValue = .object([
                 "id": .string(UUID().uuidString),
                 "createdAt": .number(LearningStore.nowMs),
@@ -545,7 +552,7 @@ struct QuizSessionView: View {
                 "config": .encoding(session.config) ?? .object([:]),
                 "answers": .encoding(records) ?? .array([]),
                 "durationMs": .number(data.durationMs),
-                "xpEarned": .number(0),
+                "xpEarned": .number(Double(xpEarned)),
                 "score": .number(Double(data.score)),
                 "total": .number(Double(data.total)),
                 "percentage": .number(data.percentage),
@@ -554,6 +561,31 @@ struct QuizSessionView: View {
             ])
             await learning.finishQuiz(sessionID: session.id,
                                       result: resultPayload)
+            await productivity.loadIfNeeded()
+            await productivity.addResult(
+                QuizResultModel(payload: resultPayload))
+            var conceptStats: [String: (correct: Int, total: Int)] = [:]
+            for record in records where !record.skipped {
+                guard let concept = record.concept,
+                      !concept.isEmpty else { continue }
+                let previous = conceptStats[concept] ?? (0, 0)
+                conceptStats[concept] = (
+                    previous.correct + (record.correct ? 1 : 0),
+                    previous.total + 1)
+            }
+            await productivity.recordSession(
+                SessionRecordInput(
+                    mode: "quiz", deckTitles: session.deckTitles,
+                    answered: records.filter { !$0.skipped }.count,
+                    correct: records.filter {
+                        $0.correct && !$0.skipped
+                    }.count,
+                    skipped: records.filter(\.skipped).count,
+                    durationMs: Int(data.durationMs),
+                    xpEarned: xpEarned,
+                    bestCombo: Gamification.bestCombo(of: records),
+                    conceptStats: conceptStats),
+                decks: learning.decks)
         }
     }
 
