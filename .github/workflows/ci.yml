@@ -92,6 +92,15 @@ jobs:
           unzip -l Knowly-unsigned.ipa > /tmp/ipa-listing.txt
           head -20 /tmp/ipa-listing.txt
           ls -lh Knowly-unsigned.ipa
+          # Provenance for the Sideloadly handoff (PR #2 CodeRabbit
+          # follow-up): bind the artifact to this exact run/revision.
+          {
+            echo "### Unsigned .ipa provenance"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Ref: $GITHUB_REF"
+            echo "- Run: $GITHUB_RUN_ID"
+            echo "- SHA-256: $(shasum -a 256 Knowly-unsigned.ipa | cut -d' ' -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload unsigned .ipa artifact
         uses: actions/upload-artifact@v4
@@ -170,5 +179,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: xcresult
-          path: TestResults.xcresult
+          path: |
+            TestResults.xcresult
+            UIResults.xcresult
+          if-no-files-found: warn
           retention-days: 3
