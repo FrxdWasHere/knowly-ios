@@ -109,18 +109,20 @@ jobs:
             | grep -q "IPHONEOS_DEPLOYMENT_TARGET = 16.0"
 
       # Supabase enablement (Fred, 19 Dec 2026): publishable/anon key
-      # ONLY, injected from repository VARIABLES (not secrets: the
-      # publishable key is a public client key, same one baked into
-      # the web bundle; RLS is the security boundary). Set
-      # SUPABASE_URL + SUPABASE_PUBLISHABLE_KEY under Settings >
-      # Secrets and variables > Actions > Variables, then re-run.
-      # Unset = empty build settings = local-first, cloud off,
-      # exactly as before. Never put a service-role/secret key in
-      # a variable: the app refuses one at startup.
+      # ONLY. SUPABASE_URL is a repository VARIABLE; the key is a
+      # repository SECRET (CodeRabbit PR #10: vars.* values print
+      # unmasked in the step-header env block, so a privileged key
+      # mistakenly stored as a variable would leak to the log before
+      # the check below rejects it; secrets are masked job-wide).
+      # Set both under Settings > Secrets and variables > Actions
+      # (URL as Variable, key as Secret), then re-run. Unset = empty
+      # build settings = local-first, cloud off, exactly as before.
+      # Never use a service-role/secret key: refused below and the
+      # app refuses one at startup.
       - name: Build for generic iOS device (unsigned, compile/link check)
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           # Defense in depth: mask both values in logs even though
           # the publishable key is public by design.
@@ -139,10 +141,14 @@ jobs:
             # key BEFORE it can reach logs or the IPA. The app also
             # refuses secret keys at startup; this stops disclosure.
             python3 - <<'PYEOF'
-          import base64, json, os, sys
+          import base64, json, os, sys, urllib.parse
           url = os.environ["SUPABASE_URL"]
           key = os.environ["SUPABASE_PUBLISHABLE_KEY"]
-          if not url.startswith("https://") or ".supabase.co" not in url:
+          parsed = urllib.parse.urlparse(url)
+          host = parsed.hostname or ""
+          if (parsed.scheme != "https" or not host.endswith(".supabase.co")
+                  or parsed.username or parsed.password or parsed.port
+                  or parsed.path not in ("", "/")):
               print("::error::SUPABASE_URL is not an https supabase.co URL")
               sys.exit(1)
           if key.startswith("sb_secret_"):
@@ -163,10 +169,10 @@ jobs:
           else:
               print("::error::unrecognized key format; refused")
               sys.exit(1)
-          print("Supabase: configured via repository variables (values masked)")
+          print("Supabase: configured via repository variable + secret (values masked)")
           PYEOF
           else
-            echo "Supabase: NOT configured (repository variables unset); local-first build"
+            echo "Supabase: NOT configured (variable/secret unset); local-first build"
           fi
           xcodebuild build \
             -project Knowly.xcodeproj -scheme Knowly \
@@ -188,7 +194,7 @@ jobs:
       - name: Package unsigned .ipa (Payload/Knowly.app, for Sideloadly)
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           APP_PATH="DerivedData/Build/Products/Release-iphoneos/Knowly.app"
           test -d "$APP_PATH"
@@ -197,14 +203,14 @@ jobs:
           SB_URL=$(/usr/libexec/PlistBuddy -c "Print :SUPABASE_URL" "$APP_PATH/Info.plist" 2>/dev/null || echo "")
           SB_KEY=$(/usr/libexec/PlistBuddy -c "Print :SUPABASE_PUBLISHABLE_KEY" "$APP_PATH/Info.plist" 2>/dev/null || echo "")
           if [ -n "$SUPABASE_URL" ]; then
-            # Both variables were set (build step enforces pairing):
+            # URL variable + key secret set (build step enforces pairing):
             # the IPA must carry exactly those values, compared
             # without printing them, or CI fails instead of
             # silently shipping a local-first IPA.
             if [ "$SB_URL" = "$SUPABASE_URL" ] && [ "$SB_KEY" = "$SUPABASE_PUBLISHABLE_KEY" ]; then
               echo "IPA Supabase config: PRESENT and verified (account/sync/social enabled)"
             else
-              echo "::error::IPA Supabase config missing or mismatched despite variables being set"
+              echo "::error::IPA Supabase config missing or mismatched despite config being set"
               exit 1
             fi
           elif [ -z "$SB_URL" ] && [ -z "$SB_KEY" ]; then
