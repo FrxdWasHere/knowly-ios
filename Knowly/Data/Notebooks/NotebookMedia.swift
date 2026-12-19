@@ -2,6 +2,7 @@ import AVFoundation
 import Combine
 import CryptoKit
 import Foundation
+import ImageIO
 import PDFKit
 import UIKit
 
@@ -186,8 +187,9 @@ final class NotebookImageCache {
     private var observer: NSObjectProtocol?
 
     init() {
-        cache.countLimit = 60
-        cache.totalCostLimit = 64 * 1024 * 1024
+        // Phase 8 A10 budget: bounded count + decoded-byte cost.
+        cache.countLimit = PerformanceBudgets.imageCacheCountLimit
+        cache.totalCostLimit = PerformanceBudgets.imageCacheCostLimit
         observer = NotificationCenter.default.addObserver(
             forName: UIApplication.didReceiveMemoryWarningNotification,
             object: nil, queue: .main) { [weak self] _ in
@@ -200,10 +202,35 @@ final class NotebookImageCache {
             return cached
         }
         guard let data = NotebookMedia.data(forSrc: src, files: files),
-              let image = UIImage(data: data) else { return nil }
-        cache.setObject(image, forKey: src as NSString,
-                        cost: data.count)
+              let image = Self.downsampledImage(from: data)
+        else { return nil }
+        // Charge decoded bitmap bytes, not compressed file bytes:
+        // a small JPEG can decode to tens of MB on a 3 GB device.
+        let cost = Int(image.size.width * image.scale)
+            * Int(image.size.height * image.scale) * 4
+        guard cost <= PerformanceBudgets.imageCacheCostLimit else {
+            return image
+        }
+        cache.setObject(image, forKey: src as NSString, cost: cost)
         return image
+    }
+
+    /// Decode via ImageIO thumbnailing so a full-resolution bitmap is
+    /// never materialised just to display at notebook size (A10).
+    static func downsampledImage(from data: Data) -> UIImage? {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize:
+                PerformanceBudgets.maxDecodedImageDimension,
+            kCGImageSourceShouldCacheImmediately: true,
+        ]
+        guard let source = CGImageSourceCreateWithData(
+                data as CFData, nil),
+              let cgImage = CGImageSourceCreateThumbnailAtIndex(
+                source, 0, options as CFDictionary)
+        else { return UIImage(data: data) }
+        return UIImage(cgImage: cgImage)
     }
 }
 

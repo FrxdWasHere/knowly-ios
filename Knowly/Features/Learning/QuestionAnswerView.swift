@@ -458,6 +458,7 @@ struct FlowChips: View {
 /// coral rule, mono counts), Knowly fonts, no demo banner, no boxes
 /// that stick out in dark mode.
 struct LearningScreen<Content: View>: View {
+    @Environment(\.appearancePolicy) private var appearance
     let title: String
     var showDotGrid = true
     let content: Content
@@ -469,7 +470,11 @@ struct LearningScreen<Content: View>: View {
     }
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            // LazyVStack (Phase 8 perf): every real screen rides this
+            // scaffold, so long lists no longer build every row up
+            // front on A10. Density scales the vertical rhythm.
+            LazyVStack(alignment: .leading,
+                       spacing: 20 * appearance.spacingScale) {
                 if showDotGrid {
                     ZStack(alignment: .leading) {
                         DotGridBackground().frame(height: 64)

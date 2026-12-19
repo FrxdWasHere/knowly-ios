@@ -7,7 +7,7 @@ import Foundation
 /// without changing the wire format.
 struct FileStorageService {
     enum Area: String, CaseIterable {
-        case media, recovery, quarantine, staging
+        case media, recovery, quarantine, staging, session
     }
 
     let root: URL

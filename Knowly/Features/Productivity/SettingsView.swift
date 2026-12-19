@@ -254,11 +254,25 @@ struct SettingsView: View {
                 .font(.footnote).foregroundStyle(K.mutedInk.color)
 
             SectionHead(title: "About")
+            NavigationLink { PrivacyLicencesView() } label: {
+                DraftRow(title: "Privacy & licences",
+                         detail: "Local-first · MIT · font licences",
+                         systemImage: "hand.raised")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.privacyLicences")
+            NavigationLink { ReleaseReadinessView() } label: {
+                DraftRow(title: "Release readiness",
+                         detail: "CI-verified vs device-outstanding",
+                         systemImage: "checkmark.seal")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("settings.releaseReadiness")
             DraftRow(title: "Knowly",
                      detail: "Version "
                          + (Bundle.main.infoDictionary?[
                             "CFBundleShortVersionString"] as? String
-                            ?? "0.1.0")
+                            ?? "1.0.0")
                          + " · MIT licence",
                      systemImage: "info.circle")
             Text("Fonts: Space Grotesk, DM Sans and JetBrains Mono, "

@@ -10,7 +10,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "phase1-foundation", "phase2-data-backup", "phase3-core-learning", "phase4-courses-modules", "phase5-notebooks-media", "phase6-productivity-print", "phase7-cloud-social"]
+    branches: [main, "phase1-foundation", "phase2-data-backup", "phase3-core-learning", "phase4-courses-modules", "phase5-notebooks-media", "phase6-productivity-print", "phase7-cloud-social", "phase8-release"]
   pull_request:
   workflow_dispatch:
 
@@ -42,6 +42,52 @@ jobs:
           sys.exit(1 if bad else 0)
           PY
 
+      # Phase 8 security gate: no secret-shaped strings in source.
+      # Publishable/anon keys are build settings, never committed;
+      # service-role/secret keys are refused by the app at startup.
+      # Patterns are assembled so this workflow does not match itself.
+      - name: Secret scan (Phase 8)
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          pats = [r"sb_" + r"secret_[A-Za-z0-9]", r"sk_" + r"live_",
+                  r"-----BEGIN " + r"(RSA |EC )?PRIVATE KEY-----",
+                  r"eyJ[A-Za-z0-9_-]{20,}\." + r"eyJ[A-Za-z0-9_-]{20,}\."]
+          hits = []
+          for path in pathlib.Path(".").rglob("*"):
+              if path.is_dir() or ".git" in path.parts: continue
+              if path.suffix not in {".swift", ".yml", ".md", ".json",
+                                     ".plist", ".xcprivacy", ".txt"}:
+                  continue
+              if "Fixtures" in path.parts: continue
+              text = path.read_text(errors="ignore")
+              for pat in pats:
+                  # Allowlist: Phase 7 test fixture proving secret
+                  # keys are refused at startup. Fake value, one
+                  # file, one pattern; everything else still scans.
+                  if (str(path) == "KnowlyTests/Phase7GoldenTests.swift"
+                          and pat.startswith("sb_")):
+                      continue
+                  if re.search(pat, text):
+                      hits.append((str(path), pat))
+          print("secret-scan hits:", hits)
+          sys.exit(1 if hits else 0)
+          PY
+
+      - name: Validate privacy manifest (Phase 8)
+        run: |
+          plutil -lint Knowly/Resources/PrivacyInfo.xcprivacy
+          python3 - <<'PY'
+          import plistlib, sys
+          d = plistlib.load(open(
+              "Knowly/Resources/PrivacyInfo.xcprivacy", "rb"))
+          assert d["NSPrivacyTracking"] is False
+          assert d["NSPrivacyTrackingDomains"] == []
+          print("privacy manifest OK:",
+                len(d["NSPrivacyCollectedDataTypes"]), "collected types,",
+                len(d["NSPrivacyAccessedAPITypes"]), "accessed APIs")
+          PY
+
       - name: Select pinned Xcode 26.3
         run: |
           ls /Applications | grep -i xcode || true
@@ -62,14 +108,80 @@ jobs:
           xcodebuild -project Knowly.xcodeproj -scheme Knowly -showBuildSettings \
             | grep -q "IPHONEOS_DEPLOYMENT_TARGET = 16.0"
 
+      # Supabase enablement (Fred, 19 Dec 2026): publishable/anon key
+      # ONLY. SUPABASE_URL is a repository VARIABLE; the key is a
+      # repository SECRET (CodeRabbit PR #10: vars.* values print
+      # unmasked in the step-header env block, so a privileged key
+      # mistakenly stored as a variable would leak to the log before
+      # the check below rejects it; secrets are masked job-wide).
+      # Set both under Settings > Secrets and variables > Actions
+      # (URL as Variable, key as Secret), then re-run. Unset = empty
+      # build settings = local-first, cloud off, exactly as before.
+      # Never use a service-role/secret key: refused below and the
+      # app refuses one at startup.
       - name: Build for generic iOS device (unsigned, compile/link check)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
+          # Defense in depth: mask both values in logs even though
+          # the publishable key is public by design.
+          [ -n "$SUPABASE_URL" ] && echo "::add-mask::$SUPABASE_URL"
+          [ -n "$SUPABASE_PUBLISHABLE_KEY" ] && echo "::add-mask::$SUPABASE_PUBLISHABLE_KEY"
+          if [ -n "$SUPABASE_URL" ] && [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::SUPABASE_URL set but SUPABASE_PUBLISHABLE_KEY unset; set both or neither"
+            exit 1
+          fi
+          if [ -z "$SUPABASE_URL" ] && [ -n "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::SUPABASE_PUBLISHABLE_KEY set but SUPABASE_URL unset; set both or neither"
+            exit 1
+          fi
+          if [ -n "$SUPABASE_URL" ]; then
+            # Hard-fail on anything that is not a publishable/anon
+            # key BEFORE it can reach logs or the IPA. The app also
+            # refuses secret keys at startup; this stops disclosure.
+            python3 - <<'PYEOF'
+          import base64, json, os, sys, urllib.parse
+          url = os.environ["SUPABASE_URL"]
+          key = os.environ["SUPABASE_PUBLISHABLE_KEY"]
+          parsed = urllib.parse.urlparse(url)
+          host = parsed.hostname or ""
+          if (parsed.scheme != "https" or not host.endswith(".supabase.co")
+                  or parsed.username or parsed.password or parsed.port
+                  or parsed.path not in ("", "/")):
+              print("::error::SUPABASE_URL is not an https supabase.co URL")
+              sys.exit(1)
+          if key.startswith("sb_secret_"):
+              print("::error::secret key refused; use the publishable key")
+              sys.exit(1)
+          if key.startswith("sb_publishable_"):
+              pass
+          elif key.count(".") == 2:
+              payload = key.split(".")[1]
+              payload += "=" * (-len(payload) % 4)
+              try:
+                  role = json.loads(base64.urlsafe_b64decode(payload)).get("role")
+              except Exception:
+                  role = None
+              if role != "anon":
+                  print("::error::JWT key role is not anon; refused")
+                  sys.exit(1)
+          else:
+              print("::error::unrecognized key format; refused")
+              sys.exit(1)
+          print("Supabase: configured via repository variable + secret (values masked)")
+          PYEOF
+          else
+            echo "Supabase: NOT configured (variable/secret unset); local-first build"
+          fi
           xcodebuild build \
             -project Knowly.xcodeproj -scheme Knowly \
             -configuration Release \
             -destination "generic/platform=iOS" \
             -derivedDataPath DerivedData \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            SUPABASE_URL="$SUPABASE_URL" \
+            SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
 
       # Unsigned .ipa for Sideloadly (Fred, 18 Dec 2026). This is just a zip
       # of Payload/Knowly.app from the unsigned device build above: no
@@ -80,10 +192,33 @@ jobs:
       # docs/phase1/07-sideloadly-unsigned-ipa.md. Packaging an .ipa in CI
       # still does NOT establish physical-device iOS 16 operation.
       - name: Package unsigned .ipa (Payload/Knowly.app, for Sideloadly)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           APP_PATH="DerivedData/Build/Products/Release-iphoneos/Knowly.app"
           test -d "$APP_PATH"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
+          # Report Supabase config presence only, never the values.
+          SB_URL=$(/usr/libexec/PlistBuddy -c "Print :SUPABASE_URL" "$APP_PATH/Info.plist" 2>/dev/null || echo "")
+          SB_KEY=$(/usr/libexec/PlistBuddy -c "Print :SUPABASE_PUBLISHABLE_KEY" "$APP_PATH/Info.plist" 2>/dev/null || echo "")
+          if [ -n "$SUPABASE_URL" ]; then
+            # URL variable + key secret set (build step enforces pairing):
+            # the IPA must carry exactly those values, compared
+            # without printing them, or CI fails instead of
+            # silently shipping a local-first IPA.
+            if [ "$SB_URL" = "$SUPABASE_URL" ] && [ "$SB_KEY" = "$SUPABASE_PUBLISHABLE_KEY" ]; then
+              echo "IPA Supabase config: PRESENT and verified (account/sync/social enabled)"
+            else
+              echo "::error::IPA Supabase config missing or mismatched despite config being set"
+              exit 1
+            fi
+          elif [ -z "$SB_URL" ] && [ -z "$SB_KEY" ]; then
+            echo "IPA Supabase config: ABSENT (local-first only)"
+          else
+            echo "::error::IPA carries partial Supabase config"
+            exit 1
+          fi
           /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP_PATH/Info.plist"
           rm -rf Payload Knowly-unsigned.ipa
           mkdir Payload
@@ -92,6 +227,15 @@ jobs:
           unzip -l Knowly-unsigned.ipa > /tmp/ipa-listing.txt
           head -20 /tmp/ipa-listing.txt
           ls -lh Knowly-unsigned.ipa
+          # Phase 8: record size + sha256 beside the artifact so the
+          # delivered IPA can be verified byte-for-byte.
+          shasum -a 256 Knowly-unsigned.ipa | tee Knowly-unsigned.ipa.sha256
+          stat -f "IPA bytes: %z" Knowly-unsigned.ipa
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist"
+          test -f "$APP_PATH/PrivacyInfo.xcprivacy"
+          plutil -lint "$APP_PATH/PrivacyInfo.xcprivacy"
+          echo "PrivacyInfo.xcprivacy in bundle and valid"
           # Provenance for the Sideloadly handoff (PR #2 CodeRabbit
           # follow-up): bind the artifact to this exact run/revision.
           {
@@ -106,7 +250,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Knowly-unsigned-ipa
-          path: Knowly-unsigned.ipa
+          path: |
+            Knowly-unsigned.ipa
+            Knowly-unsigned.ipa.sha256
           retention-days: 7
           if-no-files-found: error
 
@@ -154,6 +300,21 @@ jobs:
             -only-testing:KnowlyUITests \
             -resultBundlePath UIResults.xcresult \
             CODE_SIGNING_ALLOWED=NO
+
+      - name: Print UI test failure summary (annotations)
+        if: failure()
+        run: |
+          xcrun xcresulttool get test-results summary --path UIResults.xcresult > /tmp/ui-summary.json || true
+          python3 - <<'PYEOF'
+          import json
+          try:
+              data = json.load(open("/tmp/ui-summary.json"))
+          except Exception as exc:
+              print(f"::error::no ui summary: {exc}"); raise SystemExit
+          print("::error::" + json.dumps({k: data.get(k) for k in ("totalTestCount","passedTests","failedTests","skippedTests","expectedFailures")}))
+          for failure in data.get("testFailures", []):
+              print("::error::" + json.dumps(failure)[:1500])
+          PYEOF
 
       - name: Export screenshots from UI test results
         if: always()

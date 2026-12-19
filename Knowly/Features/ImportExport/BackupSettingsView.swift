@@ -15,6 +15,7 @@ struct BackupSettingsView: View {
     @State private var exportURL: URL?
     @State private var recoveryFiles: [URL] = []
     @State private var isWorking = false
+    @State private var restoringFile: URL?
 
     var body: some View {
         ScrollView {
@@ -69,9 +70,18 @@ struct BackupSettingsView: View {
                                    message: "One is saved automatically before every import.")
                 } else {
                     ForEach(recoveryFiles, id: \.path) { url in
-                        DraftRow(title: url.lastPathComponent,
-                                 detail: "Pre-import library backup",
-                                 systemImage: "clock.arrow.circlepath")
+                        VStack(alignment: .leading, spacing: 4) {
+                            DraftRow(title: url.lastPathComponent,
+                                     detail: "Pre-import library backup",
+                                     systemImage: "clock.arrow.circlepath")
+                            Button("Restore this backup") {
+                                restoringFile = url
+                            }
+                            .frame(minHeight: 44)
+                            .disabled(isWorking)
+                            .accessibilityIdentifier(
+                                "backup.restoreRecovery")
+                        }
                     }
                 }
                 if isWorking { ProgressView("Working…") }
@@ -99,6 +109,46 @@ struct BackupSettingsView: View {
             handleImportSelection(result)
         }
         .onAppear { recoveryFiles = environment.backupService.recoveryPoints() }
+        .alert("Restore this recovery backup?",
+               isPresented: Binding(
+                   get: { restoringFile != nil },
+                   set: { if !$0 { restoringFile = nil } })) {
+            Button("Cancel", role: .cancel) { restoringFile = nil }
+            Button("Replace my library", role: .destructive) {
+                if let restoringFile { restoreRecovery(restoringFile) }
+                restoringFile = nil
+            }
+        } message: {
+            Text("Restoring replaces your entire library on this "
+                 + "device. There is no merge. A recovery backup of "
+                 + "the current library is saved first.")
+        }
+    }
+
+    /// Restore a pre-import recovery file through the same staged
+    /// transactional apply as a normal import (PR #10: the files
+    /// were listed with no way back). Apply re-parses, saves a fresh
+    /// recovery backup of the current library, then replaces.
+    private func restoreRecovery(_ url: URL) {
+        isWorking = true
+        errorMessage = nil
+        Task { @MainActor in
+            defer { isWorking = false }
+            do {
+                let data = try Data(contentsOf: url)
+                let outcome = try await environment.backupService
+                    .apply(data: data)
+                statusMessage = "Restored: \(outcome.preview.summaryLine) "
+                    + "Recovery point saved."
+                recoveryFiles = environment.backupService
+                    .recoveryPoints()
+            } catch let error as KnowlyError {
+                errorMessage = "\(error)"
+            } catch {
+                errorMessage = "That recovery backup couldn't be "
+                    + "restored. Your library is unchanged."
+            }
+        }
     }
 
     private func previewDetail(_ preview: BackupV2.Preview) -> String {

@@ -9,36 +9,51 @@ enum DesignTokens {
     struct ColorToken {
         let lightHex: String
         let darkHex: String
+        /// Token identity for Phase 8 appearance overrides
+        /// (high-contrast / colorblind-safe palettes).
+        var name: String = ""
+
+        /// Resolved hex under an appearance policy. Pure and
+        /// unit-tested: every override pairing must stay AA.
+        func resolvedHex(policy: AppearancePolicy, dark: Bool) -> String {
+            policy.overrideHex(tokenName: name, dark: dark)
+                ?? (dark ? darkHex : lightHex)
+        }
 
         var color: Color {
+            // Resolve the policy inside the trait closure, not as a
+            // snapshot: a mounted view whose body is not re-evaluated
+            // after a palette change still recolours (PR #10).
             Color(UIColor { traits in
-                UIColor(hex: traits.userInterfaceStyle == .dark ? darkHex : lightHex)
+                UIColor(hex: resolvedHex(
+                    policy: AppearancePolicy.current,
+                    dark: traits.userInterfaceStyle == .dark))
             })
         }
 
-        static let paper      = ColorToken(lightHex: "#FCF9F3", darkHex: "#151310")
-        static let ink        = ColorToken(lightHex: "#1B1610", darkHex: "#FCF9F3")
-        static let mutedInk   = ColorToken(lightHex: "#6B6157", darkHex: "#A39A8E")
-        static let surface    = ColorToken(lightHex: "#FFFFFF", darkHex: "#151310")
-        static let surface2   = ColorToken(lightHex: "#F2EDE2", darkHex: "#151310")
-        static let coralInk   = ColorToken(lightHex: "#C1282E", darkHex: "#E5565B")
-        static let grape      = ColorToken(lightHex: "#8A4ADA", darkHex: "#B38BEA")
-        static let hairline   = ColorToken(lightHex: "#DDD9CF", darkHex: "#433F3A")
+        static let paper      = ColorToken(lightHex: "#FCF9F3", darkHex: "#151310", name: "paper")
+        static let ink        = ColorToken(lightHex: "#1B1610", darkHex: "#FCF9F3", name: "ink")
+        static let mutedInk   = ColorToken(lightHex: "#6B6157", darkHex: "#A39A8E", name: "mutedInk")
+        static let surface    = ColorToken(lightHex: "#FFFFFF", darkHex: "#151310", name: "surface")
+        static let surface2   = ColorToken(lightHex: "#F2EDE2", darkHex: "#151310", name: "surface2")
+        static let coralInk   = ColorToken(lightHex: "#C1282E", darkHex: "#E5565B", name: "coralInk")
+        static let grape      = ColorToken(lightHex: "#8A4ADA", darkHex: "#B38BEA", name: "grape")
+        static let hairline   = ColorToken(lightHex: "#DDD9CF", darkHex: "#433F3A", name: "hairline")
 
         /// Papers/prints render as light paper in both modes (Fred rule).
         /// Sheet content must use the paper* palette only: ordinary dark-mode
         /// tokens on a white sheet fail contrast catastrophically.
-        static let paperSheet = ColorToken(lightHex: "#FFFFFF", darkHex: "#FFFFFF")
-        static let paperInk   = ColorToken(lightHex: "#1B1610", darkHex: "#1B1610")
-        static let paperMuted = ColorToken(lightHex: "#5C554B", darkHex: "#5C554B")
-        static let paperCoral = ColorToken(lightHex: "#C1282E", darkHex: "#C1282E")
-        static let paperGrape = ColorToken(lightHex: "#8A4ADA", darkHex: "#8A4ADA")
+        static let paperSheet = ColorToken(lightHex: "#FFFFFF", darkHex: "#FFFFFF", name: "paperSheet")
+        static let paperInk   = ColorToken(lightHex: "#1B1610", darkHex: "#1B1610", name: "paperInk")
+        static let paperMuted = ColorToken(lightHex: "#5C554B", darkHex: "#5C554B", name: "paperMuted")
+        static let paperCoral = ColorToken(lightHex: "#C1282E", darkHex: "#C1282E", name: "paperCoral")
+        static let paperGrape = ColorToken(lightHex: "#8A4ADA", darkHex: "#8A4ADA", name: "paperGrape")
         /// Text on a filled coral/grape surface. Dark fills need dark text.
-        static let onAccent   = ColorToken(lightHex: "#FFFFFF", darkHex: "#151310")
-        static let skeleton   = ColorToken(lightHex: "#EDE7DA", darkHex: "#211D18")
+        static let onAccent   = ColorToken(lightHex: "#FFFFFF", darkHex: "#151310", name: "onAccent")
+        static let skeleton   = ColorToken(lightHex: "#EDE7DA", darkHex: "#211D18", name: "skeleton")
         /// Control-boundary hairline meeting 3:1 where a hairline is the sole
         /// boundary of an interactive element (WCAG 1.4.11).
-        static let hairlineStrong = ColorToken(lightHex: "#8A8175", darkHex: "#8A8175")
+        static let hairlineStrong = ColorToken(lightHex: "#8A8175", darkHex: "#8A8175", name: "hairlineStrong")
     }
 
     /// Hairlines are the Bound Edition separator; no sticking-out boxes.

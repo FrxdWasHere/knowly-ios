@@ -58,8 +58,8 @@ targets:
         # See docs/phase1/05-bundle-id-and-signing.md. Not a claim of registration.
         PRODUCT_BUNDLE_IDENTIFIER: com.FrxdWasHere.knowly
         PRODUCT_NAME: Knowly
-        MARKETING_VERSION: "0.1.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "8"
         # Empty by default: cloud is optional and CI builds
         # unsigned with no secrets. Set locally (xcconfig or
         # Xcode build settings) to enable Supabase.
