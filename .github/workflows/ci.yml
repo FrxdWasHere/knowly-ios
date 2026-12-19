@@ -10,7 +10,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "phase1-foundation", "phase2-data-backup", "phase3-core-learning", "phase4-courses-modules", "phase5-notebooks-media", "phase6-productivity-print"]
+    branches: [main, "phase1-foundation", "phase2-data-backup", "phase3-core-learning", "phase4-courses-modules", "phase5-notebooks-media", "phase6-productivity-print", "phase7-cloud-social"]
   pull_request:
   workflow_dispatch:
 

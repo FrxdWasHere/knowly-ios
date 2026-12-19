@@ -28,11 +28,11 @@ struct KnowlyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            // Signed-out landing/onboarding (draft 2.1) is Phase 7
-            // auth territory; until then it is reachable for Fred's
-            // screenshot gallery via launch argument only, never as
-            // the default root. Sign-in inside it is the real draft
-            // 2.2 screen, also reachable via More > Profile.
+            // Signed-out landing (draft 2.1) is reachable via
+            // launch argument for the screenshot gallery; the
+            // default root stays the local-first shell (signed-out
+            // use is first-class, spec 10.1). Sign-in inside it is
+            // the real Phase 7 account screen.
             #if DEBUG
             let showLanding = ProcessInfo.processInfo.arguments
                 .contains("-knowly-show-landing")
@@ -47,6 +47,7 @@ struct KnowlyApp: App {
                     .environmentObject(environment.notebookStore)
                     .environmentObject(environment.productivityStore)
                     .environmentObject(deviceSettings)
+                    .environmentObject(environment.cloudStore)
                     .preferredColorScheme(colorScheme)
             } else {
             AppShellView()
@@ -56,7 +57,15 @@ struct KnowlyApp: App {
                 .environmentObject(environment.notebookStore)
                 .environmentObject(environment.productivityStore)
                 .environmentObject(deviceSettings)
+                .environmentObject(environment.cloudStore)
                 .preferredColorScheme(colorScheme)
+                .task { await environment.cloudStore.restoreSession() }
+                .onOpenURL { url in
+                    Task {
+                        await environment.cloudStore
+                            .handleAuthDeepLink(url)
+                    }
+                }
             }
         }
     }

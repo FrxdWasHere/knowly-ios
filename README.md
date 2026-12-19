@@ -30,6 +30,15 @@ No analytics, tracking, ads, subscriptions, or in-app AI service.
   settings, restore points, Prompt Forge + bulk import, Print
   Studio (duplex flashcards, exam, cheat sheet, course, module),
   vector PDF + DOCX export. See docs/phase6/.
+- Phase 7 cloud/social: `phase7-cloud-social` branch / PR,
+  stacked on Phase 6, open. Optional Supabase (direct REST +
+  Phoenix Realtime, publishable key only, Keychain session),
+  email/password auth, chunked snapshot sync (512 KiB chunks,
+  256 MiB ceiling, CAS manifest), share links, friends/chat +
+  private attachments, presence/typing/read receipts, activity,
+  study rooms, live multiplayer, duels, leagues, streak races,
+  privacy controls, account deletion. APNs is designed/documented
+  only — no push backend exists yet. See docs/phase7/.
 - Navigation Option C and notebook page ordering Option A approved
   18 Dec 2026 (docs/phase1/02 and 03).
 - CI compiles for iOS 16 and tests on an iOS 18.6 simulator. That does

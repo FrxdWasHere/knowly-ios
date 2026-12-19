@@ -52,9 +52,13 @@ enum ShellConfiguration {
             MoreDestination(id: "bookmarks", title: "Bookmarks", systemImage: "bookmark"),
         ]),
         MoreGroup(id: "social", title: "Social", destinations: [
+            MoreDestination(id: "activity", title: "Activity", systemImage: "bolt"),
             MoreDestination(id: "friends", title: "Friends", systemImage: "person.2"),
             MoreDestination(id: "chat-more", title: "Chat", systemImage: "message"),
             MoreDestination(id: "study-rooms", title: "Study Rooms", systemImage: "person.3"),
+            MoreDestination(id: "duels", title: "Duels", systemImage: "bolt.fill"),
+            MoreDestination(id: "leagues", title: "Leagues", systemImage: "trophy"),
+            MoreDestination(id: "share-links", title: "Share Links", systemImage: "link"),
         ]),
         MoreGroup(id: "account", title: "Account", destinations: [
             MoreDestination(id: "profile", title: "Profile", systemImage: "person.circle"),
@@ -69,6 +73,7 @@ struct AppShellView: View {
     @EnvironmentObject private var courses: CourseStore
     @EnvironmentObject private var notebooks: NotebookStore
     @EnvironmentObject private var productivity: ProductivityStore
+    @EnvironmentObject private var cloud: CloudStore
     @State private var selectedTab = "dashboard"
 
     @ViewBuilder
@@ -90,11 +95,14 @@ struct AppShellView: View {
                     tabDestination(tab.id)
                 }
                 .tabItem { Label(tab.title, systemImage: tab.systemImage) }
-                // Native badge = real Daily Review queue size (Phase 3).
+                // Native badges: Daily Review queue (Phase 3) and
+                // unread chat threads (Phase 7, in-app only — no
+                // APNs yet).
                 .badge(tab.id == "daily-review"
                        ? SrsEngine.buildDailyReviewQueue(
                             decks: learning.decks, now: LearningStore.nowMs,
                             cap: learning.srsConfig.dailyNewCardCap).queue.count
+                       : tab.id == "chat" ? cloud.unreadThreadCount
                        : tab.badge)
                 .tag(tab.id)
             }
@@ -147,10 +155,14 @@ struct MoreSheetView: View {
         case "gradebook": GradebookView()
         case "question-bank": QuestionBankView()
         case "bookmarks": BookmarksHubView()
+        case "activity": SocialView(title: "Activity", initialSegment: 0)
         case "friends": SocialView(title: "Friends", initialSegment: 1)
         case "chat-more": SocialView(title: "Chat", initialSegment: 1)
         case "study-rooms": SocialView(title: "Study Rooms", initialSegment: 2)
-        case "profile": SignInView()
+        case "duels": SocialView(title: "Duels", initialSegment: 3)
+        case "leagues": SocialView(title: "Leagues", initialSegment: 4)
+        case "share-links": ShareLinksView()
+        case "profile": AccountView()
         case "settings": SettingsView()
         case "achievements": AchievementsView()
         default: DashboardView()

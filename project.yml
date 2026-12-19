@@ -29,6 +29,20 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        # Phase 7 cloud config: publishable/anon key ONLY, fed by
+        # build settings (empty = unconfigured, local-first).
+        # Never put a service-role/secret key here; the app
+        # refuses one at startup. See docs/phase7/.
+        SUPABASE_URL: $(SUPABASE_URL)
+        SUPABASE_PUBLISHABLE_KEY: $(SUPABASE_PUBLISHABLE_KEY)
+        # Email confirmation / password-reset deep links.
+        # knowly://auth/callback and knowly://auth/reset-password
+        # must also be in Supabase's redirect allowlist.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.FrxdWasHere.knowly.auth
+            CFBundleURLSchemes:
+              - knowly
+        NSPhotoLibraryUsageDescription: Knowly attaches photos you pick to chat messages. Photos are uploaded only when you send them.
         UIAppFonts:
           - SpaceGrotesk-Bold.ttf
           - SpaceGrotesk-SemiBold.ttf
@@ -46,6 +60,11 @@ targets:
         PRODUCT_NAME: Knowly
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
+        # Empty by default: cloud is optional and CI builds
+        # unsigned with no secrets. Set locally (xcconfig or
+        # Xcode build settings) to enable Supabase.
+        SUPABASE_URL: ""
+        SUPABASE_PUBLISHABLE_KEY: ""
   KnowlyTests:
     type: bundle.unit-test
     platform: iOS

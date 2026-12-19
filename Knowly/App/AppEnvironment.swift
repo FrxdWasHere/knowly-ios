@@ -24,6 +24,10 @@ final class AppEnvironment: ObservableObject {
     /// Phase 6 productivity: progress/XP/streaks, history, journal,
     /// timetable, settings over the AppState residual.
     let productivityStore: ProductivityStore
+    /// Phase 7 cloud/social: optional Supabase auth, chunked
+    /// snapshot sync, friends/chat/rooms/duels/leagues. Local
+    /// study never depends on it (spec 10.1).
+    let cloudStore: CloudStore
 
     init(persistence: PersistenceController? = nil,
          log: AppLog = AppLog()) {
@@ -61,5 +65,7 @@ final class AppEnvironment: ObservableObject {
         courseStore = CourseStore(store: store)
         notebookStore = NotebookStore(store: store, files: files)
         productivityStore = ProductivityStore(store: store)
+        cloudStore = CloudStore(libraryStore: store,
+                                backupService: backupService)
     }
 }
